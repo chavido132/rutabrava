@@ -28494,13 +28494,13 @@ const ARR700=(()=>{
   brk(){try{if(PK.ok){M.ads++;return PokiSDK.commercialBreak().catch(()=>{})}}catch(_){}return Promise.resolve()}};
  /* ---------- carreras ---------- */
  const RACES=[
-  {road:'reforma',s0:600,len:1200,rivals:[['La Potra',0xe2a614,27]],emo:'🐎',who:'La Potra',line:'¿Tú con ese sedán de tu tío? Si me ganas en Reforma, te dejo correr con los grandes.',prize:800},
-  {road:'insurgentes',s0:1200,len:1800,rivals:[['El Chacal',0x1f5fa8,29]],emo:'🐺',who:'El Chacal',line:'Insurgentes es la avenida más larga de la ciudad. Aquí no hay atajos, chavo.',prize:1200},
+  {road:'reforma',s0:1800,len:1200,rivals:[['La Potra',0xe2a614,27,'golondrina']],emo:'🐎',who:'La Potra',line:'¿Tú con ese sedán de tu tío? Si me ganas en Reforma, te dejo correr con los grandes.',prize:800},
+  {road:'insurgentes',s0:1200,len:1800,rivals:[['El Chacal',0x1f5fa8,29,'aurora']],emo:'🐺',who:'El Chacal',line:'Insurgentes es la avenida más larga de la ciudad. Aquí no hay atajos, chavo.',prize:1200},
   {road:'viaducto',s0:500,len:2000,rivals:[['Gemelo 1',0xc93a3a,30],['Gemelo 2',0xc93a3a,30.5]],emo:'👯',who:'Los Gemelos',line:'Somos dos. Uno te cierra y el otro te gana. Así nos ha ido bien.',prize:1600},
-  {road:'tlalpan',s0:400,len:2400,rivals:[['Doña Nitro',0x8e44ad,32]],emo:'👵',who:'Doña Nitro',line:'Llevo cuarenta años corriendo en Tlalpan, mijo. Ponte el cinturón.',prize:2200},
+  {road:'tlalpan',s0:400,len:2000,rivals:[['Doña Nitro',0x8e44ad,32]],emo:'👵',who:'Doña Nitro',line:'Llevo cuarenta años corriendo en Tlalpan, mijo. Ponte el cinturón.',prize:2200},
   {road:'segundo',s0:150,len:1700,rivals:[['El Fantasma',0xdddddd,33.5]],emo:'👻',who:'El Fantasma',line:'Nadie me ha visto la cara. En el Segundo Piso solo me ven las calaveras.',prize:3000},
-  {road:'peri',s0:2000,len:3000,rivals:[['El Rey',0xffc83a,35],['Escolta 1',0x333333,33],['Escolta 2',0x333333,33]],emo:'👑',who:'El Rey de Reforma',line:'Llegaste lejos, chavo. Pero el Periférico es mío. Si me ganas, la ciudad es tuya.',prize:5000}];
- const CARS7=[{id:'sedan',name:'Sedán de tu tío',m:null,need:0,top:1},{id:'sport',name:'Deportivo «Rayo»',m:null,need:2,top:1.12},{id:'sport',name:'Coupé «Trueno»',m:'trueno',need:4,top:1.22}];
+  {road:'peri',s0:3700,len:3000,rivals:[['El Rey',0xffc83a,35],['Escolta 1',0x333333,33],['Escolta 2',0x333333,33]],emo:'👑',who:'El Rey de Reforma',line:'Llegaste lejos, chavo. Pero el Periférico es mío. Si me ganas, la ciudad es tuya.',prize:5000}];
+ const CARS7=[{id:'sedan',name:'Sedán de tu tío (Brisa 1.6)',m:'brisa',need:0,top:1},{id:'sedan',name:'Quetzal Sport',m:'quetzal',need:2,top:1.12},{id:'sport',name:'Coupé «Trueno»',m:'trueno',need:4,top:1.22}];
  const SAVE='arr700';let G={lvl:0,pesos:0,car:0};try{const s=JSON.parse(localStorage.getItem(SAVE)||'null');if(s)G=Object.assign(G,s)}catch(_){}
  const save=()=>{try{localStorage.setItem(SAVE,JSON.stringify(G))}catch(_){}};
  const R={on:false,step:'',rivals:[],rings:[],cps:[],cpi:0,finished:0,t:0,count:0,race:null,k:null};
@@ -28536,10 +28536,10 @@ const ARR700=(()=>{
    try{VIDA625.off=true;if(VIDA625.clearAll)VIDA625.clearAll()}catch(_){}try{POLI626.setLevel(0)}catch(_){}S.wanted=0;
    /* tu coche en el carril de en medio */const nl=nLanes(r);const p=laneP(r,R.s0,1);const car=CARS7[G.car]||CARS7[0];
    if(!R.k||!DRV||DRV.k!==R.k){try{if(R.k){sc.remove(R.k.g);const j=CARS.indexOf(R.k);if(j>=0)CARS.splice(j,1)}}catch(_){}const k=rbVehicle(car.id,p.x,p.z,null,true);if(car.m){k.m541=car.m;try{GAR541.scan()}catch(_){}}R.k=k;R.kc=G.car;P.x=p.x;P.z=p.z;try{enterCar(k)}catch(e){err('subir',e)}}
-   const k=R.k;k.g.position.set(p.x,p.y+.05,p.z);k.g.rotation.y=p.yaw;P.x=p.x;P.z=p.z;P.y=p.y;try{DRV.v=0}catch(_){}try{k.v=0}catch(_){}try{k.dmg=0;k.hp=100}catch(_){}
-   /* rivales */c.rivals.forEach((rv,j)=>{const lane=j===0?(nl>2?2:0):(j===1?0:Math.min(nl-1,2));const q=laneP(r,R.s0-(j>0?6:0),lane);const kk=rbVehicle('sport',q.x,q.z,null,true);kk.c541=rv[1];kk.lock552=1;kk.lock633=1;kk.g.position.y=q.y;kk.g.rotation.y=q.yaw;R.rivals.push({k:kk,name:rv[0],s:R.s0-(j>0?6:0),v:0,lane,vmax:rv[2]*(1+(car.top-1)*.6),done:0})});try{GAR541.scan()}catch(_){}
+   const k=R.k;k.transmission531='automatic';k.g.position.set(p.x,p.y+.05,p.z);k.g.rotation.y=p.yaw;P.x=p.x;P.z=p.z;P.y=p.y;try{DRV.v=0}catch(_){}try{k.v=0}catch(_){}try{k.dmg=0;k.hp=100}catch(_){}
+   /* rivales */c.rivals.forEach((rv,j)=>{const lane=j===0?(nl>2?2:0):(j===1?0:Math.min(nl-1,2));const q=laneP(r,R.s0-(j>0?6:0),lane);const kk=rbVehicle(rv[3]?'sedan':'sport',q.x,q.z,null,true);if(rv[3])kk.m541=rv[3];kk.c541=rv[1];kk.lock552=1;kk.lock633=1;kk.g.position.y=q.y;kk.g.rotation.y=q.yaw;R.rivals.push({k:kk,name:rv[0],s:R.s0-(j>0?6:0),v:0,lane,vmax:rv[2]*(1+(car.top-1)*.6),done:0})});try{GAR541.scan()}catch(_){}
    R.cps=[];for(let s=R.s0+250;s<R.s1;s+=250)R.cps.push(s);R.cps.push(R.s1);R.cpi=0;for(const s of R.cps)ring(laneP(r,s,1),s===R.s1?0xff3a3a:null);
-   R.finished=0;R.place=0;R.t=0;R.count=3.6;R.step='cuenta';R.on=true;M.races++;hud('Carrera '+(i+1)+'/6 · '+c.who);
+   try{const f=laneP(r,R.s1,1);R.gpsLock=1;GPS625.setDest(f.x-OX(),f.z-OZ(),'🏁 Meta')}catch(_){}R.gpsLock=0;R.finished=0;R.place=0;R.t=0;R.count=3.6;R.step='cuenta';R.on=true;M.races++;hud('Carrera '+(i+1)+'/6 · '+c.who);
    }catch(e){err('start',e);title()}}
  function progressOf(x,z){/* qué tan lejos vas sobre la calle (busca el punto más cercano del tramo) */const r=R.r;let best=R.s0,bd=1e18;for(let s=R.s0-50;s<=R.s1+50;s+=10){const q=V.sampleAt(r,s);const d=(q.u+OX()-x)**2+(q.v+OZ()-z)**2;if(d<bd){bd=d;best=s}}return best}
  function step7(dt){if(!R.on)return;const r=R.r;const me=DRV&&DRV.k?DRV.k.g.position:null;
@@ -28564,11 +28564,12 @@ const ARR700=(()=>{
  /* ---------- reglas del modo: no te bajas, sin policía, sin armas ---------- */
  try{const _x=exitCar;exitCar=function(){if(document.body.classList.contains('a7'))return;return _x.apply(this,arguments)};window.exitCar=exitCar}catch(e){err('bajar',e)}
  try{const _st=step;step=function(dt){const r=_st.apply(this,arguments);try{if(document.body.classList.contains('a7')){step7(Math.min(.1,dt||0));if(R.on){S.wanted=0;try{if(R.k&&R.k.dmg>60)R.k.dmg=60}catch(_){}}}}catch(e){err('paso',e)}return r};window.step=step}catch(e){err('paso',e)}
+ try{const _sd=GPS625.setDest;GPS625.setDest=function(){if(document.body.classList.contains('a7')&&!R.gpsLock)return;return _sd.apply(this,arguments)}}catch(e){err('gps',e)}
  /* ---------- arranque ---------- */
  function boot(){try{document.body.classList.add('a7');try{CARGA634.hide()}catch(_){}const ini=$('ini');if(ini)ini.style.display='none';try{MENU513.started=true}catch(_){}
    S.pj629=S.pj629||Object.assign(JSON.parse(JSON.stringify(PJ629.DEF)),{ok:1});RB.intro633={done:1,tiro:1};S.wp=[1,0,0];S.w=0;
    try{V.goNew('angel',true)}catch(e){err('mapa',e)}try{W537.state.t=2*24*W537.HOUR+1.5*W537.HOUR}catch(_){}try{VIDA625.off=true}catch(_){}
-   PK.init();title()}catch(e){err('boot',e)}}
+   try{GPS625.clear()}catch(_){}PK.init();title()}catch(e){err('boot',e)}}
  return {M,G,R,RACES,boot,start,finish,title,PK,progressOf};
 })();
 try{window.ARR700=ARR700}catch(_){}
