@@ -54,8 +54,8 @@ const ARR700=(()=>{
  function start(i){try{const c=RACES[i],r=road(c.road);if(!r)throw new Error('no hay calle '+c.road);clear();R.race=c;R.i=i;R.r=r;R.s0=c.s0;R.s1=c.s0+c.len;
    try{VIDA625.off=true;if(VIDA625.clearAll)VIDA625.clearAll()}catch(_){}try{POLI626.setLevel(0)}catch(_){}S.wanted=0;
    /* tu coche en el carril de en medio */const nl=nLanes(r);const p=laneP(r,R.s0,1);const car=CARS7[G.car]||CARS7[0];
-   if(!R.k||!DRV||DRV.k!==R.k){try{if(R.k){sc.remove(R.k.g);const j=CARS.indexOf(R.k);if(j>=0)CARS.splice(j,1)}}catch(_){}const k=rbVehicle(car.id,p.x,p.z,null,true);if(car.m){k.m541=car.m;try{GAR541.scan()}catch(_){}}R.k=k;R.kc=G.car;P.x=p.x;P.z=p.z;try{enterCar(k)}catch(e){err('subir',e)}}
-   const k=R.k;k.transmission531='automatic';k.g.position.set(p.x,p.y+.05,p.z);k.g.rotation.y=p.yaw;P.x=p.x;P.z=p.z;P.y=p.y;try{DRV.v=0}catch(_){}try{k.v=0}catch(_){}try{k.dmg=0;k.hp=100}catch(_){}
+   if(!R.k||!DRV||DRV.k!==R.k){try{if(R.k){sc.remove(R.k.g);const j=CARS.indexOf(R.k);if(j>=0)CARS.splice(j,1)}}catch(_){}const k=rbVehicle(car.id,p.x,p.z,null,true);if(car.m){k.m541=car.m;try{GAR541.scan()}catch(_){}}k.transmission531='automatic';R.k=k;R.kc=G.car;P.x=p.x;P.z=p.z;try{enterCar(k)}catch(e){err('subir',e)}}
+   const k=R.k;k.transmission531='automatic';try{DRV.man=0}catch(_){}k.g.position.set(p.x,p.y+.05,p.z);k.g.rotation.y=p.yaw;P.x=p.x;P.z=p.z;P.y=p.y;try{DRV.v=0}catch(_){}try{k.v=0}catch(_){}try{k.dmg=0;k.hp=100}catch(_){}
    /* rivales */c.rivals.forEach((rv,j)=>{const lane=j===0?(nl>2?2:0):(j===1?0:Math.min(nl-1,2));const q=laneP(r,R.s0-(j>0?6:0),lane);const kk=rbVehicle(rv[3]?'sedan':'sport',q.x,q.z,null,true);if(rv[3])kk.m541=rv[3];kk.c541=rv[1];kk.lock552=1;kk.lock633=1;kk.g.position.y=q.y;kk.g.rotation.y=q.yaw;R.rivals.push({k:kk,name:rv[0],s:R.s0-(j>0?6:0),v:0,lane,vmax:rv[2]*(1+(car.top-1)*.6),done:0})});try{GAR541.scan()}catch(_){}
    R.cps=[];for(let s=R.s0+250;s<R.s1;s+=250)R.cps.push(s);R.cps.push(R.s1);R.cpi=0;for(const s of R.cps)ring(laneP(r,s,1),s===R.s1?0xff3a3a:null);
    try{const f=laneP(r,R.s1,1);R.gpsLock=1;GPS625.setDest(f.x-OX(),f.z-OZ(),'🏁 Meta')}catch(_){}R.gpsLock=0;R.finished=0;R.place=0;R.t=0;R.count=3.6;R.step='cuenta';R.on=true;M.races++;hud('Carrera '+(i+1)+'/6 · '+c.who);
@@ -88,7 +88,7 @@ const ARR700=(()=>{
  function boot(){try{document.body.classList.add('a7');try{CARGA634.hide()}catch(_){}const ini=$('ini');if(ini)ini.style.display='none';try{MENU513.started=true}catch(_){}
    S.pj629=S.pj629||Object.assign(JSON.parse(JSON.stringify(PJ629.DEF)),{ok:1});RB.intro633={done:1,tiro:1};S.wp=[1,0,0];S.w=0;
    try{V.goNew('angel',true)}catch(e){err('mapa',e)}try{W537.state.t=2*24*W537.HOUR+1.5*W537.HOUR}catch(_){}try{VIDA625.off=true}catch(_){}
-   try{GPS625.clear()}catch(_){}PK.init();title()}catch(e){err('boot',e)}}
+   try{GPS625.clear()}catch(_){}globalThis.__rbTestAuto541=true;PK.init();title()}catch(e){err('boot',e)}}
  return {M,G,R,RACES,boot,start,finish,title,PK,progressOf};
 })();
 try{window.ARR700=ARR700}catch(_){}
