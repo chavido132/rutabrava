@@ -1,0 +1,6 @@
+module.exports=async(p,out)=>{await p.waitForTimeout(1500);await p.evaluate(()=>document.getElementById('a7go').click());await p.waitForTimeout(300);await p.evaluate(()=>document.getElementById('a7run').click());await p.waitForTimeout(5000);
+ await p.evaluate(()=>{const R=ARR700.R,V=VALLE624;let s=R.s0;window.__d=setInterval(()=>{if(R.step!=='carrera')return;s+=12;const q=V.sampleAt(R.r,Math.min(s,R.s1+5));const K=V.SPEC(R.r)||{};const lat=(K.med||0)/2+(K.lw||3.4)*1.5;const x=q.u+q.nx*lat+V.OX,z=q.v+q.nz*lat+V.OZ;DRV.k.g.position.set(x,q.y,z);DRV.k.g.rotation.y=Math.atan2(-q.tz,q.tx);P.x=x;P.z=z;if(s>R.s1-150&&!window.__shot){window.__shot=1}},100)});
+ await p.waitForFunction(()=>window.__shot,null,{timeout:200000});await p.screenshot({path:out+'_fin.png',timeout:120000});
+ await p.waitForFunction(()=>ARR700.R.step==='fin',null,{timeout:200000});await p.waitForTimeout(3000);
+ const k1=await p.evaluate(()=>{const k=DRV.k;return k&&k.g.uuid});await p.evaluate(()=>{document.getElementById('a7').style.display='none';ARR700.start(1)});await p.waitForTimeout(3000);
+ return p.evaluate(k1=>({M:ARR700.M,newCar:DRV.k&&DRV.k.g.uuid!==k1,inCar:!!DRV.k,auto:document.getElementById('vel').innerText.slice(0,30)}),k1)}

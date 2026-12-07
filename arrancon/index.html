@@ -28532,19 +28532,23 @@ const ARR700=(()=>{
   const d=scr(`<div class="who">Tus coches</div><div class="cars">${cs}</div>${btn('a7back','Listo')}`);d.querySelectorAll('.car').forEach(e=>e.onclick=()=>{const i=+e.dataset.i;if(G.lvl>=CARS7[i].need){G.car=i;save();garage()}});on('a7back',title)}
  function intro(i){const c=RACES[i];scr(`<div class="sub">CARRERA ${i+1} DE 6</div><div class="emo">${c.emo}</div><div class="who">${c.who}</div><div class="ln">«${c.line}»</div><div class="ln" style="font-size:14px;opacity:.7">Premio: $${c.prize.toLocaleString('es-MX')}</div>${btn('a7run','🏁 ¡Vamos!')}${btn('a7t','Menú','b2')}`);on('a7run',()=>{hideScr();start(i)});on('a7t',title)}
  /* ---------- arrancar una carrera ---------- */
+ /* quita del asfalto lo que no debe estar ahí (árboles y adornos sobre los carriles); los del camellón se quedan */
+ const M4=new THREE.Matrix4(),V3=new THREE.Vector3(),ZERO=new THREE.Matrix4().makeScale(0,0,0);
+ function clearLanes(){try{const r=R.r;if(!r)return;const K=V.SPEC(r)||{};const hw=V.halfW(r),med=(K.med||0)/2;const pts=[];for(let s=R.s0-60;s<=R.s1+80;s+=5){const q=V.sampleAt(r,s);pts.push([q.u+OX(),q.v+OZ(),q.nx,q.nz])}
+   let x0=1e9,x1=-1e9,z0=1e9,z1=-1e9;for(const q of pts){x0=Math.min(x0,q[0]);x1=Math.max(x1,q[0]);z0=Math.min(z0,q[1]);z1=Math.max(z1,q[1])}x0-=hw+4;x1+=hw+4;z0-=hw+4;z1+=hw+4;let n=0;sc.traverse(o=>{if(!o.isInstancedMesh)return;const key=r.id+R.s0;if(o.userData.c700===key)return;o.userData.c700=key;let ch=0;for(let i=0;i<o.count;i++){o.getMatrixAt(i,M4);V3.setFromMatrixPosition(M4).applyMatrix4(o.matrixWorld);if(V3.x<x0||V3.x>x1||V3.z<z0||V3.z>z1)continue;let bd=1e9,bp=null;for(const q of pts){const d=(q[0]-V3.x)**2+(q[1]-V3.z)**2;if(d<bd){bd=d;bp=q}}if(bd>(hw+3)**2)continue;const lat=Math.abs((V3.x-bp[0])*bp[2]+(V3.z-bp[1])*bp[3]);if(lat>med-.4&&lat<hw+.6){o.setMatrixAt(i,ZERO);ch++}}if(ch){o.instanceMatrix.needsUpdate=true;n+=ch}});M.cleared=(M.cleared||0)+n}catch(e){err('carriles',e)}}
  function start(i){try{const c=RACES[i],r=road(c.road);if(!r)throw new Error('no hay calle '+c.road);clear();R.race=c;R.i=i;R.r=r;R.s0=c.s0;R.s1=c.s0+c.len;
    try{VIDA625.off=true;if(VIDA625.clearAll)VIDA625.clearAll()}catch(_){}try{POLI626.setLevel(0)}catch(_){}S.wanted=0;
    /* tu coche en el carril de en medio */const nl=nLanes(r);const p=laneP(r,R.s0,1);const car=CARS7[G.car]||CARS7[0];
-   if(!R.k||!DRV||DRV.k!==R.k){try{if(R.k){sc.remove(R.k.g);const j=CARS.indexOf(R.k);if(j>=0)CARS.splice(j,1)}}catch(_){}const k=rbVehicle(car.id,p.x,p.z,null,true);if(car.m){k.m541=car.m;try{GAR541.scan()}catch(_){}}k.transmission531='automatic';R.k=k;R.kc=G.car;P.x=p.x;P.z=p.z;try{enterCar(k)}catch(e){err('subir',e)}}
+   {try{if(DRV)exitCar0()}catch(_){}try{if(R.k){sc.remove(R.k.g);const j=CARS.indexOf(R.k);if(j>=0)CARS.splice(j,1)}}catch(_){}const k=rbVehicle(car.id,p.x,p.z,null,true);if(car.m){k.m541=car.m;try{GAR541.scan()}catch(_){}}k.transmission531='automatic';R.k=k;R.kc=G.car;P.x=p.x;P.z=p.z;try{enterCar(k)}catch(e){err('subir',e)}}
    const k=R.k;k.transmission531='automatic';try{DRV.man=0}catch(_){}k.g.position.set(p.x,p.y+.05,p.z);k.g.rotation.y=p.yaw;P.x=p.x;P.z=p.z;P.y=p.y;try{DRV.v=0}catch(_){}try{k.v=0}catch(_){}try{k.dmg=0;k.hp=100}catch(_){}
    /* rivales */c.rivals.forEach((rv,j)=>{const lane=j===0?(nl>2?2:0):(j===1?0:Math.min(nl-1,2));const q=laneP(r,R.s0-(j>0?6:0),lane);const kk=rbVehicle(rv[3]?'sedan':'sport',q.x,q.z,null,true);if(rv[3])kk.m541=rv[3];kk.c541=rv[1];kk.lock552=1;kk.lock633=1;kk.g.position.y=q.y;kk.g.rotation.y=q.yaw;R.rivals.push({k:kk,name:rv[0],s:R.s0-(j>0?6:0),v:0,lane,vmax:rv[2]*(1+(car.top-1)*.6),done:0})});try{GAR541.scan()}catch(_){}
    R.cps=[];for(let s=R.s0+250;s<R.s1;s+=250)R.cps.push(s);R.cps.push(R.s1);R.cpi=0;for(const s of R.cps)ring(laneP(r,s,1),s===R.s1?0xff3a3a:null);
-   try{const f=laneP(r,R.s1,1);R.gpsLock=1;GPS625.setDest(f.x-OX(),f.z-OZ(),'🏁 Meta')}catch(_){}R.gpsLock=0;R.finished=0;R.place=0;R.t=0;R.count=3.6;R.step='cuenta';R.on=true;M.races++;hud('Carrera '+(i+1)+'/6 · '+c.who);
+   try{const f=laneP(r,R.s1,1);R.gpsLock=1;GPS625.setDest(f.x-OX(),f.z-OZ(),'🏁 Meta')}catch(_){}R.gpsLock=0;clearLanes();R.clT=0;R.finished=0;R.place=0;R.t=0;R.count=3.6;R.step='cuenta';R.on=true;M.races++;hud('Carrera '+(i+1)+'/6 · '+c.who);
    }catch(e){err('start',e);title()}}
  function progressOf(x,z){/* qué tan lejos vas sobre la calle (busca el punto más cercano del tramo) */const r=R.r;let best=R.s0,bd=1e18;for(let s=R.s0-50;s<=R.s1+50;s+=10){const q=V.sampleAt(r,s);const d=(q.u+OX()-x)**2+(q.v+OZ()-z)**2;if(d<bd){bd=d;best=s}}return best}
  function step7(dt){if(!R.on)return;const r=R.r;const me=DRV&&DRV.k?DRV.k.g.position:null;
   if(R.step==='cuenta'){R.count-=dt;try{DRV.v=0;if(DRV.k)DRV.k.v=0}catch(_){}const n=Math.ceil(R.count-.6);big(R.count>.6?String(n):'¡YA!');if(R.count<=.6&&!R.went){R.went=1;PK.start();try{snd('coin')}catch(_){}}if(R.count<=0){R.step='carrera';R.went=0;big('')}}
-  if(R.step==='carrera'){R.t+=dt;const myS=me?progressOf(me.x,me.z):R.s0;
+  if(R.step==='carrera'){R.t+=dt;R.clT+=dt;if(R.clT>2){R.clT=0;clearLanes()}const myS=me?progressOf(me.x,me.z):R.s0;
    for(const rv of R.rivals){if(rv.done)continue;const q1=V.sampleAt(r,rv.s),q2=V.sampleAt(r,rv.s+25);const curv=Math.abs(Math.atan2(q1.tx*q2.tz-q1.tz*q2.tx,q1.tx*q2.tx+q1.tz*q2.tz));
     /* carrera pareja: si vas muy atrás, aflojan; si vas adelante, aprietan */const gap=rv.s-myS;const rb=gap>90?.86:gap>45?.94:gap<-40?1.08:1;
     const vt=rv.vmax*rb*(1-Math.min(.45,curv*2.2));rv.v+=Math.max(-10*dt,Math.min(6*dt,vt-rv.v));
@@ -28562,7 +28566,7 @@ const ARR700=(()=>{
    on('a7n',()=>intro(Math.min(i+1,5)));on('a7r',()=>{hideScr();start(i)});on('a7g',garage);on('a7t',title)};
   setTimeout(()=>{clear();PK.brk().then(show)},won?1600:900);if(won)big('🏁');setTimeout(()=>big(''),1500)}
  /* ---------- reglas del modo: no te bajas, sin policía, sin armas ---------- */
- try{const _x=exitCar;exitCar=function(){if(document.body.classList.contains('a7'))return;return _x.apply(this,arguments)};window.exitCar=exitCar}catch(e){err('bajar',e)}
+ let exitCar0=null;try{const _x=exitCar;exitCar0=_x;exitCar=function(){if(document.body.classList.contains('a7'))return;return _x.apply(this,arguments)};window.exitCar=exitCar}catch(e){err('bajar',e)}
  try{const _st=step;step=function(dt){const r=_st.apply(this,arguments);try{if(document.body.classList.contains('a7')){step7(Math.min(.1,dt||0));if(R.on){S.wanted=0;try{if(R.k&&R.k.dmg>60)R.k.dmg=60}catch(_){}}}}catch(e){err('paso',e)}return r};window.step=step}catch(e){err('paso',e)}
  try{const _sd=GPS625.setDest;GPS625.setDest=function(){if(document.body.classList.contains('a7')&&!R.gpsLock)return;return _sd.apply(this,arguments)}}catch(e){err('gps',e)}
  /* ---------- arranque ---------- */
