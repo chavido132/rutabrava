@@ -15,11 +15,11 @@ const ARR700=(()=>{
  const RACES=[
   {road:'reforma',s0:1800,len:1200,rivals:[['La Potra',0xe2a614,27,'golondrina']],emo:'🐎',who:'La Potra',line:'¿Tú con ese sedán de tu tío? Si me ganas en Reforma, te dejo correr con los grandes.',prize:800},
   {road:'insurgentes',s0:1200,len:1800,rivals:[['El Chacal',0x1f5fa8,29,'aurora']],emo:'🐺',who:'El Chacal',line:'Insurgentes es la avenida más larga de la ciudad. Aquí no hay atajos, chavo.',prize:1200},
-  {road:'viaducto',s0:500,len:2000,rivals:[['Gemelo 1',0xc93a3a,30],['Gemelo 2',0xc93a3a,30.5]],emo:'👯',who:'Los Gemelos',line:'Somos dos. Uno te cierra y el otro te gana. Así nos ha ido bien.',prize:1600},
-  {road:'tlalpan',s0:400,len:2000,rivals:[['Doña Nitro',0x8e44ad,32]],emo:'👵',who:'Doña Nitro',line:'Llevo cuarenta años corriendo en Tlalpan, mijo. Ponte el cinturón.',prize:2200},
-  {road:'segundo',s0:150,len:1700,rivals:[['El Fantasma',0xdddddd,33.5]],emo:'👻',who:'El Fantasma',line:'Nadie me ha visto la cara. En el Segundo Piso solo me ven las calaveras.',prize:3000},
-  {road:'peri',s0:3700,len:3000,rivals:[['El Rey',0xffc83a,35],['Escolta 1',0x333333,33],['Escolta 2',0x333333,33]],emo:'👑',who:'El Rey de Reforma',line:'Llegaste lejos, chavo. Pero el Periférico es mío. Si me ganas, la ciudad es tuya.',prize:5000}];
- const CARS7=[{id:'sedan',name:'Sedán de tu tío (Brisa 1.6)',m:'brisa',need:0,top:1},{id:'sedan',name:'Quetzal Sport',m:'quetzal',need:2,top:1.12},{id:'sport',name:'Coupé «Trueno»',m:'trueno',need:4,top:1.22}];
+  {road:'viaducto',s0:500,len:2000,rivals:[['Gemelo 1',0xc93a3a,30,'ejecutivo'],['Gemelo 2',0xc93a3a,30.5,'ejecutivo']],emo:'👯',who:'Los Gemelos',line:'Somos dos. Uno te cierra y el otro te gana. Así nos ha ido bien.',prize:1600},
+  {road:'tlalpan',s0:400,len:2000,rivals:[['Doña Nitro',0x8e44ad,32,'horizonte']],emo:'👵',who:'Doña Nitro',line:'Llevo cuarenta años corriendo en Tlalpan, mijo. Ponte el cinturón.',prize:2200},
+  {road:'segundo',s0:150,len:1700,rivals:[['El Fantasma',0xdddddd,33.5,'trueno']],emo:'👻',who:'El Fantasma',line:'Nadie me ha visto la cara. En el Segundo Piso solo me ven las calaveras.',prize:3000},
+  {road:'peri',s0:3700,len:3000,rivals:[['El Rey',0xffc83a,35,'trueno'],['Escolta 1',0x333333,33,'ejecutivo'],['Escolta 2',0x333333,33,'ejecutivo']],emo:'👑',who:'El Rey de Reforma',line:'Llegaste lejos, chavo. Pero el Periférico es mío. Si me ganas, la ciudad es tuya.',prize:5000}];
+ const CARS7=[{id:'sedan',name:'Sedán de tu tío (Brisa 1.6)',m:'brisa',need:0,top:1},{id:'sedan',name:'Quetzal Sport',m:'quetzal',need:2,top:1.12},{id:'sedan',name:'Coupé «Trueno»',m:'trueno',need:4,top:1.22}];
  const SAVE='arr700';let G={lvl:0,pesos:0,car:0};try{const s=JSON.parse(localStorage.getItem(SAVE)||'null');if(s)G=Object.assign(G,s)}catch(_){}
  const save=()=>{try{localStorage.setItem(SAVE,JSON.stringify(G))}catch(_){}};
  const R={on:false,step:'',rivals:[],rings:[],cps:[],cpi:0,finished:0,t:0,count:0,race:null,k:null};
@@ -36,8 +36,8 @@ const ARR700=(()=>{
  #a7 button{font:800 18px system-ui;border:0;border-radius:14px;padding:14px 26px;margin:6px;background:#ffd166;color:#1b1206;cursor:pointer;touch-action:manipulation}#a7 button.b2{background:#ffffff22;color:#fff}
  #a7 .cars{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin:8px 0 14px}#a7 .car{padding:10px 12px;border-radius:12px;background:#ffffff14;font-size:14px;min-width:120px}#a7 .car.on{outline:3px solid #ffd166}#a7 .car.lk{opacity:.4}
  #a7big{position:fixed;left:50%;top:34%;transform:translate(-50%,-50%);z-index:99975;color:#fff;font:900 clamp(48px,16vh,120px) system-ui;text-shadow:0 4px 12px #000;pointer-events:none}
- #a7hud{position:fixed;top:max(8px,env(safe-area-inset-top));left:50%;transform:translateX(-50%);z-index:99970;background:#000a;color:#fff;font:800 15px system-ui;padding:6px 14px;border-radius:20px;pointer-events:none;white-space:nowrap}
- body.a7 #rbmenu,body.a7 #mp553,body.a7 #ini,body.a7 #nv600,body.a7 #logro558,body.a7 #hud,body.a7 #rbgps,body.a7 #hp,body.a7 #gx,body.a7 #ph58b,body.a7 #gps625,body.a7 #drv621,body.a7 #rb59surf,body.a7 #rb537Graphics{display:none!important}`;document.head.appendChild(css);
+ #a7hud{position:fixed;bottom:max(10px,env(safe-area-inset-bottom));left:50%;transform:translateX(-50%);z-index:99970;background:#000a;color:#fff;font:800 15px system-ui;padding:6px 14px;border-radius:20px;pointer-events:none;white-space:nowrap}
+ body.a7 #rb540deuda,body.a7 #rbmenu,body.a7 #mp553,body.a7 #ini,body.a7 #nv600,body.a7 #logro558,body.a7 #hud,body.a7 #rbgps,body.a7 #hp,body.a7 #gx,body.a7 #ph58b,body.a7 #gps625,body.a7 #drv621,body.a7 #rb59surf,body.a7 #rb537Graphics{display:none!important}`;document.head.appendChild(css);
  const $=id=>document.getElementById(id);
  function scr(html){let d=$('a7');if(!d){d=document.createElement('div');d.id='a7';document.body.appendChild(d)}d.innerHTML='<div class="bx">'+html+'</div>';d.style.display='flex';try{BUSY58=true}catch(_){}return d}
  function hideScr(){const d=$('a7');if(d)d.style.display='none';try{BUSY58=false}catch(_){}}
@@ -60,7 +60,7 @@ const ARR700=(()=>{
    /* tu coche en el carril de en medio */const nl=nLanes(r);const p=laneP(r,R.s0,1);const car=CARS7[G.car]||CARS7[0];
    {try{if(DRV)exitCar0()}catch(_){}try{if(R.k){sc.remove(R.k.g);const j=CARS.indexOf(R.k);if(j>=0)CARS.splice(j,1)}}catch(_){}const k=rbVehicle(car.id,p.x,p.z,null,true);if(car.m){k.m541=car.m;try{GAR541.scan()}catch(_){}}k.transmission531='automatic';R.k=k;R.kc=G.car;P.x=p.x;P.z=p.z;try{enterCar(k)}catch(e){err('subir',e)}}
    const k=R.k;k.transmission531='automatic';try{DRV.man=0}catch(_){}k.g.position.set(p.x,p.y+.05,p.z);k.g.rotation.y=p.yaw;P.x=p.x;P.z=p.z;P.y=p.y;try{DRV.v=0}catch(_){}try{k.v=0}catch(_){}try{k.dmg=0;k.hp=100}catch(_){}
-   /* rivales */c.rivals.forEach((rv,j)=>{const lane=j===0?(nl>2?2:0):(j===1?0:Math.min(nl-1,2));const q=laneP(r,R.s0-(j>0?6:0),lane);const kk=rbVehicle(rv[3]?'sedan':'sport',q.x,q.z,null,true);if(rv[3])kk.m541=rv[3];kk.c541=rv[1];kk.lock552=1;kk.lock633=1;kk.g.position.y=q.y;kk.g.rotation.y=q.yaw;R.rivals.push({k:kk,name:rv[0],s:R.s0-(j>0?6:0),v:0,lane,vmax:rv[2]*(1+(car.top-1)*.6),done:0})});try{GAR541.scan()}catch(_){}
+   /* rivales */c.rivals.forEach((rv,j)=>{const lane=j===0?(nl>2?2:0):(j===1?0:Math.min(nl-1,2));const q=laneP(r,R.s0-(j>0?6:0),lane);const kk=rbVehicle('sedan',q.x,q.z,null,true);if(rv[3])kk.m541=rv[3];kk.c541=rv[1];kk.lock552=1;kk.lock633=1;kk.g.position.y=q.y;kk.g.rotation.y=q.yaw;R.rivals.push({k:kk,name:rv[0],s:R.s0-(j>0?6:0),v:0,lane,vmax:rv[2]*(1+(car.top-1)*.6),done:0})});try{GAR541.scan()}catch(_){}
    R.cps=[];for(let s=R.s0+250;s<R.s1;s+=250)R.cps.push(s);R.cps.push(R.s1);R.cpi=0;for(const s of R.cps)ring(laneP(r,s,1),s===R.s1?0xff3a3a:null);
    try{const f=laneP(r,R.s1,1);R.gpsLock=1;GPS625.setDest(f.x-OX(),f.z-OZ(),'🏁 Meta')}catch(_){}R.gpsLock=0;clearLanes();R.clT=0;R.finished=0;R.place=0;R.t=0;R.count=3.6;R.step='cuenta';R.on=true;M.races++;hud('Carrera '+(i+1)+'/6 · '+c.who);
    }catch(e){err('start',e);title()}}
@@ -86,7 +86,7 @@ const ARR700=(()=>{
   setTimeout(()=>{clear();PK.brk().then(show)},won?1600:900);if(won)big('🏁');setTimeout(()=>big(''),1500)}
  /* ---------- reglas del modo: no te bajas, sin policía, sin armas ---------- */
  let exitCar0=null;try{const _x=exitCar;exitCar0=_x;exitCar=function(){if(document.body.classList.contains('a7'))return;return _x.apply(this,arguments)};window.exitCar=exitCar}catch(e){err('bajar',e)}
- try{const _st=step;step=function(dt){const r=_st.apply(this,arguments);try{if(document.body.classList.contains('a7')){step7(Math.min(.1,dt||0));if(R.on){S.wanted=0;try{if(R.k&&R.k.dmg>60)R.k.dmg=60}catch(_){}}}}catch(e){err('paso',e)}return r};window.step=step}catch(e){err('paso',e)}
+ try{const _st=step;step=function(dt){try{if(DRV&&DRV.k&&typeof VP!=='undefined'&&!VP[DRV.k.vt])DRV.k.vt='sedan'}catch(_){}const r=_st.apply(this,arguments);try{if(document.body.classList.contains('a7')){if(DRV&&DRV.k&&typeof VP!=='undefined'&&!VP[DRV.k.vt])DRV.k.vt='sedan';step7(Math.min(.1,dt||0));if(R.on){S.wanted=0;try{if(R.k&&R.k.dmg>60)R.k.dmg=60}catch(_){}}}}catch(e){err('paso',e)}return r};window.step=step}catch(e){err('paso',e)}
  try{const _sd=GPS625.setDest;GPS625.setDest=function(){if(document.body.classList.contains('a7')&&!R.gpsLock)return;return _sd.apply(this,arguments)}}catch(e){err('gps',e)}
  /* ---------- arranque ---------- */
  function boot(){try{document.body.classList.add('a7');try{CARGA634.hide()}catch(_){}const ini=$('ini');if(ini)ini.style.display='none';try{MENU513.started=true}catch(_){}
