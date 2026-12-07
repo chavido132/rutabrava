@@ -12,16 +12,44 @@ const ARR700=(()=>{
   start(){try{if(PK.ok)PokiSDK.gameplayStart()}catch(_){}},stop(){try{if(PK.ok)PokiSDK.gameplayStop()}catch(_){}},
   brk(){try{if(PK.ok){M.ads++;return PokiSDK.commercialBreak().catch(()=>{})}}catch(_){}return Promise.resolve()}};
  /* ---------- carreras ---------- */
- const RACES=[
-  {road:'reforma',s0:1800,len:1200,rivals:[['La Potra',0xe2a614,27,'golondrina']],emo:'🐎',who:'La Potra',line:'¿Tú con ese sedán de tu tío? Si me ganas en Reforma, te dejo correr con los grandes.',prize:800},
-  {road:'insurgentes',s0:1200,len:1800,rivals:[['El Chacal',0x1f5fa8,29,'aurora']],emo:'🐺',who:'El Chacal',line:'Insurgentes es la avenida más larga de la ciudad. Aquí no hay atajos, chavo.',prize:1200},
-  {road:'viaducto',s0:500,len:2000,rivals:[['Gemelo 1',0xc93a3a,30,'ejecutivo'],['Gemelo 2',0xc93a3a,30.5,'ejecutivo']],emo:'👯',who:'Los Gemelos',line:'Somos dos. Uno te cierra y el otro te gana. Así nos ha ido bien.',prize:1600},
-  {road:'tlalpan',s0:400,len:2000,rivals:[['Doña Nitro',0x8e44ad,32,'horizonte']],emo:'👵',who:'Doña Nitro',line:'Llevo cuarenta años corriendo en Tlalpan, mijo. Ponte el cinturón.',prize:2200},
-  {road:'segundo',s0:150,len:1700,rivals:[['El Fantasma',0xdddddd,33.5,'trueno']],emo:'👻',who:'El Fantasma',line:'Nadie me ha visto la cara. En el Segundo Piso solo me ven las calaveras.',prize:3000},
-  {road:'peri',s0:3700,len:3000,rivals:[['El Rey',0xffc83a,35,'trueno'],['Escolta 1',0x333333,33,'ejecutivo'],['Escolta 2',0x333333,33,'ejecutivo']],emo:'👑',who:'El Rey de Reforma',line:'Llegaste lejos, chavo. Pero el Periférico es mío. Si me ganas, la ciudad es tuya.',prize:5000}];
- const CARS7=[{id:'sedan',name:'Brisa 1.6',m:'brisa',need:0,top:1,caja:'std'},{id:'sedan',name:'Quetzal Sport',m:'quetzal',need:2,top:1.12,caja:'std'},{id:'sedan',name:'Coupé Trueno',m:'trueno',need:4,top:1.22,caja:'std'},
-  {id:'sedan',name:'Aurora LX',m:'aurora',need:0,top:1,caja:'auto'},{id:'sedan',name:'Horizonte Híbrido',m:'horizonte',need:2,top:1.12,caja:'auto'},{id:'sedan',name:'Ejecutivo V6',m:'ejecutivo',need:4,top:1.22,caja:'auto'}];
- const SAVE='arr700';let G={lvl:0,pesos:0,car:0};try{const s=JSON.parse(localStorage.getItem(SAVE)||'null');if(s)G=Object.assign(G,s)}catch(_){}
+ /* 24 carreras en 4 capítulos. s0 se busca solo: el tramo limpio (sin tierra sobre el asfalto) más cercano a «at» (0 = inicio de la calle, 1 = final) */
+ const CAP=['Capítulo 1 · La calle','Capítulo 2 · El Circuito','Capítulo 3 · Carretera a Puebla','Capítulo 4 · La Liga de Puebla'];
+ const RR=[
+  ['reforma',1200,.45,'La Potra','🐎','¿Tú con ese coche de tu tío? Si me ganas en Reforma, te dejo correr con los grandes.',1],
+  ['insurgentes',1800,.2,'El Chacal','🐺','Insurgentes es la avenida más larga de la ciudad. Aquí no hay atajos, chavo.',1],
+  ['viaducto',2000,.1,'Los Gemelos','👯','Somos dos. Uno te cierra y el otro te gana.',2],
+  ['tlalpan',2000,.05,'Doña Nitro','👵','Llevo cuarenta años corriendo en Tlalpan, mijo. Ponte el cinturón.',1],
+  ['segundo',1700,0,'El Fantasma','👻','Nadie me ha visto la cara. En el Segundo Piso solo me ven las calaveras.',1],
+  ['peri',3000,.4,'El Rey de Reforma','👑','Llegaste lejos. Pero el Periférico es mío. Si me ganas, la CDMX es tuya.',3],
+  ['ci',2200,0,'El Profe','🤓','Ya ganaste la calle. Ahora aprende a correr en el Circuito: aquí se usa la cabeza.',1],
+  ['ejecentral',2000,.1,'La Güera','💅','Dicen que eres el nuevo rey. En el Eje Central nadie es rey más de una noche.',2],
+  ['divnorte',2400,.2,'El Taquero','🌮','De día vendo tacos, de noche gano carreras. Hoy te toca de los dos.',1],
+  ['constituyentes',1800,.1,'Los Juniors','🕶️','Nuestros papás nos compraron los coches. A ti te los dio la calle. A ver.',3],
+  ['ci',2600,.55,'El Taxista','🚕','Treinta años manejando en la CDMX. Me sé cada bache de memoria.',2],
+  ['insurgentes',2000,.65,'La Jefa del Circuito','🦂','Te vi correr. No estás mal. Pero conmigo se acaba tu suerte.',3],
+  ['autopista',3000,.05,'El Trailero','🚛','En la carretera a Puebla mando yo. Aquí los chilangos se quedan atrás.',1],
+  ['autopista',3000,.35,'Las Hermanas Lobo','🐺','Somos de Puebla y venimos por ti. Ni te despidas de la ciudad.',2],
+  ['texmelucan',2200,.1,'El Tlaxcalteca','🏔️','Dicen que Tlaxcala no existe. Ahorita vas a ver que sí.',1],
+  ['autopista',3000,.65,'Don Volantazo','🧔','He corrido esta autopista desde antes de que nacieras.',2],
+  ['pecol',3000,0,'La Poblana','🌶️','Bienvenido a Puebla. Aquí el mole pica y las carreras también.',2],
+  ['autopista',3200,.85,'Los Mecánicos','🔧','Le movimos todo al motor. ¿Y tú? ¿Nada más le echaste gasolina?',3],
+  ['atlixcayotl',1500,.3,'El Universitario','🎓','Estudio ingeniería en Cholula. Ya calculé cómo te voy a ganar.',1],
+  ['11sur',1800,.2,'La Barbie del 11','💗','Rosa por fuera, motor V6 por dentro. No te confíes.',2],
+  ['pecol',3000,.45,'El Charro','🤠','En Puebla se corre con orgullo. ¿Tú con qué corres?',2],
+  ['atlixcayotl',1500,.6,'Los de Angelópolis','💼','Tenemos más dinero que tú, más coches que tú y más ganas que tú.',3],
+  ['11sur',1800,.6,'La Tía Rosa','👵','Mi sobrino me dijo que eres bueno. Vamos a ver si es cierto.',2],
+  ['pecol',3200,.8,'El Rey de Puebla','🦅','La CDMX te coronó. Pero para ser leyenda tienes que ganarme a mí.',3]];
+ const COL=[0xe2a614,0x1f5fa8,0xc93a3a,0x8e44ad,0xdddddd,0xffc83a,0x2e7d32,0xf06292,0xff7043,0x212121,0xfdd835,0x6d4c41];
+ const RACES=RR.map((a,i)=>({road:a[0],len:a[1],at:a[2],who:a[3],emo:a[4],line:a[5],n:a[6],cap:Math.floor(i/6),prize:Math.round(700*Math.pow(1.13,i)/100)*100,base:25+i*.55}));
+ /* ---------- coches: 10 estándar y 10 automáticos del catálogo del juego ---------- */
+ let CAT=null;function catalog(){if(CAT)return CAT;const ms=(GAR541.MODELS||[]).filter(m=>m.perf&&VP[m.vt]&&m.vt!=='truck'&&m.vt!=='moto');const sc_=m=>m.perf[0]*.55+m.perf[1]*.45;ms.sort((a,b)=>sc_(a)-sc_(b));
+  const pick=[];for(let i=0;i<20;i++){const m=ms[Math.round(i*(ms.length-1)/19)];if(m&&!pick.includes(m))pick.push(m)}
+  CAT=pick.map((m,i)=>{const caja=i%2?'auto':'std';const x=sc_(m);return {m:m.id,name:m.name,vt:m.vt,caja,perf:m.perf,price:Math.round((4000+Math.pow(x,4)*9000)*(caja==='auto'?1.3:1)/100)*100}});return CAT}
+ const catOf=id=>catalog().find(c=>c.m===id)||catalog()[0];
+ const UPS=[['e','Motor','Más aceleración',4],['t','Velocidad','Más velocidad máxima',3],['b','Frenos','Frenas en menos metros',3]];
+ const upCost=(c,key,lvl)=>Math.max(300,Math.round(c.price*(key==='e'?.09:.07)*(lvl+1)/50)*50);
+ const SAVE='arr700b';const NEW=()=>({lvl:0,pesos:0,own:[],cur:0});let G=NEW();try{const s=JSON.parse(localStorage.getItem(SAVE)||'null');if(s&&s.own&&s.own.length)G=Object.assign(NEW(),s)}catch(_){}
+ const mine=()=>G.own[G.cur]||G.own[0];
  const save=()=>{try{localStorage.setItem(SAVE,JSON.stringify(G))}catch(_){}};
  const R={on:false,step:'',rivals:[],rings:[],cps:[],cpi:0,finished:0,t:0,count:0,race:null,k:null};
  const OX=()=>V.OX,OZ=()=>V.OZ;
@@ -32,7 +60,7 @@ const ARR700=(()=>{
  function clear(){for(const m of R.rings)try{sc.remove(m)}catch(_){}R.rings=[];for(const rv of R.rivals)try{sc.remove(rv.k.g);const i=CARS.indexOf(rv.k);if(i>=0)CARS.splice(i,1)}catch(_){}R.rivals=[]}
  /* ---------- interfaz ---------- */
  const css=document.createElement('style');css.textContent=`#a7{position:fixed;inset:0;z-index:99990;display:flex;align-items:center;justify-content:center;background:radial-gradient(ellipse at 50% 30%,#2a1a3acc,#07070bee);font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;color:#f6f1e7;text-align:center;padding:16px}
- #a7 .bx{max-width:520px;width:100%}#a7 h1{font:900 clamp(40px,11vh,84px)/1 system-ui;margin:0 0 6px;color:#ffd166;text-shadow:0 4px 0 #e94f37;letter-spacing:.02em}#a7 .sub{opacity:.75;letter-spacing:.2em;font-size:12px;margin-bottom:18px}
+ #a7 .bx{max-width:560px;width:100%;max-height:100%;overflow-y:auto;-webkit-overflow-scrolling:touch;padding:4px 0}#a7 h1{font:900 clamp(40px,11vh,84px)/1 system-ui;margin:0 0 6px;color:#ffd166;text-shadow:0 4px 0 #e94f37;letter-spacing:.02em}#a7 .sub{opacity:.75;letter-spacing:.2em;font-size:12px;margin-bottom:18px}
  #a7 .emo{font-size:56px;line-height:1}#a7 .who{font-weight:800;font-size:22px;margin:6px 0}#a7 .ln{font-size:16px;opacity:.9;margin:0 0 16px;line-height:1.4}
  #a7 button{font:800 18px system-ui;border:0;border-radius:14px;padding:14px 26px;margin:6px;background:#ffd166;color:#1b1206;cursor:pointer;touch-action:manipulation}#a7 button.b2{background:#ffffff22;color:#fff}
  #a7 .cars{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin:8px 0 14px}#a7 .car{padding:10px 12px;border-radius:12px;background:#ffffff14;font-size:14px;min-width:120px}#a7 .car.on{outline:3px solid #ffd166}#a7 .car.lk{opacity:.4}
@@ -46,24 +74,44 @@ const ARR700=(()=>{
  function hud(t){let b=$('a7hud');if(!b){b=document.createElement('div');b.id='a7hud';document.body.appendChild(b)}b.textContent=t||'';b.style.display=t?'block':'none'}
  const btn=(id,txt,cls)=>`<button id="${id}" class="${cls||''}">${txt}</button>`;
  function on(id,fn){const b=$(id);if(b)b.onclick=e=>{e.preventDefault();try{snd('coin')}catch(_){}fn()}}
- function title(){PK.stop();scr(`<h1>ARRANCÓN</h1><div class="sub">CIUDAD DE MÉXICO · DE MADRUGADA</div><div class="ln">Seis calles. Seis reyes. Un sedán normalito.<br>Gánales a todos y la ciudad es tuya.</div>${btn('a7go',G.lvl>0?'▶ Seguir ('+(Math.min(G.lvl,5)+1)+'/6)':'▶ Jugar')}${G.lvl>0?btn('a7new','Empezar de nuevo','b2'):''}${btn('a7gar','🚗 Coches','b2')}`);
-  on('a7go',()=>intro(Math.min(G.lvl,5)));on('a7new',()=>{G={lvl:0,pesos:0,car:0};save();intro(0)});on('a7gar',garage)}
- function garage(){const col=(cj,t)=>'<div style="flex:1;min-width:150px"><div class="sub" style="margin:0 0 6px">'+t+'</div>'+CARS7.map((c,i)=>{if(c.caja!==cj)return '';const lk=G.lvl<c.need;return `<div class="car ${i===G.car?'on':''} ${lk?'lk':''}" data-i="${i}" style="margin:0 0 8px">${lk?'🔒':'🚗'} ${c.name}<br><small>${lk?'Gana '+c.need+' carreras':'Velocidad '+Math.round(c.top*100)+'%'}</small></div>`}).join('')+'</div>';
-  const d=scr(`<div class="who">Tus coches</div><div style="display:flex;gap:14px;justify-content:center;margin:8px 0 12px">${col('std','⚙️ ESTÁNDAR (CLUTCH)')}${col('auto','🅰️ AUTOMÁTICO')}</div>${btn('a7back','Listo')}`);d.querySelectorAll('.car').forEach(e=>e.onclick=()=>{const i=+e.dataset.i;if(G.lvl>=CARS7[i].need){G.car=i;save();garage()}});on('a7back',title)}
- function intro(i){const c=RACES[i];scr(`<div class="sub">CARRERA ${i+1} DE 6</div><div class="emo">${c.emo}</div><div class="who">${c.who}</div><div class="ln">«${c.line}»</div><div class="ln" style="font-size:14px;opacity:.7">Premio: $${c.prize.toLocaleString('es-MX')}</div>${btn('a7run','🏁 ¡Vamos!')}${btn('a7t','Menú','b2')}`);on('a7run',()=>{hideScr();start(i)});on('a7t',title)}
+ const money=n=>'$'+Math.round(n).toLocaleString('es-MX');
+ const bars=c=>{const b=(v,t)=>`<div style="display:flex;align-items:center;gap:6px;font-size:11px;opacity:.85"><span style="width:62px;text-align:left">${t}</span><i style="display:block;height:6px;border-radius:3px;background:#ffd166;width:${Math.round(Math.min(1.5,v)/1.5*90)}px"></i></div>`;return b(c.perf[1],'Velocidad')+b(c.perf[0],'Aceleración')+b(c.perf[2],'Manejo')+b(c.perf[3],'Frenos')};
+ const cajaTxt=c=>c.caja==='std'?'⚙️ Estándar':'🅰️ Automático';
+ function title(){PK.stop();const has=G.own.length>0;const nx=Math.min(G.lvl,RACES.length-1);
+  scr(`<h1>ARRANCÓN</h1><div class="sub">CDMX · PUEBLA · 24 CARRERAS</div><div class="ln">De las calles de la CDMX a la Liga de Puebla.<br>Gana, mejora tu coche y cómprate otros.</div>${has?btn('a7go','▶ Seguir · carrera '+(nx+1)):btn('a7start','▶ Jugar')}${has?btn('a7tal','🔧 Taller','b2'):''}${has&&G.lvl>=5?btn('a7ag','🚗 Agencia','b2'):''}${has?btn('a7new','Empezar de nuevo','b2'):''}`);
+  on('a7go',()=>intro(nx));on('a7start',pickStarter);on('a7tal',taller);on('a7ag',agencia);on('a7new',confirmNew)}
+ function confirmNew(){scr(`<div class="who">¿Empezar de nuevo?</div><div class="ln">Pierdes tus coches, tu dinero y tu avance.</div>${btn('a7y','Sí, de nuevo')}${btn('a7no','No','b2')}`);on('a7y',()=>{G=NEW();save();pickStarter()});on('a7no',title)}
+ function pickStarter(){const C=catalog();const a=C.find(c=>c.caja==='std'),b=C.find(c=>c.caja==='auto');const card=c=>`<div class="car" data-m="${c.m}" style="min-width:180px">🚗 <b>${c.name}</b><br><small>${cajaTxt(c)}</small><div style="margin-top:6px">${bars(c)}</div></div>`;
+  const d=scr(`<div class="sub">TU PRIMER COCHE</div><div class="who">¿Estándar o automático?</div><div class="ln" style="font-size:14px">El estándar es más barato de mantener; el automático cambia solo, y mejor.</div><div class="cars">${card(a)}${card(b)}</div>`);
+  d.querySelectorAll('.car').forEach(e=>e.onclick=()=>{G=NEW();G.own=[{m:e.dataset.m,up:{e:0,t:0,b:0},col:null}];G.cur=0;save();intro(0)})}
+ function taller(){const o=mine(),c=catOf(o.m);const rows=UPS.map(([k,nm,ds,mx])=>{const l=o.up[k]||0;const full=l>=mx;const cost=upCost(c,k,l);return `<div class="car" style="display:flex;justify-content:space-between;align-items:center;gap:8px;text-align:left;margin:0 0 6px"><div><b>${nm}</b> ${'●'.repeat(l)}${'○'.repeat(mx-l)}<br><small>${ds}</small></div>${full?'<small>Al máximo</small>':btn('u_'+k,money(cost),G.pesos>=cost?'':'b2')}</div>`}).join('');
+  const own=G.own.length>1?`<div class="sub" style="margin:10px 0 4px">TUS COCHES</div><div class="cars">${G.own.map((x,i)=>`<div class="car ${i===G.cur?'on':''}" data-i="${i}">${catOf(x.m).name}<br><small>${cajaTxt(catOf(x.m))}</small></div>`).join('')}</div>`:'';
+  const cols=COL.slice(0,8).map(cl=>`<i data-c="${cl}" style="display:inline-block;width:26px;height:26px;border-radius:50%;margin:3px;background:#${cl.toString(16).padStart(6,'0')};cursor:pointer"></i>`).join('');
+  const d=scr(`<div class="who">🔧 Taller · ${c.name}</div><div class="ln" style="font-size:14px">${cajaTxt(c)} · Tienes ${money(G.pesos)}</div>${rows}<div class="sub" style="margin:8px 0 2px">PINTURA · $200</div><div>${cols}</div>${own}${btn('a7back','Listo')}`);
+  for(const [k,,,mx] of UPS)on('u_'+k,()=>{const l=o.up[k]||0,cost=upCost(c,k,l);if(l<mx&&G.pesos>=cost){G.pesos-=cost;o.up[k]=l+1;save()}taller()});
+  d.querySelectorAll('[data-c]').forEach(e=>e.onclick=()=>{if(G.pesos>=200){G.pesos-=200;o.col=+e.dataset.c;save();taller()}});
+  d.querySelectorAll('.car[data-i]').forEach(e=>e.onclick=()=>{G.cur=+e.dataset.i;save();taller()});on('a7back',title)}
+ function agencia(){if(G.lvl<5){scr(`<div class="who">🔒 Agencia cerrada</div><div class="ln">Gana las primeras 5 carreras para poder comprar coches. Mientras, mejora el tuyo en el taller.</div>${btn('a7back','Listo')}`);on('a7back',title);return}
+  const col=cj=>'<div style="flex:1;min-width:170px"><div class="sub" style="margin:0 0 6px">'+(cj==='std'?'⚙️ ESTÁNDAR':'🅰️ AUTOMÁTICO')+'</div>'+catalog().filter(c=>c.caja===cj).map(c=>{const has=G.own.some(o=>o.m===c.m);return `<div class="car" data-m="${c.m}" style="margin:0 0 8px;text-align:left">${has?'✅':'🚗'} <b>${c.name}</b> · ${has?'Tuyo':money(c.price)}<div style="margin-top:4px">${bars(c)}</div></div>`}).join('')+'</div>';
+  const d=scr(`<div class="who">🚗 Agencia</div><div class="ln" style="font-size:14px">Tienes ${money(G.pesos)}. Los estándar cuestan menos; los automáticos cambian mejor.</div><div style="display:flex;gap:12px;max-height:56vh;overflow:auto;text-align:left">${col('std')}${col('auto')}</div>${btn('a7back','Listo')}`);
+  d.querySelectorAll('.car[data-m]').forEach(e=>e.onclick=()=>{const c=catOf(e.dataset.m);const j=G.own.findIndex(o=>o.m===c.m);if(j>=0){G.cur=j;save();toast('Ahora usas el '+c.name);return}if(G.pesos<c.price){toast('Te faltan '+money(c.price-G.pesos));return}G.pesos-=c.price;G.own.push({m:c.m,up:{e:0,t:0,b:0},col:null});G.cur=G.own.length-1;save();agencia()});on('a7back',title)}
+ function intro(i){const c=RACES[i];scr(`<div class="sub">${CAP[c.cap].toUpperCase()} · CARRERA ${i+1} DE ${RACES.length}</div><div class="emo">${c.emo}</div><div class="who">${c.who}</div><div class="ln">«${c.line}»</div><div class="ln" style="font-size:14px;opacity:.7">Premio: ${money(c.prize)} · Tu coche: ${catOf(mine().m).name}</div>${btn('a7run','🏁 ¡Vamos!')}${btn('a7tal','🔧 Taller','b2')}${btn('a7t','Menú','b2')}`);on('a7run',()=>{hideScr();start(i)});on('a7tal',taller);on('a7t',title)}
  /* ---------- arrancar una carrera ---------- */
  /* quita del asfalto lo que no debe estar ahí (árboles y adornos sobre los carriles); los del camellón se quedan */
  const M4=new THREE.Matrix4(),V3=new THREE.Vector3(),ZERO=new THREE.Matrix4().makeScale(0,0,0);
  function clearLanes(){try{const r=R.r;if(!r)return;const K=V.SPEC(r)||{};const hw=V.halfW(r),med=(K.med||0)/2;const pts=[];for(let s=R.s0-60;s<=R.s1+80;s+=5){const q=V.sampleAt(r,s);pts.push([q.u+OX(),q.v+OZ(),q.nx,q.nz])}
    let x0=1e9,x1=-1e9,z0=1e9,z1=-1e9;for(const q of pts){x0=Math.min(x0,q[0]);x1=Math.max(x1,q[0]);z0=Math.min(z0,q[1]);z1=Math.max(z1,q[1])}x0-=hw+4;x1+=hw+4;z0-=hw+4;z1+=hw+4;let n=0;sc.traverse(o=>{if(!o.isInstancedMesh)return;const key=r.id+R.s0;if(o.userData.c700===key)return;o.userData.c700=key;let ch=0;for(let i=0;i<o.count;i++){o.getMatrixAt(i,M4);V3.setFromMatrixPosition(M4).applyMatrix4(o.matrixWorld);if(V3.x<x0||V3.x>x1||V3.z<z0||V3.z>z1)continue;let bd=1e9,bp=null;for(const q of pts){const d=(q[0]-V3.x)**2+(q[1]-V3.z)**2;if(d<bd){bd=d;bp=q}}if(bd>(hw+3)**2)continue;const lat=Math.abs((V3.x-bp[0])*bp[2]+(V3.z-bp[1])*bp[3]);if(lat>med-.4&&lat<hw+.6){o.setMatrixAt(i,ZERO);ch++}}if(ch){o.instanceMatrix.needsUpdate=true;n+=ch}});M.cleared=(M.cleared||0)+n}catch(e){err('carriles',e)}}
- function start(i){try{const c=RACES[i],r=road(c.road);if(!r)throw new Error('no hay calle '+c.road);clear();R.race=c;R.i=i;R.r=r;R.s0=c.s0;R.s1=c.s0+c.len;
+ function cleanS0(r,c){if(c.s0!=null)return c.s0;const L=r.pts.at(-1).s,hw=V.halfW(r);const bad=[];for(let s=0;s<=L;s+=4){const q=V.sampleAt(r,s);for(const f of [-.9,0,.9])if(V.Ht(q.u+q.nx*hw*f,q.v+q.nz*hw*f)-q.y>.05){bad.push(s);break}}
+  let len=Math.min(c.len,L-200);for(;len>=900;len-=200){const want=100+(L-200-len)*c.at;let best=null,bd=1e9;for(let s0=100;s0+len<=L-100;s0+=50){if(bad.some(b=>b>=s0-20&&b<=s0+len+20))continue;const d=Math.abs(s0-want);if(d<bd){bd=d;best=s0}}if(best!=null){c.len=len;return c.s0=best}}c.len=Math.min(c.len,L-200);return c.s0=Math.max(100,Math.min(L-100-c.len,(L-c.len)*c.at))}
+ function start(i){try{const c=RACES[i],r=road(c.road);if(!r)throw new Error('no hay calle '+c.road);clear();R.race=c;R.i=i;R.r=r;R.s0=cleanS0(r,c);R.s1=R.s0+c.len;
    try{VIDA625.off=true;if(VIDA625.clearAll)VIDA625.clearAll()}catch(_){}try{POLI626.setLevel(0)}catch(_){}S.wanted=0;
-   /* tu coche en el carril de en medio */const nl=nLanes(r);const p=laneP(r,R.s0,1);const car=CARS7[G.car]||CARS7[0];
-   {try{if(DRV)exitCar0()}catch(_){}try{if(R.k){sc.remove(R.k.g);const j=CARS.indexOf(R.k);if(j>=0)CARS.splice(j,1)}}catch(_){}const k=rbVehicle(car.id,p.x,p.z,null,true);if(car.m){k.m541=car.m;try{GAR541.scan()}catch(_){}}k.transmission531=car.caja==='std'?'manual':'automatic';globalThis.__rbTestAuto541=car.caja!=='std';R.k=k;R.kc=G.car;P.x=p.x;P.z=p.z;try{enterCar(k)}catch(e){err('subir',e)}}
-   const k=R.k;const std=(CARS7[G.car]||CARS7[0]).caja==='std';globalThis.__rbTestAuto541=!std;k.transmission531=std?'manual':'automatic';try{DRV.man=std?1:0}catch(_){}k.g.position.set(p.x,p.y+.05,p.z);k.g.rotation.y=p.yaw;P.x=p.x;P.z=p.z;P.y=p.y;try{DRV.v=0}catch(_){}try{k.v=0}catch(_){}try{k.dmg=0;k.hp=100}catch(_){}
-   /* rivales */c.rivals.forEach((rv,j)=>{const lane=j===0?(nl>2?2:0):(j===1?0:Math.min(nl-1,2));const q=laneP(r,R.s0-(j>0?6:0),lane);const kk=rbVehicle('sedan',q.x,q.z,null,true);if(rv[3])kk.m541=rv[3];kk.c541=rv[1];kk.lock552=1;kk.lock633=1;kk.g.position.y=q.y;kk.g.rotation.y=q.yaw;R.rivals.push({k:kk,name:rv[0],s:R.s0-(j>0?6:0),v:0,lane,lt:lane,nl,vmax:rv[2]*(1+(car.top-1)*.6),done:0})});try{GAR541.scan()}catch(_){}
+   /* tu coche en el carril de en medio */const nl=nLanes(r);const p=laneP(r,R.s0,1);const own=mine(),car=catOf(own.m);
+   {try{if(DRV)exitCar0()}catch(_){}try{if(R.k){sc.remove(R.k.g);const j=CARS.indexOf(R.k);if(j>=0)CARS.splice(j,1)}}catch(_){}const k=rbVehicle(car.vt,p.x,p.z,null,true);k.m541=car.m;if(own.col!=null)k.c541=own.col;k.upgrades=Object.assign(k.upgrades||{},{engine:own.up.e||0});k.mods543=Object.assign(k.mods543||{},{trn:own.up.t||0,brk:own.up.b||0,armor:0});try{GAR541.scan()}catch(_){}k.transmission531=car.caja==='std'?'manual':'automatic';globalThis.__rbTestAuto541=car.caja!=='std';R.k=k;P.x=p.x;P.z=p.z;try{enterCar(k)}catch(e){err('subir',e)}}
+   const k=R.k;const std=car.caja==='std';globalThis.__rbTestAuto541=!std;k.transmission531=std?'manual':'automatic';try{DRV.man=std?1:0}catch(_){}k.g.position.set(p.x,p.y+.05,p.z);k.g.rotation.y=p.yaw;P.x=p.x;P.z=p.z;P.y=p.y;try{DRV.v=0}catch(_){}try{k.v=0}catch(_){}try{k.dmg=0;k.hp=100}catch(_){}
+   /* rivales: más rápidos carrera tras carrera, y parejos con lo que le has metido a tu coche */const pw=car.perf[1]*(1+.06*(own.up.t||0))*.6+car.perf[0]*(1+.12*(own.up.e||0))*.4;const RV=catalog().slice(-10);
+   for(let j=0;j<c.n;j++){const lane=j===0?(nl>2?2:0):(j===1?0:Math.min(nl-1,2));const q=laneP(r,R.s0-(j>0?6:0),lane);const kk=rbVehicle('sedan',q.x,q.z,null,true);const rm=RV[(i*3+j*5)%RV.length];if(rm&&rm.vt==='sedan')kk.m541=rm.m;kk.c541=COL[(i+j*4)%COL.length];kk.lock552=1;kk.lock633=1;kk.g.position.y=q.y;kk.g.rotation.y=q.yaw;R.rivals.push({k:kk,name:c.who,s:R.s0-(j>0?6:0),v:0,lane,lt:lane,nl,vmax:(c.base-(j>0?1.2:0))*(1+(pw-1)*.55),done:0})}try{GAR541.scan()}catch(_){}
    R.cps=[];for(let s=R.s0+250;s<R.s1;s+=250)R.cps.push(s);R.cps.push(R.s1);R.cpi=0;for(const s of R.cps)ring(laneP(r,s,1),s===R.s1?0xff3a3a:null);
-   try{const f=laneP(r,R.s1,1);R.gpsLock=1;GPS625.setDest(f.x-OX(),f.z-OZ(),'🏁 Meta')}catch(_){}R.gpsLock=0;clearLanes();R.clT=0;R.finished=0;R.place=0;R.t=0;R.count=3.6;R.step='cuenta';R.on=true;M.races++;hud('Carrera '+(i+1)+'/6 · '+c.who);
+   try{const f=laneP(r,R.s1,1);R.gpsLock=1;GPS625.setDest(f.x-OX(),f.z-OZ(),'🏁 Meta')}catch(_){}R.gpsLock=0;clearLanes();R.clT=0;R.finished=0;R.place=0;R.t=0;R.count=3.6;R.step='cuenta';R.on=true;M.races++;hud('Carrera '+(i+1)+'/'+RACES.length+' · '+c.who);
    }catch(e){err('start',e);title()}}
  function progressOf(x,z){/* qué tan lejos vas sobre la calle (busca el punto más cercano del tramo) */const r=R.r;let best=R.s0,bd=1e18;for(let s=R.s0-50;s<=R.s1+50;s+=10){const q=V.sampleAt(r,s);const d=(q.u+OX()-x)**2+(q.v+OZ()-z)**2;if(d<bd){bd=d;best=s}}return best}
  function step7(dt){if(!R.on)return;const r=R.r;const me=DRV&&DRV.k?DRV.k.g.position:null;
@@ -83,10 +131,10 @@ const ARR700=(()=>{
    /* si todos los rivales llegaron y tú no, se acaba */if(R.finished===R.rivals.length&&R.t>8&&!R.waitT)R.waitT=R.t;if(R.waitT&&R.t-R.waitT>12){R.place=R.rivals.length+1;finish()}}}
  function finish(){R.step='fin';R.on=false;R.waitT=0;PK.stop();hud('');const won=R.place===1,i=R.i,c=R.race;M.wins+=won?1:0;
   if(won){G.pesos+=c.prize;if(G.lvl<=i)G.lvl=i+1;save()}
-  const unlocked=CARS7.find(x=>x.need===G.lvl&&won&&G.lvl===i+1);const last=won&&i===5;
-  const show=()=>{if(last){scr(`<div class="emo">👑</div><h1>REY DE REFORMA</h1><div class="ln">Le ganaste a los seis. Ahora todos en la CDMX te conocen.<br>Ganaste $${G.pesos.toLocaleString('es-MX')} en total.</div><div class="ln" style="font-size:14px;opacity:.75">Ruta Brava · hecho en México con IA</div>${btn('a7t','Menú')}`);on('a7t',title);return}
-   scr(`<div class="emo">${won?'🏆':'💨'}</div><div class="who">${won?'¡Ganaste!':'Llegaste '+R.place+'º'}</div><div class="ln">${won?'+$'+c.prize.toLocaleString('es-MX')+(unlocked?'<br>🔓 Nuevo coche: '+unlocked.name:''):'«'+(['¿Eso es todo?','Vuelve cuando aprendas a manejar.','Casi, chavo. Casi.'][R.place%3])+'» — '+c.who}</div>${won?btn('a7n','▶ Siguiente'):btn('a7r','🔁 Otra vez')}${btn('a7g','🚗 Coches','b2')}${btn('a7t','Menú','b2')}`);
-   on('a7n',()=>intro(Math.min(i+1,5)));on('a7r',()=>{hideScr();start(i)});on('a7g',garage);on('a7t',title)};
+  const unlocked=won&&i===4&&G.lvl===5;const capEnd=won&&(i%6===5);const last=won&&i===RACES.length-1;
+  const show=()=>{if(last){scr(`<div class="emo">👑</div><h1>LEYENDA</h1><div class="ln">Ganaste las 24 carreras, de la CDMX a Puebla. Eres leyenda.<br>Ganaste $${G.pesos.toLocaleString('es-MX')} en total.</div><div class="ln" style="font-size:14px;opacity:.75">Ruta Brava · hecho en México con IA</div>${btn('a7t','Menú')}`);on('a7t',title);return}
+   scr(`<div class="emo">${won?'🏆':'💨'}</div><div class="who">${won?'¡Ganaste!':'Llegaste '+R.place+'º'}</div><div class="ln">${won?'+$'+c.prize.toLocaleString('es-MX')+(unlocked?'<br>🔓 ¡Se abrió la Agencia! Ya puedes comprar coches.':'')+(capEnd?'<br>⭐ Terminaste '+CAP[c.cap]:''):'«'+(['¿Eso es todo?','Vuelve cuando aprendas a manejar.','Casi, chavo. Casi.'][R.place%3])+'» — '+c.who}</div>${won?btn('a7n','▶ Siguiente'):btn('a7r','🔁 Otra vez')}${btn('a7g','🔧 Taller','b2')}${G.lvl>=5?btn('a7a','🚗 Agencia','b2'):''}${btn('a7t','Menú','b2')}`);
+   on('a7n',()=>intro(Math.min(i+1,RACES.length-1)));on('a7r',()=>{hideScr();start(i)});on('a7g',taller);on('a7a',agencia);on('a7t',title)};
   setTimeout(()=>{clear();PK.brk().then(show)},won?1600:900);if(won)big('🏁');setTimeout(()=>big(''),1500)}
  /* ---------- reglas del modo: no te bajas, sin policía, sin armas ---------- */
  let exitCar0=null;try{const _x=exitCar;exitCar0=_x;exitCar=function(){if(document.body.classList.contains('a7'))return;return _x.apply(this,arguments)};window.exitCar=exitCar}catch(e){err('bajar',e)}
@@ -97,7 +145,7 @@ const ARR700=(()=>{
    S.pj629=S.pj629||Object.assign(JSON.parse(JSON.stringify(PJ629.DEF)),{ok:1});RB.intro633={done:1,tiro:1};S.wp=[1,0,0];S.w=0;
    try{V.goNew('angel',true)}catch(e){err('mapa',e)}try{W537.state.t=2*24*W537.HOUR+1.5*W537.HOUR}catch(_){}try{VIDA625.off=true}catch(_){}
    try{GPS625.clear()}catch(_){}PK.init();title()}catch(e){err('boot',e)}}
- return {M,G,R,RACES,boot,start,finish,title,PK,progressOf};
+ return {M,get G(){return G},catalog:()=>catalog(),R,RACES,boot,start,finish,title,PK,progressOf};
 })();
 try{window.ARR700=ARR700}catch(_){}
 try{setTimeout(()=>ARR700.boot(),50)}catch(_){}
