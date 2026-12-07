@@ -5,12 +5,15 @@ s=open(os.path.join(R,'index.html'),encoding='utf-8').read()
 mod=open(os.path.join(B,'rb700_arrancon.js'),encoding='utf-8').read()
 END='setMk();upd();loop(0);window.__cascajoBootOk=true;'
 assert s.count(END)==1
-s=s.replace(END,END+'\n'+mod.replace('</script','<\\/script'))
-s=re.sub(r'<title>[^<]*</title>','<title>Arrancón · Ruta Brava</title>',s,count=1)
+import sys
+PER='--persecucion' in sys.argv
+pre="window.RB_MODO='persecucion';\n" if PER else ''
+s=s.replace(END,END+'\n'+pre+mod.replace('</script','<\\/script'))
+s=re.sub(r'<title>[^<]*</title>',('<title>Persecución · Ruta Brava</title>' if PER else '<title>Arrancón · Ruta Brava</title>'),s,count=1)
 import sys
 POKI='--poki' in sys.argv
 if POKI:s=s.replace('<head>','<head><script src="https://game-cdn.poki.com/scripts/v2/poki-sdk.js"></script>',1)
-OUT=sys.argv[sys.argv.index('--out')+1] if '--out' in sys.argv else os.path.join(R,'arrancon')
+OUT=sys.argv[sys.argv.index('--out')+1] if '--out' in sys.argv else os.path.join(R,'persecucion' if PER else 'arrancon')
 os.makedirs(OUT,exist_ok=True)
 open(os.path.join(OUT,'index.html'),'w',encoding='utf-8').write(s)
 shutil.copy(os.path.join(R,'three.r128.min.js'),os.path.join(OUT,'three.r128.min.js'))
