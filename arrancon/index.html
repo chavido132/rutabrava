@@ -28505,11 +28505,11 @@ const ARR700=(()=>{
   ['ci',2200,0,'El Profe','🤓','Ya ganaste la calle. Ahora aprende a correr en el Circuito: aquí se usa la cabeza.',1],
   ['ejecentral',2000,.1,'La Güera','💅','Dicen que eres el nuevo rey. En el Eje Central nadie es rey más de una noche.',2],
   ['divnorte',2400,.2,'El Taquero','🌮','De día vendo tacos, de noche gano carreras. Hoy te toca de los dos.',1],
-  ['constituyentes',1800,.1,'Los Juniors','🕶️','Nuestros papás nos compraron los coches. A ti te los dio la calle. A ver.',3],
+  ['constituyentes',1300,.1,'Los Juniors','🕶️','Nuestros papás nos compraron los coches. A ti te los dio la calle. A ver.',3,350],
   ['ci',2600,.55,'El Taxista','🚕','Treinta años manejando en la CDMX. Me sé cada bache de memoria.',2],
   ['insurgentes',2000,.65,'La Jefa del Circuito','🦂','Te vi correr. No estás mal. Pero conmigo se acaba tu suerte.',3],
-  ['autopista',3000,.05,'El Trailero','🚛','En la carretera a Puebla mando yo. Aquí los chilangos se quedan atrás.',1],
-  ['autopista',3000,.35,'Las Hermanas Lobo','🐺','Somos de Puebla y venimos por ti. Ni te despidas de la ciudad.',2],
+  ['autopista',3000,.05,'El Trailero','🚛','En la carretera a Puebla mando yo. Aquí los chilangos se quedan atrás.',1,1000],
+  ['autopista',3000,.35,'Las Hermanas Lobo','🐺','Somos de Puebla y venimos por ti. Ni te despidas de la ciudad.',2,3900],
   ['texmelucan',2200,.1,'El Tlaxcalteca','🏔️','Dicen que Tlaxcala no existe. Ahorita vas a ver que sí.',1],
   ['autopista',3000,.65,'Don Volantazo','🧔','He corrido esta autopista desde antes de que nacieras.',2],
   ['pecol',3000,0,'La Poblana','🌶️','Bienvenido a Puebla. Aquí el mole pica y las carreras también.',2],
@@ -28521,13 +28521,15 @@ const ARR700=(()=>{
   ['11sur',1800,.6,'La Tía Rosa','👵','Mi sobrino me dijo que eres bueno. Vamos a ver si es cierto.',2],
   ['pecol',3200,.8,'El Rey de Puebla','🦅','La CDMX te coronó. Pero para ser leyenda tienes que ganarme a mí.',3]];
  const COL=[0xe2a614,0x1f5fa8,0xc93a3a,0x8e44ad,0xdddddd,0xffc83a,0x2e7d32,0xf06292,0xff7043,0x212121,0xfdd835,0x6d4c41];
- const RACES=RR.map((a,i)=>({road:a[0],len:a[1],at:a[2],who:a[3],emo:a[4],line:a[5],n:a[6],cap:Math.floor(i/6),prize:Math.round(700*Math.pow(1.13,i)/100)*100,base:25+i*.55}));
+ const RACES=RR.map((a,i)=>({road:a[0],len:a[1],at:a[2],who:a[3],emo:a[4],line:a[5],n:Math.max(2,a[6]),cap:Math.floor(i/6),prize:Math.round(3000*Math.pow(1.12,i)/100)*100,base:25+i*.55,s0:a[7]!=null?a[7]:null}));
  /* ---------- coches: 10 estándar y 10 automáticos del catálogo del juego ---------- */
  let CAT=null;function catalog(){if(CAT)return CAT;const ms=(GAR541.MODELS||[]).filter(m=>m.perf&&VP[m.vt]&&m.vt!=='truck'&&m.vt!=='moto');const sc_=m=>m.perf[0]*.55+m.perf[1]*.45;ms.sort((a,b)=>sc_(a)-sc_(b));
   const pick=[];for(let i=0;i<20;i++){const m=ms[Math.round(i*(ms.length-1)/19)];if(m&&!pick.includes(m))pick.push(m)}
   CAT=pick.map((m,i)=>{const caja=i%2?'auto':'std';const x=sc_(m);return {m:m.id,name:m.name,vt:m.vt,caja,perf:m.perf,price:Math.round((4000+Math.pow(x,4)*9000)*(caja==='auto'?1.3:1)/100)*100}});return CAT}
  const catOf=id=>catalog().find(c=>c.m===id)||catalog()[0];
  const UPS=[['e','Motor','Más aceleración',4],['t','Velocidad','Más velocidad máxima',3],['b','Frenos','Frenas en menos metros',3]];
+ /* dinero de cada carrera: pagas la inscripcion; 1o premio gordo, 2o y 3o tambien ganan */
+ const feeOf=c=>Math.max(300,Math.round(c.prize*.1/50)*50);const payOf=(c,place)=>place===1?c.prize:place===2?Math.round(c.prize*.55/50)*50:place===3?Math.round(c.prize*.33/50)*50:0;
  const upCost=(c,key,lvl)=>Math.max(300,Math.round(c.price*(key==='e'?.09:.07)*(lvl+1)/50)*50);
  const SAVE='arr700b';const NEW=()=>({lvl:0,pesos:0,own:[],cur:0});let G=NEW();try{const s=JSON.parse(localStorage.getItem(SAVE)||'null');if(s&&s.own&&s.own.length)G=Object.assign(NEW(),s)}catch(_){}
  const mine=()=>G.own[G.cur]||G.own[0];
@@ -28576,7 +28578,7 @@ const ARR700=(()=>{
   const col=cj=>'<div style="flex:1;min-width:170px"><div class="sub" style="margin:0 0 6px">'+(cj==='std'?'⚙️ ESTÁNDAR':'🅰️ AUTOMÁTICO')+'</div>'+catalog().filter(c=>c.caja===cj).map(c=>{const has=G.own.some(o=>o.m===c.m);return `<div class="car" data-m="${c.m}" style="margin:0 0 8px;text-align:left">${has?'✅':'🚗'} <b>${c.name}</b> · ${has?'Tuyo':money(c.price)}<div style="margin-top:4px">${bars(c)}</div></div>`}).join('')+'</div>';
   const d=scr(`<div class="who">🚗 Agencia</div><div class="ln" style="font-size:14px">Tienes ${money(G.pesos)}. Los estándar cuestan menos; los automáticos cambian mejor.</div><div style="display:flex;gap:12px;max-height:56vh;overflow:auto;text-align:left">${col('std')}${col('auto')}</div>${btn('a7back','Listo')}`);
   d.querySelectorAll('.car[data-m]').forEach(e=>e.onclick=()=>{const c=catOf(e.dataset.m);const j=G.own.findIndex(o=>o.m===c.m);if(j>=0){G.cur=j;save();toast('Ahora usas el '+c.name);return}if(G.pesos<c.price){toast('Te faltan '+money(c.price-G.pesos));return}G.pesos-=c.price;G.own.push({m:c.m,up:{e:0,t:0,b:0},col:null});G.cur=G.own.length-1;save();agencia()});on('a7back',title)}
- function intro(i){const c=RACES[i];scr(`<div class="sub">${CAP[c.cap].toUpperCase()} · CARRERA ${i+1} DE ${RACES.length}</div><div class="emo">${c.emo}</div><div class="who">${c.who}</div><div class="ln">«${c.line}»</div><div class="ln" style="font-size:14px;opacity:.7">Premio: ${money(c.prize)} · Tu coche: ${catOf(mine().m).name}</div>${btn('a7run','🏁 ¡Vamos!')}${btn('a7tal','🔧 Taller','b2')}${btn('a7t','Menú','b2')}`);on('a7run',()=>{hideScr();start(i)});on('a7tal',taller);on('a7t',title)}
+ function intro(i){const c=RACES[i];scr(`<div class="sub">${CAP[c.cap].toUpperCase()} · CARRERA ${i+1} DE ${RACES.length}</div><div class="emo">${c.emo}</div><div class="who">${c.who}</div><div class="ln">«${c.line}»</div><div class="ln" style="font-size:14px;opacity:.8">Inscripción ${money(feeOf(c))} · 🥇 ${money(payOf(c,1))} · 🥈 ${money(payOf(c,2))} · 🥉 ${money(payOf(c,3))}<br>Tu coche: ${catOf(mine().m).name} · Tienes ${money(G.pesos)}</div>${btn('a7run','🏁 ¡Vamos!')}${btn('a7tal','🔧 Taller','b2')}${btn('a7t','Menú','b2')}`);on('a7run',()=>{hideScr();start(i)});on('a7tal',taller);on('a7t',title)}
  /* ---------- arrancar una carrera ---------- */
  /* quita del asfalto lo que no debe estar ahí (árboles y adornos sobre los carriles); los del camellón se quedan */
  const M4=new THREE.Matrix4(),V3=new THREE.Vector3(),ZERO=new THREE.Matrix4().makeScale(0,0,0);
@@ -28584,7 +28586,7 @@ const ARR700=(()=>{
    let x0=1e9,x1=-1e9,z0=1e9,z1=-1e9;for(const q of pts){x0=Math.min(x0,q[0]);x1=Math.max(x1,q[0]);z0=Math.min(z0,q[1]);z1=Math.max(z1,q[1])}x0-=hw+4;x1+=hw+4;z0-=hw+4;z1+=hw+4;let n=0;sc.traverse(o=>{if(!o.isInstancedMesh)return;const key=r.id+R.s0;if(o.userData.c700===key)return;o.userData.c700=key;let ch=0;for(let i=0;i<o.count;i++){o.getMatrixAt(i,M4);V3.setFromMatrixPosition(M4).applyMatrix4(o.matrixWorld);if(V3.x<x0||V3.x>x1||V3.z<z0||V3.z>z1)continue;let bd=1e9,bp=null;for(const q of pts){const d=(q[0]-V3.x)**2+(q[1]-V3.z)**2;if(d<bd){bd=d;bp=q}}if(bd>(hw+3)**2)continue;const lat=Math.abs((V3.x-bp[0])*bp[2]+(V3.z-bp[1])*bp[3]);if(lat>med-.4&&lat<hw+.6){o.setMatrixAt(i,ZERO);ch++}}if(ch){o.instanceMatrix.needsUpdate=true;n+=ch}});M.cleared=(M.cleared||0)+n}catch(e){err('carriles',e)}}
  function cleanS0(r,c){if(c.s0!=null)return c.s0;const L=r.pts.at(-1).s,hw=V.halfW(r);const bad=[];for(let s=0;s<=L;s+=4){const q=V.sampleAt(r,s);for(const f of [-.9,0,.9])if(V.Ht(q.u+q.nx*hw*f,q.v+q.nz*hw*f)-q.y>.05){bad.push(s);break}}
   let len=Math.min(c.len,L-200);for(;len>=900;len-=200){const want=100+(L-200-len)*c.at;let best=null,bd=1e9;for(let s0=100;s0+len<=L-100;s0+=50){if(bad.some(b=>b>=s0-20&&b<=s0+len+20))continue;const d=Math.abs(s0-want);if(d<bd){bd=d;best=s0}}if(best!=null){c.len=len;return c.s0=best}}c.len=Math.min(c.len,L-200);return c.s0=Math.max(100,Math.min(L-100-c.len,(L-c.len)*c.at))}
- function start(i){try{const c=RACES[i],r=road(c.road);if(!r)throw new Error('no hay calle '+c.road);clear();R.race=c;R.i=i;R.r=r;R.s0=cleanS0(r,c);R.s1=R.s0+c.len;
+ function start(i){try{const c=RACES[i],r=road(c.road);if(!r)throw new Error('no hay calle '+c.road);clear();R.race=c;R.i=i;R.r=r;R.s0=cleanS0(r,c);R.s1=R.s0+c.len;R.fee=G.pesos>=feeOf(c)?feeOf(c):0;G.pesos-=R.fee;save();
    try{VIDA625.off=true;if(VIDA625.clearAll)VIDA625.clearAll()}catch(_){}try{POLI626.setLevel(0)}catch(_){}S.wanted=0;
    /* tu coche en el carril de en medio */const nl=nLanes(r);const p=laneP(r,R.s0,1);const own=mine(),car=catOf(own.m);
    {try{if(DRV)exitCar0()}catch(_){}try{if(R.k){sc.remove(R.k.g);const j=CARS.indexOf(R.k);if(j>=0)CARS.splice(j,1)}}catch(_){}const k=rbVehicle(car.vt,p.x,p.z,null,true);k.m541=car.m;if(own.col!=null)k.c541=own.col;k.upgrades=Object.assign(k.upgrades||{},{engine:own.up.e||0});k.mods543=Object.assign(k.mods543||{},{trn:own.up.t||0,brk:own.up.b||0,armor:0});try{GAR541.scan()}catch(_){}k.transmission531=car.caja==='std'?'manual':'automatic';globalThis.__rbTestAuto541=car.caja!=='std';R.k=k;P.x=p.x;P.z=p.z;try{enterCar(k)}catch(e){err('subir',e)}}
@@ -28611,16 +28613,17 @@ const ARR700=(()=>{
    const pos=1+R.rivals.filter(x=>x.s>myS).length;if(R.step==='carrera')hud(`${pos}º de ${R.rivals.length+1} · ${Math.max(0,Math.round(R.s1-myS))} m · ${R.race.who}`);
    /* si todos los rivales llegaron y tú no, se acaba */if(R.finished===R.rivals.length&&R.t>8&&!R.waitT)R.waitT=R.t;if(R.waitT&&R.t-R.waitT>12){R.place=R.rivals.length+1;finish()}}}
  function finish(){R.step='fin';R.on=false;R.waitT=0;PK.stop();hud('');const won=R.place===1,i=R.i,c=R.race;M.wins+=won?1:0;
-  if(won){G.pesos+=c.prize;if(G.lvl<=i)G.lvl=i+1;save()}
+  const pay=payOf(c,R.place);G.pesos+=pay;let gift=null;if(won){if(G.lvl<=i){G.lvl=i+1;if(i%6===5&&i<RACES.length-1){const cur=catOf(mine().m);gift=catalog().find(x=>!G.own.some(o=>o.m===x.m)&&x.price>cur.price);if(gift)G.own.push({m:gift.m,up:{e:0,t:0,b:0},col:null})}}}save();
   const unlocked=won&&i===4&&G.lvl===5;const capEnd=won&&(i%6===5);const last=won&&i===RACES.length-1;
   const show=()=>{if(last){scr(`<div class="emo">👑</div><h1>LEYENDA</h1><div class="ln">Ganaste las 24 carreras, de la CDMX a Puebla. Eres leyenda.<br>Ganaste $${G.pesos.toLocaleString('es-MX')} en total.</div><div class="ln" style="font-size:14px;opacity:.75">Ruta Brava · hecho en México con IA</div>${btn('a7t','Menú')}`);on('a7t',title);return}
-   scr(`<div class="emo">${won?'🏆':'💨'}</div><div class="who">${won?'¡Ganaste!':'Llegaste '+R.place+'º'}</div><div class="ln">${won?'+$'+c.prize.toLocaleString('es-MX')+(unlocked?'<br>🔓 ¡Se abrió la Agencia! Ya puedes comprar coches.':'')+(capEnd?'<br>⭐ Terminaste '+CAP[c.cap]:''):'«'+(['¿Eso es todo?','Vuelve cuando aprendas a manejar.','Casi, chavo. Casi.'][R.place%3])+'» — '+c.who}</div>${won?btn('a7n','▶ Siguiente'):btn('a7r','🔁 Otra vez')}${btn('a7g','🔧 Taller','b2')}${G.lvl>=5?btn('a7a','🚗 Agencia','b2'):''}${btn('a7t','Menú','b2')}`);
+   scr(`<div class="emo">${won?'🏆':'💨'}</div><div class="who">${won?'¡Ganaste!':'Llegaste '+R.place+'º'}</div><div class="ln">${won?'+'+money(pay)+(R.fee?' (inscripción −'+money(R.fee)+')':'')+(gift?'<br>🎁 ¡Te regalaron un '+gift.name+'! Ya está en tu taller.':'')+(unlocked?'<br>🔓 ¡Se abrió la Agencia! Ya puedes comprar coches.':'')+(capEnd?'<br>⭐ Terminaste '+CAP[c.cap]:''):(pay?'+'+money(pay)+' por el '+R.place+'º lugar<br>':'')+'«'+(['¿Eso es todo?','Vuelve cuando aprendas a manejar.','Casi, chavo. Casi.'][R.place%3])+'» — '+c.who}</div>${won?btn('a7n','▶ Siguiente'):btn('a7r','🔁 Otra vez')}${btn('a7g','🔧 Taller','b2')}${G.lvl>=5?btn('a7a','🚗 Agencia','b2'):''}${btn('a7t','Menú','b2')}`);
    on('a7n',()=>intro(Math.min(i+1,RACES.length-1)));on('a7r',()=>{hideScr();start(i)});on('a7g',taller);on('a7a',agencia);on('a7t',title)};
   setTimeout(()=>{clear();PK.brk().then(show)},won?1600:900);if(won)big('🏁');setTimeout(()=>big(''),1500)}
  /* ---------- reglas del modo: no te bajas, sin policía, sin armas ---------- */
  let exitCar0=null;try{const _x=exitCar;exitCar0=_x;exitCar=function(){if(document.body.classList.contains('a7'))return;return _x.apply(this,arguments)};window.exitCar=exitCar}catch(e){err('bajar',e)}
- try{const _st=step;step=function(dt){try{if(DRV&&DRV.k&&typeof VP!=='undefined'&&!VP[DRV.k.vt])DRV.k.vt='sedan'}catch(_){}const r=_st.apply(this,arguments);try{if(document.body.classList.contains('a7')){if(DRV&&DRV.k&&typeof VP!=='undefined'&&!VP[DRV.k.vt])DRV.k.vt='sedan';step7(Math.min(.1,dt||0));if(R.on){S.wanted=0;try{if(R.k&&R.k.dmg>60)R.k.dmg=60}catch(_){}}}}catch(e){err('paso',e)}return r};window.step=step}catch(e){err('paso',e)}
+ try{const _st=step;step=function(dt){try{if(DRV&&DRV.k&&typeof VP!=='undefined'&&!VP[DRV.k.vt])DRV.k.vt='sedan'}catch(_){}const r=_st.apply(this,arguments);try{if(document.body.classList.contains('a7')){if(DRV&&DRV.k&&typeof VP!=='undefined'&&!VP[DRV.k.vt])DRV.k.vt='sedan';step7(Math.min(.1,dt||0));hideStory(Math.min(.1,dt||0));if(R.on){S.wanted=0;try{if(R.k&&R.k.dmg>60)R.k.dmg=60}catch(_){}}}}catch(e){err('paso',e)}return r};window.step=step}catch(e){err('paso',e)}
  try{const _sd=GPS625.setDest;GPS625.setDest=function(){if(document.body.classList.contains('a7')&&!R.gpsLock)return;return _sd.apply(this,arguments)}}catch(e){err('gps',e)}
+ /* avisos de la historia del juego grande: fuera */let hsT=0;function hideStory(dt){hsT-=dt;if(hsT>0)return;hsT=2;try{for(const e of document.body.children){if(e.id==='a7'||e.id==='a7hud'||e.id==='a7big'||e.tagName==='CANVAS'||e.tagName==='SCRIPT')continue;const t=e.innerText||'';if(t.length<200&&/Prólogo|pulsa USAR|Habla con tu papá|DEUDA/.test(t))e.style.display='none'}}catch(_){}}
  /* ---------- arranque ---------- */
  function boot(){try{document.body.classList.add('a7');try{CARGA634.hide()}catch(_){}const ini=$('ini');if(ini)ini.style.display='none';try{MENU513.started=true}catch(_){}
    S.pj629=S.pj629||Object.assign(JSON.parse(JSON.stringify(PJ629.DEF)),{ok:1});RB.intro633={done:1,tiro:1};S.wp=[1,0,0];S.w=0;
