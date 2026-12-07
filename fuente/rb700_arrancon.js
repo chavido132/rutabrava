@@ -61,7 +61,7 @@ const ARR700=(()=>{
    /* tu coche en el carril de en medio */const nl=nLanes(r);const p=laneP(r,R.s0,1);const car=CARS7[G.car]||CARS7[0];
    {try{if(DRV)exitCar0()}catch(_){}try{if(R.k){sc.remove(R.k.g);const j=CARS.indexOf(R.k);if(j>=0)CARS.splice(j,1)}}catch(_){}const k=rbVehicle(car.id,p.x,p.z,null,true);if(car.m){k.m541=car.m;try{GAR541.scan()}catch(_){}}k.transmission531=car.caja==='std'?'manual':'automatic';globalThis.__rbTestAuto541=car.caja!=='std';R.k=k;R.kc=G.car;P.x=p.x;P.z=p.z;try{enterCar(k)}catch(e){err('subir',e)}}
    const k=R.k;const std=(CARS7[G.car]||CARS7[0]).caja==='std';globalThis.__rbTestAuto541=!std;k.transmission531=std?'manual':'automatic';try{DRV.man=std?1:0}catch(_){}k.g.position.set(p.x,p.y+.05,p.z);k.g.rotation.y=p.yaw;P.x=p.x;P.z=p.z;P.y=p.y;try{DRV.v=0}catch(_){}try{k.v=0}catch(_){}try{k.dmg=0;k.hp=100}catch(_){}
-   /* rivales */c.rivals.forEach((rv,j)=>{const lane=j===0?(nl>2?2:0):(j===1?0:Math.min(nl-1,2));const q=laneP(r,R.s0-(j>0?6:0),lane);const kk=rbVehicle('sedan',q.x,q.z,null,true);if(rv[3])kk.m541=rv[3];kk.c541=rv[1];kk.lock552=1;kk.lock633=1;kk.g.position.y=q.y;kk.g.rotation.y=q.yaw;R.rivals.push({k:kk,name:rv[0],s:R.s0-(j>0?6:0),v:0,lane,vmax:rv[2]*(1+(car.top-1)*.6),done:0})});try{GAR541.scan()}catch(_){}
+   /* rivales */c.rivals.forEach((rv,j)=>{const lane=j===0?(nl>2?2:0):(j===1?0:Math.min(nl-1,2));const q=laneP(r,R.s0-(j>0?6:0),lane);const kk=rbVehicle('sedan',q.x,q.z,null,true);if(rv[3])kk.m541=rv[3];kk.c541=rv[1];kk.lock552=1;kk.lock633=1;kk.g.position.y=q.y;kk.g.rotation.y=q.yaw;R.rivals.push({k:kk,name:rv[0],s:R.s0-(j>0?6:0),v:0,lane,lt:lane,nl,vmax:rv[2]*(1+(car.top-1)*.6),done:0})});try{GAR541.scan()}catch(_){}
    R.cps=[];for(let s=R.s0+250;s<R.s1;s+=250)R.cps.push(s);R.cps.push(R.s1);R.cpi=0;for(const s of R.cps)ring(laneP(r,s,1),s===R.s1?0xff3a3a:null);
    try{const f=laneP(r,R.s1,1);R.gpsLock=1;GPS625.setDest(f.x-OX(),f.z-OZ(),'🏁 Meta')}catch(_){}R.gpsLock=0;clearLanes();R.clT=0;R.finished=0;R.place=0;R.t=0;R.count=3.6;R.step='cuenta';R.on=true;M.races++;hud('Carrera '+(i+1)+'/6 · '+c.who);
    }catch(e){err('start',e);title()}}
@@ -72,7 +72,10 @@ const ARR700=(()=>{
    for(const rv of R.rivals){if(rv.done)continue;const q1=V.sampleAt(r,rv.s),q2=V.sampleAt(r,rv.s+25);const curv=Math.abs(Math.atan2(q1.tx*q2.tz-q1.tz*q2.tx,q1.tx*q2.tx+q1.tz*q2.tz));
     /* carrera pareja: si vas muy atrás, aflojan; si vas adelante, aprietan */const gap=rv.s-myS;const rb=gap>90?.86:gap>45?.94:gap<-40?1.08:1;
     const vt=rv.vmax*rb*(1-Math.min(.45,curv*2.2));rv.v+=Math.max(-10*dt,Math.min(6*dt,vt-rv.v));
-    if(me){const p=laneP(r,rv.s,rv.lane);const fx=q1.tx,fz=q1.tz;const rx=me.x-p.x,rz=me.z-p.z;const fw=rx*fx+rz*fz,lt=Math.abs(-rx*fz+rz*fx);if(fw>0&&fw<7&&lt<1.9)rv.v=Math.min(rv.v,Math.abs(DRV&&DRV.v||0)*.9)}
+    if(me){const p=laneP(r,rv.s,rv.lane);const fx=q1.tx,fz=q1.tz;const rx=me.x-p.x,rz=me.z-p.z;const fw=rx*fx+rz*fz,lt=Math.abs(-rx*fz+rz*fx);
+     /* si lo tapas, busca otro carril para rebasarte */if(fw>0&&fw<22&&lt<2.4&&Math.abs(rv.lt-rv.lane)<.05){const K=V.SPEC(r)||{};const lw=K.lw||3.4;const myLane=((-rx*fz+rz*fx)/lw)+rv.lane;const opts=[];for(let L=0;L<rv.nl;L++)if(Math.abs(L-myLane)>.9)opts.push(L);if(opts.length)rv.lt=opts.sort((a,b)=>Math.abs(a-rv.lane)-Math.abs(b-rv.lane))[0]}
+     if(fw>0&&fw<7&&lt<1.9)rv.v=Math.min(rv.v,Math.abs(DRV&&DRV.v||0)*.9)}
+    /* cambio de carril suave */if(rv.lt!==rv.lane){const d=rv.lt-rv.lane,st=Math.min(Math.abs(d),dt*1.3);rv.lane+=Math.sign(d)*st}
     rv.s+=rv.v*dt;if(rv.s>=R.s1){rv.done=++R.finished}}
    for(const rv of R.rivals){const p=laneP(r,Math.min(rv.s,R.s1+40),rv.lane);rv.k.g.position.set(p.x,p.y,p.z);rv.k.g.rotation.y=p.yaw}
    /* tus aros */if(me&&R.cpi<R.cps.length){const s=R.cps[R.cpi];if(myS>=s-6){const c=laneP(r,s,1);const ok=Math.hypot(me.x-c.x,me.z-c.z)<c.hw+10;if(ok){R.cpi++;try{snd('coin')}catch(_){}const ri=R.rings.shift();if(ri)try{sc.remove(ri)}catch(_){}if(R.cpi>=R.cps.length){R.place=1+R.rivals.filter(x=>x.done).length;finish()}}}}

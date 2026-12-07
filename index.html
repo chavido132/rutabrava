@@ -722,7 +722,7 @@ let gear=D.gear,thr=fw,brk=bk;
 if(!man){D.rt=(bk>0&&fw==0&&D.v<.5&&gear>=0)?(D.rt||0)+dt:0;/* V5.5: reversa automática solo tras 0.4 s detenido con freno */
 if(gear<=0&&fw>0&&D.v>-.1)gear=1;else if(gear>=0&&D.rt>.4)gear=-1;
 if(gear<0){thr=bk;brk=fw}
-if(gear>0){const wr=Math.abs(D.v)*GR[gear]*95.5;if(wr>3800&&gear<5)gear++;else if(wr<1400&&gear>1)gear--}D.gear=gear}
+if(gear>0){const wr=Math.abs(D.v)*GR[gear]*95.5;/* caja automática: con el pie a fondo estira cada cambio (antes se quedaba en 130 km/h) */if(wr>(thr>.6?5600:3800)&&gear<5)gear++;else if(wr<(thr>.6?2500:1400)&&gear>1)gear--}D.gear=gear}
 const ratio=gear>0?GR[gear]:gear<0?3.2:0,clu=man&&CL;let a=0;
 if(man&&!D.on&&(CL||gear===0)&&fw>.3&&D.k.fuel>0){D.on=1;D.rpm=900}
 if(!D.on)D.rpm=Math.max(0,D.rpm-dt*2500);

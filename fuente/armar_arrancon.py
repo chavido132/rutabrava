@@ -7,8 +7,11 @@ END='setMk();upd();loop(0);window.__cascajoBootOk=true;'
 assert s.count(END)==1
 s=s.replace(END,END+'\n'+mod.replace('</script','<\\/script'))
 s=re.sub(r'<title>[^<]*</title>','<title>Arrancón · Ruta Brava</title>',s,count=1)
-s=s.replace('<head>','<head><script src="https://game-cdn.poki.com/scripts/v2/poki-sdk.js"></script>',1)
-os.makedirs(os.path.join(R,'arrancon'),exist_ok=True)
-open(os.path.join(R,'arrancon','index.html'),'w',encoding='utf-8').write(s)
-shutil.copy(os.path.join(R,'three.r128.min.js'),os.path.join(R,'arrancon','three.r128.min.js'))
+import sys
+POKI='--poki' in sys.argv
+if POKI:s=s.replace('<head>','<head><script src="https://game-cdn.poki.com/scripts/v2/poki-sdk.js"></script>',1)
+OUT=sys.argv[sys.argv.index('--out')+1] if '--out' in sys.argv else os.path.join(R,'arrancon')
+os.makedirs(OUT,exist_ok=True)
+open(os.path.join(OUT,'index.html'),'w',encoding='utf-8').write(s)
+shutil.copy(os.path.join(R,'three.r128.min.js'),os.path.join(OUT,'three.r128.min.js'))
 print('ok',len(s))
