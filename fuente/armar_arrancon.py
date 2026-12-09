@@ -7,15 +7,17 @@ END='setMk();upd();loop(0);window.__cascajoBootOk=true;'
 assert s.count(END)==1
 import sys
 PER='--persecucion' in sys.argv
-pre="window.RB_MODO='persecucion';\n" if PER else ''
+REP='--reparto' in sys.argv
+pre="window.RB_MODO='persecucion';\n" if PER else ("window.RB_MODO='reparto';\n" if REP else '')
+if REP:mod=mod+'\n'+open(os.path.join(B,'rb703_reparto.js'),encoding='utf-8').read()
 s=s.replace(END,END+'\n'+pre+mod.replace('</script','<\\/script'))
-s=re.sub(r'<title>[^<]*</title>',('<title>Persecución · Ruta Brava</title>' if PER else '<title>Arrancón · Ruta Brava</title>'),s,count=1)
+s=re.sub(r'<title>[^<]*</title>',('<title>Mandadito · Reparto CDMX</title>' if REP else '<title>Persecución · Ruta Brava</title>' if PER else '<title>Arrancón · Ruta Brava</title>'),s,count=1)
 import sys
 POKI='--poki' in sys.argv
 CRAZY='--crazy' in sys.argv
 if CRAZY:s=s.replace('<head>','<head><script src="https://sdk.crazygames.com/crazygames-sdk-v3.js"></script>',1)
 if POKI:s=s.replace('<head>','<head><script src="https://game-cdn.poki.com/scripts/v2/poki-sdk.js"></script>',1)
-OUT=sys.argv[sys.argv.index('--out')+1] if '--out' in sys.argv else os.path.join(R,'persecucion' if PER else 'arrancon')
+OUT=sys.argv[sys.argv.index('--out')+1] if '--out' in sys.argv else os.path.join(R,'reparto' if REP else 'persecucion' if PER else 'arrancon')
 os.makedirs(OUT,exist_ok=True)
 open(os.path.join(OUT,'index.html'),'w',encoding='utf-8').write(s)
 shutil.copy(os.path.join(R,'three.r128.min.js'),os.path.join(OUT,'three.r128.min.js'))
