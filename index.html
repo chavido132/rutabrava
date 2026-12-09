@@ -153,6 +153,8 @@ html,body{touch-action:none;-webkit-user-select:none;user-select:none;-webkit-to
 <div id="dv"><div class="tb" id="gl">CLUTCH</div><div class="tb sm" id="gk">FIJAR</div><div class="tb sm" id="gu" aria-label="Subir marcha">▲</div><div class="tb sm" id="gd" aria-label="Bajar marcha">▼</div><div class="tb" id="gp">GAS</div><div class="tb" id="gb">FRENO</div><div class="tb sm" id="gv">◉ CAM</div><div class="tb sm" id="gx">SALIR</div></div></div>
 <script src="three.r128.min.js"></script>
 <script id="cascajo-game">
+/*M639b*/ /* letreros de dos caras: por detrás ya no se leen al revés (se voltea la textura en la cara de atrás) */
+function twoSide639(m){try{m.onBeforeCompile=sh=>{sh.fragmentShader=sh.fragmentShader.replace('#include <map_fragment>','#ifdef USE_MAP\n vec2 uv639 = gl_FrontFacing ? vUv : vec2(1.0 - vUv.x, vUv.y);\n vec4 texelColor = texture2D( map, uv639 );\n texelColor = mapTexelToLinear( texelColor );\n diffuseColor *= texelColor;\n#endif')};m.customProgramCacheKey=()=>'ts639'}catch(_){}return m}
 onerror=(m,u,l)=>{const e=document.createElement('div');e.style.cssText='position:fixed;bottom:0;left:0;right:0;background:#a00;color:#fff;padding:6px;z-index:9;font:12px monospace';e.textContent='Error: '+m+' (línea '+l+')';document.body.appendChild(e)};
 if(typeof THREE==='undefined'){document.getElementById('ini').innerHTML='<div><h1>Sin librería 3D</h1><p>No se pudo cargar Three.js. Revisa tu internet y recarga la página.</p></div>';throw new Error('THREE no cargó')}
 try{if(/[#&]prueba[=-][a-z0-9_]+/i.test(String(location.hash||''))){const SP=Storage.prototype,_s=SP.setItem,_r=SP.removeItem;SP.setItem=function(k,v){if(/^cascajo3d/.test(String(k)))return;return _s.apply(this,arguments)};SP.removeItem=function(k){if(/^cascajo3d/.test(String(k)))return;return _r.apply(this,arguments)};const _g=SP.getItem;SP.getItem=function(k){if(/^cascajo3d/.test(String(k)))return null;return _g.apply(this,arguments)};window.__rbPruebaGuard=1}}catch(_){}/*RB535-PRUEBA*/
@@ -430,7 +432,7 @@ function createCockpit(k){
  const stick=new THREE.Mesh(new THREE.CylinderGeometry(.018,.022,.30,8),trim);stick.position.y=.15;lever.add(stick);
  const knob=new THREE.Mesh(new THREE.SphereGeometry(.06,8,6),dark);knob.position.y=.32;lever.add(knob);
  const cc=document.createElement('canvas');cc.width=256;cc.height=128;const x=cc.getContext('2d');const tx=new THREE.CanvasTexture(cc);tx.minFilter=THREE.LinearFilter;
- const gauge=new THREE.Mesh(new THREE.PlaneGeometry(.63,.31),new THREE.MeshBasicMaterial({map:tx,side:THREE.DoubleSide}));gauge.position.set(.476,1.00,-.26);gauge.rotation.y=-Math.PI/2;inside.add(gauge);
+ const gauge=new THREE.Mesh(new THREE.PlaneGeometry(.63,.31),twoSide639(new THREE.MeshBasicMaterial({map:tx,side:THREE.DoubleSide})));gauge.position.set(.476,1.00,-.26);gauge.rotation.y=-Math.PI/2;inside.add(gauge);
  k.cabin={inside,wheel,lever,x,tx,at:0};inside.visible=false;
  return k.cabin;
 }
@@ -10351,7 +10353,7 @@ const URBE534=(function(){
   /* rótulos de comercio: una textura (atlas 2 × 6) y un mesh por sector; de noche se ven iluminados */
   try{const cv=document.createElement('canvas');cv.width=512;cv.height=384;const g=cv.getContext('2d');if(g&&g.fillRect){const SH=[['FARMACIA','#2f8a4a'],['ABARROTES','#b8423a'],['PANADERÍA','#c0742e'],['TAQUERÍA','#c22a2a'],['PAPELERÍA','#2e5e9a'],['FERRETERÍA','#d9a032'],['CAFÉ','#6b4a32'],['LAVANDERÍA','#2e8a9a'],['TALLER MECÁNICO','#4a4f55'],['BANCO BRAVA','#1f3a5a'],['REFACCIONES','#8a3a2a'],['ESTÉTICA','#b5487a']];
    SH.forEach(([t,c],i)=>{const x=(i%2)*256,y=Math.floor(i/2)*64;g.fillStyle=c;g.fillRect(x,y,256,64);g.fillStyle='rgba(255,255,255,.18)';g.fillRect(x,y,256,6);g.fillStyle='#fffaf0';g.font='bold '+(t.length>12?26:34)+'px sans-serif';g.textAlign='center';g.textBaseline='middle';g.fillText(t,x+128,y+34)});
-   const tex=new THREE.CanvasTexture(cv);V.matSign=new THREE.MeshLambertMaterial({map:tex,side:THREE.DoubleSide});V.matSignN=new THREE.MeshBasicMaterial({map:tex,side:THREE.DoubleSide});
+   const tex=new THREE.CanvasTexture(cv);V.matSign=new THREE.MeshLambertMaterial({map:tex,side:THREE.DoubleSide});V.matSignN=twoSide639(new THREE.MeshBasicMaterial({map:tex,side:THREE.DoubleSide}));
    for(const tk in SGB){const G=SGB[tk];if(!G.p.length)continue;const geo=new THREE.BufferGeometry();geo.setAttribute('position',new THREE.Float32BufferAttribute(G.p,3));geo.setAttribute('normal',new THREE.Float32BufferAttribute(G.n,3));geo.setAttribute('uv',new THREE.Float32BufferAttribute(G.uv,2));
     const m=new THREE.Mesh(geo,V.matSign);m.userData.sign535=1;const [ti,tj]=tk.split('_').map(Number);const T=(V.tiles[tk]||(V.tiles[tk]={x0:city.x-160+ti*V.T,z0:city.z-260+tj*V.T,x1:city.x-160+(ti+1)*V.T,z1:city.z-260+(tj+1)*V.T,ms:[],glow:[]}));T.ms.push(m);V.root.add(m);V.mesh.count++;V.mesh.signMeshes=(V.mesh.signMeshes||0)+1}}}catch(e){V.mesh.signErr=String(e)}
   try{const cv=document.createElement('canvas');cv.width=512;cv.height=SNR*48;const g=cv.getContext('2d');if(g&&g.fillRect){
@@ -12111,7 +12113,7 @@ const G537={
  /* letrero de texto en un plano */
  label(text,w,h,opts){opts=opts||{};const cv=document.createElement('canvas');cv.width=opts.px||512;cv.height=Math.round(cv.width*h/w);const x=cv.getContext('2d');
   x.fillStyle=opts.bg||'#123a52';x.fillRect(0,0,cv.width,cv.height);x.fillStyle=opts.fg||'#fff';x.font='700 '+Math.round(cv.height*.5)+'px system-ui,sans-serif';x.textAlign='center';x.textBaseline='middle';
-  x.fillText(text,cv.width/2,cv.height/2,cv.width*.94);const t=new THREE.CanvasTexture(cv);const m=new THREE.Mesh(new THREE.PlaneGeometry(w,h),new THREE.MeshBasicMaterial({map:t,side:THREE.DoubleSide}));m.userData.cv=cv;return m},
+  x.fillText(text,cv.width/2,cv.height/2,cv.width*.94);const t=new THREE.CanvasTexture(cv);const m=new THREE.Mesh(new THREE.PlaneGeometry(w,h),twoSide639(new THREE.MeshBasicMaterial({map:t,side:THREE.DoubleSide})));m.userData.cv=cv;return m},
  /* pantalla con varias líneas que se puede redibujar */
  board(w,h,px){const cv=document.createElement('canvas');cv.width=px||512;cv.height=Math.round(cv.width*h/w);const t=new THREE.CanvasTexture(cv);
   const m=new THREE.Mesh(new THREE.PlaneGeometry(w,h),new THREE.MeshBasicMaterial({map:t}));
@@ -19787,7 +19789,7 @@ const NOCHE567=(()=>{
     CL.push({id:'club'+i,name:NAMES[i%NAMES.length],city:V.id,x:best.x,z:best.z,pocket:{x:-760-i*70,z:-980},g:null,in:null});i++}M.clubs=CL.length}catch(e){err('clubes',e)}return CL}
  /* ---------------- letrero de neón (afuera) ---------------- */
  function sign(c){try{const cv=document.createElement('canvas');cv.width=512;cv.height=128;const q=cv.getContext('2d');let tx=null;if(q&&q.fillRect){q.fillStyle='#120414';q.fillRect(0,0,512,128);q.strokeStyle='#ff3fb4';q.lineWidth=6;q.strokeRect(8,8,496,112);q.fillStyle='#ff7ad0';q.textAlign='center';q.font='bold 46px sans-serif';q.fillText(c.name.toUpperCase(),256,70,480);q.fillStyle='#7ff3ff';q.font='bold 22px sans-serif';q.fillText('ABIERTO · SOLO ADULTOS',256,104);tx=new THREE.CanvasTexture(cv)}
-   const g=new THREE.Group();const y=G512.h(c.x,c.z);g.position.set(c.x,y,c.z);const pl=new THREE.Mesh(new THREE.PlaneGeometry(4.6,1.15),tx?new THREE.MeshBasicMaterial({map:tx,side:THREE.DoubleSide}):new THREE.MeshBasicMaterial({color:0xff3fb4,side:THREE.DoubleSide}));pl.position.y=3.6;g.add(pl);
+   const g=new THREE.Group();const y=G512.h(c.x,c.z);g.position.set(c.x,y,c.z);const pl=new THREE.Mesh(new THREE.PlaneGeometry(4.6,1.15),tx?twoSide639(new THREE.MeshBasicMaterial({map:tx,side:THREE.DoubleSide})):new THREE.MeshBasicMaterial({color:0xff3fb4,side:THREE.DoubleSide}));pl.position.y=3.6;g.add(pl);
    for(const s of [-1,1]){const p=new THREE.Mesh(new THREE.BoxGeometry(.12,3.6,.12),new THREE.MeshLambertMaterial({color:0x333333}));p.position.set(s*2.1,1.8,0);g.add(p)}
    try{const b=person(0x111111,0x111111,0x8d5a3a,0x0a0a0a,0);b.position.set(1.2,0,.6);b.scale&&b.scale.set&&b.scale.set(1.12,1.04,1.12);g.add(b);g.userData.bouncer=b}catch(_){}
    g.userData.noche567=1;sc.add(g);return g}catch(e){err('letrero',e);return null}}
@@ -25530,7 +25532,7 @@ const LUGARES625=(()=>{
  const TEXC=new Map();
  function sign(text,w,h,bg,fg,sub){const k=text+'|'+bg+'|'+fg+'|'+(sub||'');let t=TEXC.get(k);if(!t){t=A.canvasTex(512,Math.round(512*h/w),(x,W,H)=>{x.fillStyle=bg;x.fillRect(0,0,W,H);x.strokeStyle=fg;x.lineWidth=Math.max(4,H*.04);x.strokeRect(8,8,W-16,H-16);x.fillStyle=fg;x.textAlign='center';x.textBaseline='middle';
    let fs=Math.min(H*(sub?.38:.55),W/(text.length*.58));x.font='bold '+Math.round(fs)+'px Arial,Helvetica,sans-serif';x.fillText(text,W/2,sub?H*.38:H/2);if(sub){x.font=Math.round(fs*.55)+'px Arial,Helvetica,sans-serif';x.fillText(sub,W/2,H*.75)}});t.wrapS=t.wrapT=THREE.ClampToEdgeWrapping;TEXC.set(k,t)}
-  const m=new THREE.Mesh(new THREE.PlaneGeometry(w,h),new THREE.MeshBasicMaterial({map:t,side:THREE.DoubleSide}));m.userData.keepGeo=0;return m}
+  const m=new THREE.Mesh(new THREE.PlaneGeometry(w,h),twoSide639(new THREE.MeshBasicMaterial({map:t,side:THREE.DoubleSide})));m.userData.keepGeo=0;return m}
  function place(o,u,y,v,yaw){o.position.set(u+OX,y,v+OZ);o.rotation.y=yaw||0;o.updateMatrix();o.matrixAutoUpdate=false;return o}
  /* agua (lagos, canales) */
  let WMAT=null;const wmat=()=>WMAT||(WMAT=new THREE.MeshLambertMaterial({color:0x3e6c6a,transparent:true,opacity:.88}));
@@ -26190,7 +26192,7 @@ const CASA626=(()=>{
  const TEXC=new Map();
  function sign(text,w,h,bg,fg,sub){const k=text+'|'+bg+'|'+fg+'|'+(sub||'');let t=TEXC.get(k);if(!t){t=A.canvasTex(512,Math.round(512*h/w),(x,W,H)=>{x.fillStyle=bg;x.fillRect(0,0,W,H);x.strokeStyle=fg;x.lineWidth=Math.max(4,H*.04);x.strokeRect(8,8,W-16,H-16);x.fillStyle=fg;x.textAlign='center';x.textBaseline='middle';
    let fs=Math.min(H*(sub?.38:.55),W/(text.length*.58));x.font='bold '+Math.round(fs)+'px Arial,Helvetica,sans-serif';x.fillText(text,W/2,sub?H*.38:H/2);if(sub){x.font=Math.round(fs*.55)+'px Arial,Helvetica,sans-serif';x.fillText(sub,W/2,H*.75)}});t.wrapS=t.wrapT=THREE.ClampToEdgeWrapping;TEXC.set(k,t)}
-  return new THREE.Mesh(new THREE.PlaneGeometry(w,h),new THREE.MeshBasicMaterial({map:t,side:THREE.DoubleSide}))}
+  return new THREE.Mesh(new THREE.PlaneGeometry(w,h),twoSide639(new THREE.MeshBasicMaterial({map:t,side:THREE.DoubleSide})))}
  function place(o,u,y,v,yaw){o.position.set(u+OX,y,v+OZ);o.rotation.y=yaw||0;o.updateMatrix();o.matrixAutoUpdate=false;return o}
  const yawOf=(du,dv)=>Math.atan2(-dv,du);/* plano que mira hacia (du,dv) */
  let IMAT=null;const imat=()=>{if(IMAT)return IMAT;IMAT=new THREE.MeshLambertMaterial({vertexColors:true});IMAT.userData.g557=1;return IMAT};
@@ -26371,7 +26373,7 @@ const POLI626=(()=>{
   ['angelopolis','Policía Estatal · Angelópolis','atlixcayotl',.22,1,'SSP PUEBLA'],['tlaxcala','Policía de Tlaxcala','tlaxcala',.86,1,'SSC TLAXCALA']];
  function box(mg,u,v,y,w,h,d,col,ang){mg.add(geo('box'),u+OX,y+h/2,v+OZ,-(ang||0),w,h,d,col)}
  function colBox(u,v,w,d,ang,y0,y1){A.colOBB(u,v,Math.cos(ang||0),Math.sin(ang||0),w/2,d/2,y0,y1)}
- const TEXC=new Map();function sign(text,w,h,bg,fg,sub){const k=text+bg+fg+(sub||'');let t=TEXC.get(k);if(!t){t=A.canvasTex(512,Math.round(512*h/w),(x,W,H)=>{x.fillStyle=bg;x.fillRect(0,0,W,H);x.fillStyle=fg;x.textAlign='center';x.textBaseline='middle';let fs=Math.min(H*(sub?.42:.6),W/(text.length*.6));x.font='bold '+Math.round(fs)+'px Arial,Helvetica,sans-serif';x.fillText(text,W/2,sub?H*.38:H/2);if(sub){x.font=Math.round(fs*.48)+'px Arial';x.fillText(sub,W/2,H*.78)}});t.wrapS=t.wrapT=THREE.ClampToEdgeWrapping;TEXC.set(k,t)}return new THREE.Mesh(new THREE.PlaneGeometry(w,h),new THREE.MeshBasicMaterial({map:t,side:THREE.DoubleSide}))}
+ const TEXC=new Map();function sign(text,w,h,bg,fg,sub){const k=text+bg+fg+(sub||'');let t=TEXC.get(k);if(!t){t=A.canvasTex(512,Math.round(512*h/w),(x,W,H)=>{x.fillStyle=bg;x.fillRect(0,0,W,H);x.fillStyle=fg;x.textAlign='center';x.textBaseline='middle';let fs=Math.min(H*(sub?.42:.6),W/(text.length*.6));x.font='bold '+Math.round(fs)+'px Arial,Helvetica,sans-serif';x.fillText(text,W/2,sub?H*.38:H/2);if(sub){x.font=Math.round(fs*.48)+'px Arial';x.fillText(sub,W/2,H*.78)}});t.wrapS=t.wrapT=THREE.ClampToEdgeWrapping;TEXC.set(k,t)}return new THREE.Mesh(new THREE.PlaneGeometry(w,h),twoSide639(new THREE.MeshBasicMaterial({map:t,side:THREE.DoubleSide})))}
  function stations(){for(const [id,name,rid,f,side,org] of DEF){const r=A.road(rid);if(!r){err('comandancia',id+' sin camino');continue}
    let ok=null;for(const sd of [side,-side])for(const df of [0,.02,-.02,.04,-.04]){if(ok)break;const q=V.sampleAt(r,r.len*(f+df));const off=V.halfW(r)+(V.SPEC(r).walk||0)+15;const u=q.u+q.nx*off*sd,v=q.v+q.nz*off*sd;
     /* sin caminos ni lugares encima */let bad=false;for(let a=-16;a<=16&&!bad;a+=8)for(let b=-12;b<=12&&!bad;b+=6){const pu=u+q.tx*a+q.nx*b*sd,pv=v+q.tz*a+q.nz*b*sd;if(V.roadHits(pu,pv,1).length)bad=true}
@@ -26569,7 +26571,7 @@ const CIUDAD626=(()=>{
  function box(mg,u,v,y,w,h,d,col,ang){mg.add(geo('box'),u+OX,y+h/2,v+OZ,-(ang||0),w,h,d,col)}
  function cyl(mg,u,v,y,r,h,col){mg.add(geo('cyl'),u+OX,y+h/2,v+OZ,0,r*2,h,r*2,col)}
  function colBox(u,v,w,d,ang,y0,y1){A.colOBB(u,v,Math.cos(ang||0),Math.sin(ang||0),w/2,d/2,y0,y1)}
- const TEXC=new Map();function sign(text,w,h,bg,fg,sub){const k=text+bg+fg+(sub||'');let t=TEXC.get(k);if(!t){t=A.canvasTex(512,Math.round(512*h/w),(x,W,H)=>{x.fillStyle=bg;x.fillRect(0,0,W,H);x.fillStyle=fg;x.textAlign='center';x.textBaseline='middle';let fs=Math.min(H*(sub?.42:.6),W/(text.length*.6));x.font='bold '+Math.round(fs)+'px Arial,Helvetica,sans-serif';x.fillText(text,W/2,sub?H*.38:H/2);if(sub){x.font=Math.round(fs*.5)+'px Arial';x.fillText(sub,W/2,H*.78)}});t.wrapS=t.wrapT=THREE.ClampToEdgeWrapping;TEXC.set(k,t)}return new THREE.Mesh(new THREE.PlaneGeometry(w,h),new THREE.MeshBasicMaterial({map:t,side:THREE.DoubleSide}))}
+ const TEXC=new Map();function sign(text,w,h,bg,fg,sub){const k=text+bg+fg+(sub||'');let t=TEXC.get(k);if(!t){t=A.canvasTex(512,Math.round(512*h/w),(x,W,H)=>{x.fillStyle=bg;x.fillRect(0,0,W,H);x.fillStyle=fg;x.textAlign='center';x.textBaseline='middle';let fs=Math.min(H*(sub?.42:.6),W/(text.length*.6));x.font='bold '+Math.round(fs)+'px Arial,Helvetica,sans-serif';x.fillText(text,W/2,sub?H*.38:H/2);if(sub){x.font=Math.round(fs*.5)+'px Arial';x.fillText(sub,W/2,H*.78)}});t.wrapS=t.wrapT=THREE.ClampToEdgeWrapping;TEXC.set(k,t)}return new THREE.Mesh(new THREE.PlaneGeometry(w,h),twoSide639(new THREE.MeshBasicMaterial({map:t,side:THREE.DoubleSide})))}
  function putSign(g,s,u,y,v,fu,fv){s.position.set(u+OX,y,v+OZ);s.lookAt(u+OX+fu,y,v+OZ+fv);s.updateMatrix();s.matrixAutoUpdate=false;g.add(s)}
  /* ---------- dónde poner las cosas: junto al camino más cercano a un punto ---------- */
  const PL=[];/* {kind,id,name,u,v,ang,tx,tz,nx,nz (hacia el camino), use:[u,v], r, ...} */
@@ -26717,7 +26719,7 @@ const HIST626=(()=>{
  const H=()=>{try{return HIST540}catch(_){return null}};
  function box(mg,u,v,y,w,h,d,col,ang){mg.add(geo('box'),u+OX,y+h/2,v+OZ,-(ang||0),w,h,d,col)}
  function colBox(u,v,w,d,ang,y0,y1){A.colOBB(u,v,Math.cos(ang||0),Math.sin(ang||0),w/2,d/2,y0,y1)}
- const TEXC=new Map();function sign(text,w,h,bg,fg,sub){const k=text+bg+fg+(sub||'');let t=TEXC.get(k);if(!t){t=A.canvasTex(512,Math.round(512*h/w),(x,W,Hh)=>{x.fillStyle=bg;x.fillRect(0,0,W,Hh);x.fillStyle=fg;x.textAlign='center';x.textBaseline='middle';let fs=Math.min(Hh*(sub?.42:.6),W/(text.length*.6));x.font='bold '+Math.round(fs)+'px Arial,Helvetica,sans-serif';x.fillText(text,W/2,sub?Hh*.38:Hh/2);if(sub){x.font=Math.round(fs*.5)+'px Arial';x.fillText(sub,W/2,Hh*.78)}});t.wrapS=t.wrapT=THREE.ClampToEdgeWrapping;TEXC.set(k,t)}return new THREE.Mesh(new THREE.PlaneGeometry(w,h),new THREE.MeshBasicMaterial({map:t,side:THREE.DoubleSide}))}
+ const TEXC=new Map();function sign(text,w,h,bg,fg,sub){const k=text+bg+fg+(sub||'');let t=TEXC.get(k);if(!t){t=A.canvasTex(512,Math.round(512*h/w),(x,W,Hh)=>{x.fillStyle=bg;x.fillRect(0,0,W,Hh);x.fillStyle=fg;x.textAlign='center';x.textBaseline='middle';let fs=Math.min(Hh*(sub?.42:.6),W/(text.length*.6));x.font='bold '+Math.round(fs)+'px Arial,Helvetica,sans-serif';x.fillText(text,W/2,sub?Hh*.38:Hh/2);if(sub){x.font=Math.round(fs*.5)+'px Arial';x.fillText(sub,W/2,Hh*.78)}});t.wrapS=t.wrapT=THREE.ClampToEdgeWrapping;TEXC.set(k,t)}return new THREE.Mesh(new THREE.PlaneGeometry(w,h),twoSide639(new THREE.MeshBasicMaterial({map:t,side:THREE.DoubleSide})))}
  /* junto a un camino: un local pequeño con su puerta hacia la banqueta */
  function besideFree(r,s,side,off,rx,rz){for(const sd of [side,-side])for(const ds of [0,20,-20,40,-40,70,-70,110,-110,160,-160]){const ss=s+ds;if(ss<15||ss>r.len-15)continue;const q=V.sampleAt(r,ss);if(q.y-V.Ht(q.u,q.v)>1.5)continue;const o=V.halfW(r)+(V.SPEC(r).walk||0)+off;const u=q.u+q.nx*o*sd,v=q.v+q.nz*o*sd;
    let bad=false;for(let a=-rx;a<=rx&&!bad;a+=2)for(let b=-rz;b<=rz&&!bad;b+=2){const pu=u+q.tx*a-q.nx*sd*b,pv=v+q.tz*a-q.nz*sd*b;if(V.roadHits(pu,pv,.6).length)bad=true}
@@ -26794,7 +26796,7 @@ const TRAB626=(()=>{
  const PAY={encargo:[3500,9000],contra:[6000,14000],valores:[18000,36000]};const mult=()=>1+(lvl()-1)*.35;
  function box(mg,u,v,y,w,h,d,col,ang){mg.add(geo('box'),u+OX,y+h/2,v+OZ,-(ang||0),w,h,d,col)}
  function colBox(u,v,w,d,ang,y0,y1){A.colOBB(u,v,Math.cos(ang||0),Math.sin(ang||0),w/2,d/2,y0,y1)}
- const TEXC=new Map();function sign(text,w,h,bg,fg,sub){const k=text+bg+fg+(sub||'');let t=TEXC.get(k);if(!t){t=A.canvasTex(512,Math.round(512*h/w),(x,W,H)=>{x.fillStyle=bg;x.fillRect(0,0,W,H);x.fillStyle=fg;x.textAlign='center';x.textBaseline='middle';let fs=Math.min(H*(sub?.42:.6),W/(text.length*.6));x.font='bold '+Math.round(fs)+'px Arial,Helvetica,sans-serif';x.fillText(text,W/2,sub?H*.38:H/2);if(sub){x.font=Math.round(fs*.5)+'px Arial';x.fillText(sub,W/2,H*.78)}});t.wrapS=t.wrapT=THREE.ClampToEdgeWrapping;TEXC.set(k,t)}return new THREE.Mesh(new THREE.PlaneGeometry(w,h),new THREE.MeshBasicMaterial({map:t,side:THREE.DoubleSide}))}
+ const TEXC=new Map();function sign(text,w,h,bg,fg,sub){const k=text+bg+fg+(sub||'');let t=TEXC.get(k);if(!t){t=A.canvasTex(512,Math.round(512*h/w),(x,W,H)=>{x.fillStyle=bg;x.fillRect(0,0,W,H);x.fillStyle=fg;x.textAlign='center';x.textBaseline='middle';let fs=Math.min(H*(sub?.42:.6),W/(text.length*.6));x.font='bold '+Math.round(fs)+'px Arial,Helvetica,sans-serif';x.fillText(text,W/2,sub?H*.38:H/2);if(sub){x.font=Math.round(fs*.5)+'px Arial';x.fillText(sub,W/2,H*.78)}});t.wrapS=t.wrapT=THREE.ClampToEdgeWrapping;TEXC.set(k,t)}return new THREE.Mesh(new THREE.PlaneGeometry(w,h),twoSide639(new THREE.MeshBasicMaterial({map:t,side:THREE.DoubleSide})))}
  function nearRoad(u,v,kinds){let best=null;for(const r of V.ROADS){if(kinds&&!kinds.includes(r.kind))continue;if(/^ramp|^retorno/.test(r.id))continue;for(let i=0;i<r.pts.length;i+=2){const p=r.pts[i];const d=Math.hypot(p.u-u,p.v-v);if(!best||d<best.d)best={r,s:p.s,d}}}return best}
  function besideFree(r,s,side,off,rx,rz){for(const sd of [side,-side])for(const ds of [0,25,-25,50,-50,90,-90,140,-140]){const ss=s+ds;if(ss<20||ss>r.len-20)continue;const q=V.sampleAt(r,ss);if(q.y-V.Ht(q.u,q.v)>1.5)continue;const o=V.halfW(r)+(V.SPEC(r).walk||0)+off;const u=q.u+q.nx*o*sd,v=q.v+q.nz*o*sd;
    let bad=false;for(let a=-rx;a<=rx&&!bad;a+=2.5)for(let b=-rz;b<=rz&&!bad;b+=2.5){const pu=u+q.tx*a-q.nx*sd*b,pv=v+q.tz*a-q.nz*sd*b;if(V.roadHits(pu,pv,.8).length)bad=true}
@@ -27012,7 +27014,7 @@ const ACTO2627=(()=>{
    if(!bad)return {u,v,ang:Math.atan2(q.tz,q.tx),tx:q.tx,tz:q.tz,nx:-q.nx*sd,nz:-q.nz*sd,front:[q.u+q.nx*(V.halfW(r)+(V.SPEC(r).walk||0)*.5)*sd,q.v+q.nz*(V.halfW(r)+(V.SPEC(r).walk||0)*.5)*sd]}}return null}
  function box(mg,u,v,y,w,h,d,col,ang){mg.add(geo('box'),u+OX,y+h/2,v+OZ,-(ang||0),w,h,d,col)}
  function colBox(u,v,w,d,ang,y0,y1){A.colOBB(u,v,Math.cos(ang||0),Math.sin(ang||0),w/2,d/2,y0,y1)}
- const TEXC=new Map();function sign(text,w,h,bg,fg,sub){const k=text+bg+fg+(sub||'');let t=TEXC.get(k);if(!t){t=A.canvasTex(512,Math.round(512*h/w),(x,W,H)=>{x.fillStyle=bg;x.fillRect(0,0,W,H);x.fillStyle=fg;x.textAlign='center';x.textBaseline='middle';let fs=Math.min(H*(sub?.42:.6),W/(text.length*.6));x.font='bold '+Math.round(fs)+'px Arial,Helvetica,sans-serif';x.fillText(text,W/2,sub?H*.38:H/2);if(sub){x.font=Math.round(fs*.5)+'px Arial';x.fillText(sub,W/2,H*.78)}});TEXC.set(k,t)}return new THREE.Mesh(new THREE.PlaneGeometry(w,h),new THREE.MeshBasicMaterial({map:t,side:THREE.DoubleSide}))}
+ const TEXC=new Map();function sign(text,w,h,bg,fg,sub){const k=text+bg+fg+(sub||'');let t=TEXC.get(k);if(!t){t=A.canvasTex(512,Math.round(512*h/w),(x,W,H)=>{x.fillStyle=bg;x.fillRect(0,0,W,H);x.fillStyle=fg;x.textAlign='center';x.textBaseline='middle';let fs=Math.min(H*(sub?.42:.6),W/(text.length*.6));x.font='bold '+Math.round(fs)+'px Arial,Helvetica,sans-serif';x.fillText(text,W/2,sub?H*.38:H/2);if(sub){x.font=Math.round(fs*.5)+'px Arial';x.fillText(sub,W/2,H*.78)}});TEXC.set(k,t)}return new THREE.Mesh(new THREE.PlaneGeometry(w,h),twoSide639(new THREE.MeshBasicMaterial({map:t,side:THREE.DoubleSide})))}
  function place(){try{
   /* Cholula: al pie de la pirámide */{const b=nearRoad(8372,3790,['art','ci','calle']);if(b){L.cholula=walkAt(b.r,b.s,1)}}
   /* la caseta de la autopista (donde te reconocen) y Texmelucan (de donde sale el tráiler) */{const r=A.road('autopista');if(r){let bs=0,bd=1e18;for(const p of r.pts){const d=Math.hypot(p.u-3303,p.v-956);if(d<bd){bd=d;bs=p.s}}L.caseta={r,s:bs};let ts=0;bd=1e18;for(const p of r.pts){const d=Math.hypot(p.u-6720,p.v-1420);if(d<bd){bd=d;ts=p.s}}L.texme={r,s:ts}}}
@@ -27435,7 +27437,7 @@ const VIVA628=(()=>{
   C.forEach(a=>{fighter(a,'c',()=>G);a.onHurt=x=>{if(!MINE){x.mad=1;try{POLI626.setLevel(Math.max(2,S.wanted||0))}catch(_){}}}});
   BIGEV.push({k:'balacera',G,C,t:0});M.ev.balacera=(M.ev.balacera||0)+1;return true}
  function bankSign(u,v,y,ang){try{const c=document.createElement('canvas');c.width=256;c.height=64;const x=c.getContext('2d');x.fillStyle='#0d3b66';x.fillRect(0,0,256,64);x.fillStyle='#fff';x.font='bold 30px sans-serif';x.textAlign='center';x.fillText('BANCO DEL VALLE',128,43);
-   const t=new THREE.CanvasTexture(c);const m=new THREE.Mesh(new THREE.PlaneGeometry(4,1),new THREE.MeshBasicMaterial({map:t,side:THREE.DoubleSide}));m.position.set(u+OX,y+3.2,v+OZ);m.rotation.y=ang;sc.add(m);return m}catch(_){return null}}
+   const t=new THREE.CanvasTexture(c);const m=new THREE.Mesh(new THREE.PlaneGeometry(4,1),twoSide639(new THREE.MeshBasicMaterial({map:t,side:THREE.DoubleSide})));m.position.set(u+OX,y+3.2,v+OZ);m.rotation.y=ang;sc.add(m);return m}catch(_){return null}}
  function evBanco(){if(document.body.classList.contains('a7'))return false;const q=sidePt(70,150,{kinds:['art','ci','calle']})||sidePt(70,150,{});if(!q)return false;const R=[];
   for(let k=0;k<3;k++){const a=mkPerson(q.u+(rnd()-.5)*4,q.v+(rnd()-.5)*4,'asaltante',{hp:50,dmg:14});if(a){cap(a,0x111111);try{const bag=prop(0x2e7d32,.35,.3,.25);bag.position.set(-.35,.9,0);a.g.add(bag)}catch(_){}R.push(a)}}
   if(!R.length)return false;const sign=bankSign(q.u,q.v,q.y,rnd()*6.28);const C=[];
@@ -28543,14 +28545,24 @@ try{window.JUGAR625=JUGAR625}catch(_){}
  const fmt=n=>'$'+Math.round(n).toLocaleString('es-MX');
  function talk(){const s=st();const sucio=S.sucio||0;const first=!s.met;s.met=1;try{save()}catch(_){}
   const ops=[];if(sucio>0){const fee=Math.round(sucio*.2);ops.push(['🧼 Lavar '+fmt(sucio)+' (te quedan '+fmt(sucio-fee)+')',()=>{S.sucio=0;S.pesos=(S.pesos||0)+sucio-fee;M.lav+=sucio;try{upd()}catch(_){}try{snd('cash')}catch(_){}toast('🧼 Listo: '+fmt(sucio-fee)+' limpios en tu cuenta')}])}
-  ops.push(['👀 ¿Algún chisme raro?',()=>{try{RARO638.chisme()}catch(_){}}]);ops.push(['¿Cómo consigo más lana?',()=>say('💻 Xóchitl','«Oye los balazos y las alarmas. Cuando una banda asalta un banco, el dinero anda suelto en la calle… nomás hay que quitárselo. Eso sí: ese dinero sale sucio, y para gastarlo me lo traes a mí.»',[['Va']])]);ops.push(['Nada, gracias']);
+  if((S.wanted||0)>0)ops.push(['🚨 Bórrame del radar · $800',()=>{if((S.pesos||0)<800){toast('No te alcanza');return}S.pesos-=800;S.wanted=0;try{POLI626.setLevel(0)}catch(_){}try{upd()}catch(_){}toast('🛰️ Listo: ya no apareces en el radar de la policía')}]);
+  if(!JOB)ops.push(['🛰️ ¿Tienes un trabajito?',()=>say('💻 Xóchitl','«Necesito entrar a 3 cámaras del C5. Ve a cada poste que te marco y quédate quieto unos segundos mientras hackeo. Ojo: a la segunda la poli se va a dar cuenta. Te pago $2,500 limpios.»',[['Va, jálale',startJob],['Ahorita no']])]);
+  ops.push(['🏦 ¿Algún pitazo de banco?',()=>{let ok=false;try{ok=!(VIVA628.BIGEV&&VIVA628.BIGEV.length)&&VIVA628.evBanco()!==false}catch(_){}say('💻 Xóchitl',ok?'«Una banda va a asaltar el Banco del Valle ahorita mismo. Oye las alarmas. Si te los chingas, la lana es tuya… y me la traes a lavar.»':'«Ahorita no hay nada. Vuelve al rato.»',[['Va']])}]);ops.push(['👀 ¿Algún chisme raro?',()=>{try{RARO638.chisme()}catch(_){}}]);ops.push(['¿Cómo consigo más lana?',()=>say('💻 Xóchitl','«Oye los balazos y las alarmas. Cuando una banda asalta un banco, el dinero anda suelto en la calle… nomás hay que quitárselo. Eso sí: ese dinero sale sucio, y para gastarlo me lo traes a mí.»',[['Va']])]);ops.push(['Nada, gracias']);
   say('💻 Xóchitl «La Red»',first?'«Así que tú eres el que anda en boca de todos. Soy Xóchitl. Yo muevo números: cuentas, cámaras, semáforos. Si traes dinero sucio, yo te lo dejo limpio por el 20%.»':(sucio>0?'«Traes '+fmt(sucio)+' sucios. ¿Te los lavo?»':'«¿Qué onda? Ahorita no traes nada que lavar.»'),ops)}
+ /* trabajito: hackear 3 cámaras del C5 */
+ let JOB=null;const JM=[];
+ function jobPts(){const out=[];const pu=P.x-V.OX,pv=P.z-V.OZ;const L=V.ROADS.filter(r=>(r.kind==='ci'||r.kind==='art')&&!r.elev);for(let t=0;t<200&&out.length<3;t++){const r=L[(Math.random()*L.length)|0];const q=V.sampleAt(r,Math.random()*r.len);const w=V.halfW(r)+1.5;const u=q.u+q.nx*w,v=q.v+q.nz*w;const d=Math.hypot(u-pu,v-pv);if(d<150||d>650)continue;if(out.some(o=>Math.hypot(o.u-u,o.v-v)<150))continue;out.push({u,v,y:q.y})}return out}
+ function startJob(){const pts=jobPts();if(pts.length<3){toast('Xóchitl: «Aquí no hay cámaras, muévete a una avenida»');return}JOB={pts,i:0,h:0,t:300};for(const p of pts){const m=new THREE.Mesh(new THREE.CylinderGeometry(.15,.15,7,8),new THREE.MeshLambertMaterial({color:0x8899aa,emissive:0x2266ff}));m.position.set(p.u+V.OX,p.y+3.5,p.v+V.OZ);sc.add(m);JM.push(m)}aim();toast('🛰️ Ve a la primera cámara (📷 en tu mapa)')}
+ function aim(){const p=JOB.pts[JOB.i];try{GPS625.setDest(p.u,p.v,'📷 Cámara '+(JOB.i+1)+'/3')}catch(_){}}
+ function endJob(ok){for(const m of JM)try{sc.remove(m)}catch(_){}JM.length=0;JOB=null;try{GPS625.clear()}catch(_){}if(ok){S.pesos=(S.pesos||0)+2500;st().jobs=(st().jobs||0)+1;try{upd();save()}catch(_){}try{snd('cash')}catch(_){}say('💻 Xóchitl','«¡Entramos! Ya veo toda la ciudad. Toma tus $2,500… y si un día te persigue la poli, yo te borro del radar.»',[['Chido']])}else toast('🛰️ Xóchitl: «Se acabó el tiempo. Otro día.»')}
+ function jobStep(dt){if(!JOB)return;JOB.t-=dt;if(JOB.t<=0){endJob(false);return}const p=JOB.pts[JOB.i];const d=Math.hypot(P.x-(p.u+V.OX),P.z-(p.v+V.OZ));const v=DRV?Math.abs(DRV.v||0):0;
+  if(d<7&&v<1.5){JOB.h+=dt*25;if(JOB.h>=100){JOB.h=0;try{if(JM[JOB.i])JM[JOB.i].material.emissive.setHex(0x22aa44)}catch(_){}JOB.i++;if(JOB.i===2){try{S.wanted=Math.max(S.wanted||0,2);POLI626.setLevel&&POLI626.setLevel(2)}catch(_){}toast('🚨 ¡Te detectaron! Ve a la última cámara')}if(JOB.i>=3){endJob(true);return}aim();toast('📷 Cámara hackeada. Sigue con la '+(JOB.i+1))}else if(((JOB.h|0)%20)<1)toast('💻 Hackeando… '+(JOB.h|0)+'%')}else JOB.h=Math.max(0,JOB.h-dt*10)}
  try{const _c=cand58;cand58=function(){try{const s=st();if(NPC&&s.u!=null&&!DRV&&Math.hypot(P.x-(s.u+V.OX),P.z-(s.v+V.OZ))<2.6)return {label:'💻 Hablar con Xóchitl',fn:talk}}catch(_){}return _c.apply(this,arguments)};window.cand58=cand58}catch(e){err('usar',e)}
- let t=0;try{const _st=step;step=function(dt){const r=_st.apply(this,arguments);try{VIVA628.bigStep(Math.min(.2,dt||0))}catch(_){}t-=dt;if(t<=0){t=2;npc();try{if((S.sucio||0)>0&&!st().hint){st().hint=1;toast('💼 Traes dinero sucio. Xóchitl (💻 en tu mapa, cerca de tu casa) te lo lava.')}}catch(_){}}return r};window.step=step}catch(e){err('paso',e)}
- return {M,talk,spot,get npc(){return NPC}};})();try{window.XO637=XO637}catch(_){}
+ let t=0;try{const _st=step;step=function(dt){const r=_st.apply(this,arguments);try{VIVA628.bigStep(Math.min(.2,dt||0))}catch(_){}try{jobStep(Math.min(.2,dt||0))}catch(e){err('trabajo',e)}t-=dt;if(t<=0){t=2;npc();try{if((S.sucio||0)>0&&!st().hint){st().hint=1;toast('💼 Traes dinero sucio. Xóchitl (💻 en tu mapa, cerca de tu casa) te lo lava.')}}catch(_){}}return r};window.step=step}catch(e){err('paso',e)}
+ return {M,talk,spot,startJob,get job(){return JOB},get npc(){return NPC}};})();try{window.XO637=XO637}catch(_){}
 /*M638*/const RARO638=(()=>{
  /* MISIONES RARAS («¿qué rollo con este pedo?»): chismes que te cuenta Xóchitl. Si vas, pasan cosas raras y ganas algo que sirve.
-    1) El tamalero de las 3 a. m. · 2) La Llorona del Viaducto · 3) El Chupacabras de Ecatepec */
+    1) El tamalero de las 3 a. m. · 2) La Llorona del Viaducto · 3) El Chupacabras de Ecatepec · 4) El ovni de Río Frío · 5) El Gallo Plateado (luchador) */
  const M={errors:[],done:0};const err=(w,e)=>{if(M.errors.length<6)M.errors.push(w+': '+(e&&e.message||e))};const V=VALLE624;
  const st=()=>{RB.raro638=RB.raro638||{done:{},known:{}};return RB.raro638};const hr=()=>{try{const c=W537.clock();return c.h+c.m/60}catch(_){return 12}};
  const fmt=n=>'$'+Math.round(n).toLocaleString('es-MX');
@@ -28559,7 +28571,9 @@ try{window.JUGAR625=JUGAR625}catch(_){}
  const RW={/* premios */
   aguante:()=>{st().res=(st().res||0)+.15;toast('💪 Aguante +15%: te hacen menos daño')},
   pistola:()=>{try{S.wp[2]=1;S.mags=(S.mags||0)+60;S.w=2}catch(_){}st().oro=1;toast('🔫 Pistola dorada: la tuya ahora pega más fuerte')},
-  chamarra:()=>{st().res=(st().res||0)+.25;toast('🧥 Chamarra blindada: −25% de daño')}};
+  chamarra:()=>{st().res=(st().res||0)+.25;toast('🧥 Chamarra blindada: −25% de daño')},
+  cura:()=>{st().cura=1;toast('💚 Te curas solo poco a poco (regeneración)')},
+  mascara:()=>{st().res=(st().res||0)+.1;st().masc=1;try{S.pesos+=2000;upd()}catch(_){}toast('🎭 Máscara de plata: −10% de daño y $2,000 de la apuesta')}};
  /* menos daño con los premios */try{const _h=hurtP;hurtP=function(d){if(typeof d==='number'&&d>0){const r=Math.min(.6,st().res||0);d=d*(1-r)}return _h.call(this,d)};window.hurtP=hurtP}catch(e){err('daño',e)}
  const MIS=[
   {id:'tamal',name:'El tamalero de las 3 a. m.',chisme:'«Dicen que a las 3 de la mañana pasa un tamalero por tu colonia que no hace ruido. El que se come uno de «los otros» amanece diferente. Yo no me los comería… pero tú sí, ¿verdad?»',
@@ -28570,7 +28584,13 @@ try{window.JUGAR625=JUGAR625}catch(_){}
    run(ctx){toast('😢 «¡Aaaay, mis hijooos!»… se aleja flotando. Síguela.');ctx.path=[walkPt('viaducto',.37,1),walkPt('viaducto',.39,1),walkPt('viaducto',.41,1)].filter(Boolean);ctx.i=0;ctx.mode='seguir'}},
   {id:'chupa',name:'El Chupacabras de Ecatepec',chisme:'«En los cerros de Ecatepec algo se está comiendo las gallinas. La gente dice que es el Chupacabras. Yo digo que es un vivo con disfraz. Si lo agarras, quién sabe qué traiga.»',
    pt:()=>walkPt('centralecat',.6,-1),hours:[20,5],emo:'🐐',
-   run(ctx){toast('🐐 ¡Algo salió corriendo entre las casas! Agárralo.');ctx.mode='perseguir';ctx.t=0}}];
+   run(ctx){toast('🐐 ¡Algo salió corriendo entre las casas! Agárralo.');ctx.mode='perseguir';ctx.t=0}},
+  {id:'ovni',name:'El ovni de Río Frío',chisme:'«Los traileros de la autopista a Puebla dicen que en el bosque de Río Frío, de madrugada, baja una luz verde y se lleva a la gente un ratito. Regresan sanos… más sanos que antes, dicen.»',
+   pt:()=>walkPt('autopista',.22,1),hours:[0,4.5],emo:'🛸',
+   run(ctx){say('🛸 ???','Una luz verde te ilumina desde arriba. No puedes moverte. Se oye un zumbido…',[['…',()=>trip(()=>{say('🛸 …','Despiertas junto a la carretera. Tienes una marca rara en la mano y te sientes increíble: las heridas se te cierran solas.',[['¿Qué rollo con este pedo?',()=>finish('ovni','cura')]])})]])}},
+  {id:'lucha',name:'El Gallo Plateado',chisme:'«En la Juárez, de noche, un luchador enmascarado reta a cualquiera a una carrerita. Se llama el Gallo Plateado. Si le ganas, te da su máscara y la lana de la apuesta. Nadie le ha ganado.»',
+   pt:()=>walkPt('juarez',.5,1),hours:[19,23.5],emo:'🤼',
+   run(ctx){say('🤼 Gallo Plateado','«¡Ajá, un retador! Carrerita a pie hasta la esquina de allá (la marca amarilla). Si llegas primero, la máscara es tuya. ¿Listo?»',[['¡Vámonos!',()=>{const q=walkPt('juarez',.53,1);ctx.goal=q;ctx.mode='carrera';ctx.t=0;const m=new THREE.Mesh(new THREE.CylinderGeometry(1.6,1.6,.2,16),new THREE.MeshBasicMaterial({color:0xffd23a}));pos(m,q);sc.add(m);mk=m;toast('🏃 ¡Corre! Llega antes que el Gallo')}],['Otro día',()=>{ctx.asked=0}]])}}];
  let A=null,G=null,ctx=null,trT=0,mk=null;
  function finish(id,rw){const s=st();s.done[id]=1;M.done++;try{RW[rw]()}catch(e){err('premio',e)}try{snd('cash')}catch(_){}try{save()}catch(_){}clean()}
  function clean(){try{if(G)sc.remove(G)}catch(_){}G=null;try{if(mk)sc.remove(mk)}catch(_){}mk=null;A=null;ctx=null}
@@ -28588,15 +28608,30 @@ try{window.JUGAR625=JUGAR625}catch(_){}
   if(ctx.mode==='fin'&&mk&&Math.hypot(P.x-mk.position.x,P.z-mk.position.z)<2.2&&!DRV){ctx.mode='x';say('📦 Caja vieja','Adentro, envuelta en un rebozo, hay una pistola dorada con unas iniciales grabadas. ¿De quién habrá sido?',[['Llevármela',()=>finish('llorona','pistola')]]);return}
   if(ctx.mode==='perseguir'){ctx.t+=dt;/* corre lejos de ti, pero se cansa */const away=Math.atan2(G.position.z-P.z,G.position.x-P.x);const sp=d<18?Math.max(2.5,7-ctx.t*.08):1.2;const nx=G.position.x+Math.cos(away)*sp*dt,nz=G.position.z+Math.sin(away)*sp*dt;if(!V.colHit(nx-V.OX,nz-V.OZ,G.position.y+.9,.4)){G.position.x=nx;G.position.z=nz;try{G.position.y=V.surface(nx-V.OX,nz-V.OZ,null).y}catch(_){}}G.rotation.y=Math.atan2(-Math.cos(away),-Math.sin(away));try{anim(G,true,dt)}catch(_){}
    if(d<1.8&&!DRV){ctx.mode='x';say('🐐 El «Chupacabras»','Le quitas la máscara: es Don Chuy, el de la tienda. «¡No me acuses, joven! Las gallinas eran para el pozole del santo… Mira, llévate mi chamarra, es blindada, era de mi compadre el judicial.»',[['Órale, don Chuy',()=>finish('chupa','chamarra')]])}
-   if(d>140)clean();return}}
+   if(d>140)clean();return}
+  if(ctx.mode==='carrera'&&ctx.goal){ctx.t+=dt;const gx=ctx.goal.u+V.OX,gz=ctx.goal.v+V.OZ;const dx=gx-G.position.x,dz=gz-G.position.z,dd=Math.hypot(dx,dz);const sp=ctx.t<1.2?0:5.6;if(dd>.6){G.position.x+=dx/dd*sp*dt;G.position.z+=dz/dd*sp*dt;G.rotation.y=Math.atan2(-dx,-dz);try{anim(G,true,dt)}catch(_){}}
+   const me=Math.hypot(P.x-gx,P.z-gz);if(DRV){ctx.mode='';ctx.asked=0;try{if(mk)sc.remove(mk)}catch(_){}mk=null;toast('🤼 «¡Nada de coches, tramposo! Otro día.»');return}
+   if(me<2.5){ctx.mode='x';say('🤼 Gallo Plateado','«¡No puede ser! Me ganaste limpio. Toma, la máscara es tuya… y la lana de la apuesta. ¡Que viva la lucha libre!»',[['¡Gracias, Gallo!',()=>finish('lucha','mascara')]]);return}
+   if(dd<=.6){ctx.mode='';ctx.asked=0;try{if(mk)sc.remove(mk)}catch(_){}mk=null;toast('🤼 «¡Te gané, chavo! Vuelve cuando entrenes.»');pos(G,ctx.p);return}return}}
  /* Xóchitl te cuenta los chismes */try{const _t=XO637.talk;XO637.talk=function(){return _t.apply(this,arguments)}}catch(_){}
  function chisme(){const s=st();const m=MIS.find(x=>!s.known[x.id]&&!s.done[x.id]);if(!m){say('💻 Xóchitl','«Ya te conté todo lo raro que sé. Cuando sepa más, te aviso.»',[['Va']]);return}s.known[m.id]=1;try{save()}catch(_){}const p=m._p||(m._p=m.pt());try{if(p)V.api.LABELS.push([m.emo,p.u,p.v,.5])}catch(_){}
   const hh=m.hours.map(x=>Math.floor(x)+':'+(x%1?'30':'00')).join(' a ');say('💻 Xóchitl · '+m.name,m.chisme+'<br><small>Te lo marqué en el mapa con '+m.emo+'. Ve entre las '+hh+'.</small>',[['Va']])}
  try{const _say=say;}catch(_){}
- let t=0;try{const _st=step;step=function(dt){const r=_st.apply(this,arguments);try{if(trT>0)trT-=dt;t-=dt;if(A||t<=0){if(!A)t=2;step638(Math.min(.2,dt||0))}}catch(e){err('paso',e)}return r};window.step=step}catch(e){err('paso',e)}
+ let t=0;try{const _st=step;step=function(dt){const r=_st.apply(this,arguments);try{if(trT>0)trT-=dt;if(st().cura&&S.hp>0&&S.hp<100)S.hp=Math.min(100,S.hp+(dt||0)*1.2);t-=dt;if(A||t<=0){if(!A)t=2;step638(Math.min(.2,dt||0))}}catch(e){err('paso',e)}return r};window.step=step}catch(e){err('paso',e)}
  return {M,MIS,chisme,st,finish,step638,get A(){return A},get G(){return G},get ctx(){return ctx}};
 })();try{window.RARO638=RARO638}catch(_){}
 
+/*M639*/ /* MODO CLIP (para grabar TikToks: todo el HUD invisible pero los controles siguen funcionando) + botón Apóyanos (Ko-fi) */
+const CLIP639=(()=>{const css=document.createElement('style');css.textContent=`#clip639{position:fixed;left:50%;top:max(6px,env(safe-area-inset-top));transform:translateX(120px);z-index:99995;border:0;border-radius:14px;background:#000a;color:#fff;font:700 13px system-ui;padding:6px 10px}
+ body.clip639>*:not(canvas):not(#v):not(#clip639):not(script):not(style){opacity:0!important;transition:opacity .3s}body.clip639 #clip639{opacity:.25}
+ body.clip639::before,body.clip639::after{content:"";position:fixed;left:0;right:0;height:7vh;background:#000;z-index:99994;pointer-events:none}body.clip639::before{top:0}body.clip639::after{bottom:0}
+ body.a7 #clip639{display:none}#kofi639{display:block;margin:10px auto 0;border:0;border-radius:12px;background:#ff5e5b;color:#fff;font:800 14px system-ui;padding:8px 14px}`;document.head.appendChild(css);
+ const b=document.createElement('button');b.id='clip639';b.textContent='🎬 Clip';b.title='Modo clip: oculta todo para grabar (tecla H)';document.body.appendChild(b);
+ const tg=()=>{document.body.classList.toggle('clip639');b.textContent=document.body.classList.contains('clip639')?'🎬':'🎬 Clip'};b.onclick=e=>{e.preventDefault();e.stopPropagation();tg()};
+ addEventListener('keydown',e=>{if((e.key==='h'||e.key==='H')&&!/INPUT|TEXTAREA/.test((e.target||{}).tagName||''))tg()});
+ /* Apóyanos: pon tu link de Ko-fi aquí y aparece el botón en la pantalla de inicio */
+ const KOFI=window.RB_KOFI||'';function kofi(){if(!KOFI||document.getElementById('kofi639'))return;const ini=document.getElementById('ini');if(!ini)return;const k=document.createElement('button');k.id='kofi639';k.textContent='☕ Apóyanos en Ko-fi';k.onclick=e=>{e.preventDefault();e.stopPropagation();try{window.open(KOFI,'_blank')}catch(_){}};ini.appendChild(k)}setInterval(kofi,2000);kofi();
+ return {toggle:tg}})();
 setMk();upd();loop(0);window.__cascajoBootOk=true;
 </script>
 
