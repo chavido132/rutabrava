@@ -26317,8 +26317,8 @@ const CASA626=(()=>{
  /* ---------- tu deportivo ---------- */
  function giveCar(){const s=st();if(s.car&&RB.owned.some(r=>r.id===s.car)){const k=rbOwnedCar(s.car);if(k)return k}
   const h=hm();const p=h.H(0,-2.9);const x=p[0]+OX,z=p[1]+OZ;
-  try{const id=RB.nextId++;const rec={id,vt:'sedan',plate:'NRV-'+String(id).padStart(4,'0'),x,z,fuel:60,condition:100,cargo:{},parts:{},upgrades:{engine:0,cargo:0},rb526Model:'centella',transmission531:'automatic'};
-   RB.owned.push(rec);const k=rbSpawnOwned(rec);s.car=id;if(k){k.transmission531='automatic';k.g.position.set(x,G(p[0],p[1]),z);const fw=[h.Zd[0],h.Zd[1]];/* trompa hacia la casa */k.g.rotation.y=Math.atan2(-fw[1],fw[0]);M.car++}
+  try{const id=RB.nextId++;const rec={id,vt:'sedan',plate:'NRV-'+String(id).padStart(4,'0'),x,z,fuel:60,condition:100,cargo:{},parts:{},upgrades:{engine:0,cargo:0},rb526Model:'quetzal',transmission531:'manual'};/*P636*/
+   RB.owned.push(rec);const k=rbSpawnOwned(rec);s.car=id;if(k){k.transmission531='manual';k.m541='quetzal';k.c541=0x7a1f1f;try{GAR541.scan()}catch(_){}/*P636*/k.g.position.set(x,G(p[0],p[1]),z);const fw=[h.Zd[0],h.Zd[1]];/* trompa hacia la casa */k.g.rotation.y=Math.atan2(-fw[1],fw[0]);M.car++}
    try{save()}catch(_){}return k}catch(e){err('coche',e);return null}}
  /* ---------- empezar el juego en tu casa ---------- */
  function start(){V.init();try{if(DRV)exitCar()}catch(_){}try{if(typeof INSIDE58!=='undefined'&&INSIDE58)setInside58(false)}catch(_){}
@@ -26440,7 +26440,7 @@ const POLI626=(()=>{
   if(direct){wu=tu;wv=tv;q.node=-1}
   else{if(q.node<0||!N[q.node])q.node=nearNode(q.u,q.v,q.y);const p=N[q.node];const tp=p?laneP(p,q):null;if(p&&Math.hypot(tp[0]-q.u,tp[1]-q.v)<10){let nb=-1;if(mode==='wander'&&Math.random()<.55){const L=N[q.node].adj.map(a=>a[0]).filter(j=>j!==q.prevN&&DIST[j]<zoneR()*.9);if(L.length)nb=L[(Math.random()*L.length)|0]}/* la otra mitad de las veces se acercan a donde te vieron */if(nb<0)nb=bestNext(q.node);if(nb<0){const L=N[q.node].adj.map(a=>a[0]).filter(j=>j!==q.prevN);if(L.length)nb=L[(Math.random()*L.length)|0]}if(nb>=0){q.prevN=q.node;q.node=nb}}const n2=N[q.node];if(n2){const t2=laneP(n2,q);wu=t2[0];wv=t2[1]}else{wu=tu;wv=tv}}
   const want=Math.atan2(-(wv-q.v),wu-q.u);let dy=want-q.yaw;while(dy>Math.PI)dy-=2*Math.PI;while(dy<-Math.PI)dy+=2*Math.PI;
-  const kind=(q.road&&q.road.kind)||'calle';let vmax=direct?(DRV?33:Math.max(0,Math.min(14,(D-5)*1.6))):({hw:37,peri:31,sp:31,art:24,ci:22,ramp:20}[kind]||19);if(S.wanted>=4)vmax*=1.08;if(lo())vmax*=.95;
+  const kind=(q.road&&q.road.kind)||'calle';let vmax=direct?(DRV?Math.max(33,Math.abs(DRV.v||0)+(D<40?7:3)):Math.max(0,Math.min(14,(D-5)*1.6)))/*P636*/:({hw:37,peri:31,sp:31,art:24,ci:22,ramp:20}[kind]||19);if(S.wanted>=4)vmax*=1.08;if(lo())vmax*=.95;
   vmax*=Math.max(.32,Math.cos(Math.min(1.5,Math.abs(dy))));if(q.rev>0){q.rev-=dt;q.sp=Math.max(-6,q.sp-14*dt);}else q.sp+=Math.max(-16*dt,Math.min(7*dt,vmax-q.sp));
   const turn=Math.min(Math.abs(dy),(2.4-Math.min(1.2,Math.abs(q.sp)/30))*dt)*Math.sign(dy);q.yaw+=q.rev>0?-turn:turn;
   const fx=Math.cos(q.yaw),fz=-Math.sin(q.yaw);let nu=q.u+fx*q.sp*dt,nv=q.v+fz*q.sp*dt;
@@ -26480,7 +26480,7 @@ const POLI626=(()=>{
     if(b>=0){const n=N[b];q.u=n.u;q.v=n.v;q.y=n.y;q.node=b;q.sp=8;q.k.g.position.set(n.u+OX,n.y,n.v+OZ);const nb=bestNext(b);if(nb>=0)q.yaw=Math.atan2(-(N[nb].v-n.v),N[nb].u-n.u);q.k.g.rotation.y=q.yaw;M.relocated=(M.relocated||0)+1}q.noProg=0;q.bestD=null}
    /* a pie: se bajan */if(!DRV&&d<24&&Math.abs(q.sp)<4&&q.foot.length===0&&W.seen&&FOOT.length<6){for(const s of [-1,1]){const c=mkFoot(q.u+Math.sin(q.yaw)*1.6*s,q.v+Math.cos(q.yaw)*1.6*s);if(c)q.foot.push(c)}radio('Unidad '+q.id+': nos bajamos, va a pie')}
    /* no te ven pero sigues cerca de donde te vieron: se bajan a buscarte a pie */if(!DRV&&!W.seen&&W.unseen>6&&d<230&&q.foot.length===0&&FOOT.length<4&&Math.hypot(pu-W.last[0],pv-W.last[1])<60){for(const s2 of [-1,1]){const c=mkFoot(q.u+Math.sin(q.yaw)*1.6*s2,q.v+Math.cos(q.yaw)*1.6*s2);if(c){c.fast=1;q.foot.push(c)}}radio('Unidad '+q.id+': bajamos a revisar a pie')}
-   /* disparan desde el coche (nivel 4+) */if(w>=4&&q.seen&&d<40){q.shotT-=dt;if(q.shotT<=0){q.shotT=1.3+Math.random();shootAt(q.k.g.position.x,q.k.g.position.y+1.3,q.k.g.position.z,d)}}}
+   /* disparan desde el coche (nivel 3+) */if(w>=3&&q.seen&&d<40){q.shotT-=dt;if(q.shotT<=0){q.shotT=1.3+Math.random();shootAt(q.k.g.position.x,q.k.g.position.y+1.3,q.k.g.position.z,d)}}}
   /* policías a pie */for(let i=FOOT.length-1;i>=0;i--){const c=FOOT[i];if(!POL.includes(c)||c.hp<=0){rmFoot(c);setLevel(Math.max(w,3),'¡Oficial herido!');continue}const p=c.g.position;const dx=P.x-p.x,dz=P.z-p.z,d=Math.hypot(dx,dz);
    if(d>(c.fast?260:90)){rmFoot(c);continue}let moved=false;if(d>1.3&&!DRV){const sp=(c.fast?5.6:4.4)*dt;const nx=p.x+dx/d*sp,nz=p.z+dz/d*sp;const bl=(x,z)=>!!V.colHit(x-OX,z-OZ,p.y+.6,.3);if(!bl(nx,nz)){p.x=nx;p.z=nz;moved=true}else if(!bl(nx,p.z)){p.x=nx;moved=true}else if(!bl(p.x,nz)){p.z=nz;moved=true}}
    else if(DRV&&d>3){const sp=4.4*dt;p.x+=dx/d*sp;p.z+=dz/d*sp;moved=true}
@@ -28245,7 +28245,7 @@ const CINE633=(()=>{
    P.x=q.u+q.nx*walk*side+OX;P.z=q.v+q.nz*walk*side+OZ;P.y=gY(P.x,P.z);P.yaw=Math.atan2(-q.tz,q.tx)-Math.PI/2;P.tp=1;
    const fl=actor(0x2d4a2d,0x2b2b2b,0xa8754f,0x151515);put(fl,P.x+q.tx*1.4,P.z+q.tz*1.4);face(fl,P.x,P.z);I.flaco=fl;
    /* el coche a robar: estacionado más adelante, junto a la banqueta */const cs=nr.s+18;const cq=V.sampleAt(r,cs);const lat=(V.halfW(r)-1.3)*side;const cx=cq.u+cq.nx*lat+OX,cz=cq.v+cq.nz*lat+OZ;
-   const car=rbVehicle('sedan',cx,cz,null,true);car.m541='trueno';car.c541=0x7a1f1f;car.transmission531='automatic';car.lock633=1;car.g.position.y=gY(cx,cz);car.g.rotation.y=Math.atan2(-cq.tz,cq.tx);try{GAR541.scan()}catch(_){}I.car=car;
+   const car=rbVehicle('sedan',cx,cz,null,true);car.m541='quetzal';car.c541=0x7a1f1f;car.transmission531='manual';/*P636*/car.lock633=1;car.g.position.y=gY(cx,cz);car.g.rotation.y=Math.atan2(-cq.tz,cq.tx);try{GAR541.scan()}catch(_){}I.car=car;
    /* la carrera: Reforma, del Ángel hacia Chapultepec */const rf=A.road('reforma');I.r=rf;const sA=nearS(rf,-748,145);const sB=nearS(rf,-1350,420);I.dir=Math.sign(sB-sA)||1;I.raceS0=sA+I.dir*60;I.raceS1=sA+I.dir*(Math.min(1500,Math.abs(sB-sA)));
    Object.assign(I,{on:true,step:'robar',t:0,cpi:0,rivals:[],cps:[],count:0,place:0});s.started=1;M.intro++;
    introCine()}catch(e){err('prólogo',e);I.on=false}}
@@ -28282,7 +28282,12 @@ const CINE633=(()=>{
   else if(I.step==='cuenta'){I.count-=dt;if(DRV)DRV.v=0;const n=Math.ceil(I.count-.4);big(I.count>.4?String(n):'¡YA!');if(I.count<=0){big('');I.step='carrera';const n0=laneP(I.r,I.cps[0],I.dir,1);gps(n0.x,n0.z,'Punto de control 1/'+I.cps.length)}}
   if(I.step==='cuenta'||I.step==='carrera'||I.step==='recoger')raceStep(dt);
   if(I.step==='poli'&&!C){if((S.wanted||0)<=0&&I.t>3){I.step='casa';const c=HIST540.locations.casa;gps(c.x,c.z,'Tu casa');hint('Vete a tu casa','Deja el coche y regresa a tu casa caminando o manejando. Mañana será otro día.')}}
-  if(I.step==='casa'){const c=HIST540.locations.casa;if(Math.hypot(P.x-c.x,P.z-c.z)<22&&!C)introEnd()}
+  if(I.step==='casa'){/*P636*/const c=HIST540.locations.casa;let sp=null;try{const h=CASA626.hm();const q=h.H(0,-2.9);sp={x:q[0]+V.OX,z:q[1]+V.OZ}}catch(_){}
+   const inCar=DRV&&DRV.k===I.car;const d=Math.hypot(P.x-c.x,P.z-c.z);
+   if(sp&&I.car&&!I.car.gone){if(!I.pk){I.pk=new THREE.Mesh(new THREE.CylinderGeometry(2.6,2.6,.08,28),new THREE.MeshBasicMaterial({color:0xffd166,transparent:true,opacity:.45}));sc.add(I.pk)}I.pk.position.set(sp.x,(P.y||0)+.05,sp.z);I.pk.visible=d<90;
+    const ds=Math.hypot(I.car.g.position.x-sp.x,I.car.g.position.z-sp.z);if(d<60&&!I.pkHint){I.pkHint=1;hint('Estaciónate','Deja el coche en la marca amarilla frente a tu casa y bájate.')}
+    if(ds<2.8&&!inCar&&!C){try{sc.remove(I.pk)}catch(_){}introEnd()}else if(ds<2.8&&inCar&&Math.abs(DRV.v||0)<.6&&!I.pkT){I.pkT=1;try{toast('👍 Bien estacionado. Bájate del coche.')}catch(_){}}}
+   else if(d<22&&!C)introEnd()}
   /* si te arrestan o te tumban: sigue la historia */}
  function introEnd(){I.step='fin';const go=()=>{try{if(DRV)exitCar()}catch(_){}try{if(I.car){sc.remove(I.car.g);const i=CARS.indexOf(I.car);if(i>=0)CARS.splice(i,1)}}catch(_){}clearRace();I.on=false;const s=st();s.done=1;try{const c=W537.clock();let d=((8.5-(c.h+c.m/60))+24)%24;W537.skip(d*W537.HOUR)}catch(_){}try{CASA626.start()}catch(_){}try{GPS625.clear()}catch(_){}try{save()}catch(_){}try{toast('☀️ A la mañana siguiente… tu papá te está esperando en la sala')}catch(_){}};try{fade58(go)}catch(_){go()}}
  /* el coche robado no se abre sin forzarlo */try{const _e=enterCar;enterCar=function(k){if(k&&k.lock633)return;return _e.apply(this,arguments)};window.enterCar=enterCar}catch(e){err('enterCar',e)}
@@ -28478,6 +28483,15 @@ const JUGAR625=(()=>{
 })();
 try{window.JUGAR625=JUGAR625}catch(_){}
 /*RB625-RB625_JUGAR-END*/
+
+/*M636*/const PRO636=(()=>{const M={errors:[],blocked:0};const on=()=>{try{return CINE633.I.on&&CINE633.I.step!=='fin'}catch(_){return false}};
+ const no=t=>{M.blocked++;try{toast(t)}catch(_){}};
+ /* en el prólogo no se golpea a la gente ni se roban otros coches: es una misión guiada */
+ try{const _m=melee;melee=function(){if(on())return no('🙅 Ahorita no: el Flaco te está esperando');return _m.apply(this,arguments)};window.melee=melee}catch(e){M.errors.push('melee '+e.message)}
+ try{const _e=enterCar;enterCar=function(k){if(on()&&k&&k!==CINE633.I.car)return no('🙅 Ese no: tu coche es el que te dijo el Flaco');return _e.apply(this,arguments)};window.enterCar=enterCar}catch(e){M.errors.push('enter '+e.message)}
+ /* el coche de la misión no se descompone (como en GTA V) */
+ try{const _st=step;step=function(dt){try{if(on()){const k=CINE633.I.car;if(k&&k.condition!=null&&k.condition<75)k.condition=75}}catch(_){}return _st.apply(this,arguments)};window.step=step}catch(e){M.errors.push('step '+e.message)}
+ return {M,on};})();try{window.PRO636=PRO636}catch(_){}
 setMk();upd();loop(0);window.__cascajoBootOk=true;
 window.RB_MODO='persecucion';
 /* RUTA BRAVA · ARRANCÓN (juego corto de carreras para portales web: Poki)
