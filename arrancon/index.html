@@ -28503,9 +28503,11 @@ const ARR700=(()=>{
  const M={errors:[],races:0,wins:0,ads:0};const err=(w,e)=>{if(M.errors.length<8)M.errors.push(w+': '+(e&&e.message||e))};
  const V=VALLE624;
  /* ---------- Poki ---------- */
- const PK={ok:false,init(){try{if(window.PokiSDK)PokiSDK.init().then(()=>{PK.ok=true;try{PokiSDK.gameLoadingFinished()}catch(_){}}).catch(()=>{PK.ok=true})}catch(_){}},
-  start(){try{if(PK.ok)PokiSDK.gameplayStart()}catch(_){}},stop(){try{if(PK.ok)PokiSDK.gameplayStop()}catch(_){}},
-  brk(){try{if(PK.ok){M.ads++;return PokiSDK.commercialBreak().catch(()=>{})}}catch(_){}return Promise.resolve()}};
+ /* portales: Poki o CrazyGames (el que esté cargado); sin ninguno, no pasa nada */
+ const CGS=()=>window.CrazyGames&&window.CrazyGames.SDK;
+ const PK={ok:false,cg:false,init(){try{if(window.PokiSDK)PokiSDK.init().then(()=>{PK.ok=true;try{PokiSDK.gameLoadingFinished()}catch(_){}}).catch(()=>{PK.ok=true});else if(CGS())Promise.resolve(CGS().init()).then(()=>{PK.ok=true;PK.cg=true}).catch(()=>{})}catch(_){}},
+  start(){try{if(!PK.ok)return;if(PK.cg)CGS().game.gameplayStart();else PokiSDK.gameplayStart()}catch(_){}},stop(){try{if(!PK.ok)return;if(PK.cg)CGS().game.gameplayStop();else PokiSDK.gameplayStop()}catch(_){}},
+  brk(){try{if(PK.ok){M.ads++;if(PK.cg)return new Promise(res=>{let done=0;const f=()=>{if(!done){done=1;try{if(window.Howler)Howler.mute(false)}catch(_){}res()}};try{CGS().ad.requestAd('midgame',{adStarted:()=>{try{if(window.Howler)Howler.mute(true)}catch(_){}},adFinished:f,adError:f})}catch(_){f()}setTimeout(f,40000)});return PokiSDK.commercialBreak().catch(()=>{})}}catch(_){}return Promise.resolve()}};
  /* ---------- carreras ---------- */
  /* 24 carreras en 4 capítulos. s0 se busca solo: el tramo limpio (sin tierra sobre el asfalto) más cercano a «at» (0 = inicio de la calle, 1 = final) */
  const PER=window.RB_MODO==='persecucion';

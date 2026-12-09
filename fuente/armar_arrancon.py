@@ -12,6 +12,8 @@ s=s.replace(END,END+'\n'+pre+mod.replace('</script','<\\/script'))
 s=re.sub(r'<title>[^<]*</title>',('<title>Persecución · Ruta Brava</title>' if PER else '<title>Arrancón · Ruta Brava</title>'),s,count=1)
 import sys
 POKI='--poki' in sys.argv
+CRAZY='--crazy' in sys.argv
+if CRAZY:s=s.replace('<head>','<head><script src="https://sdk.crazygames.com/crazygames-sdk-v3.js"></script>',1)
 if POKI:s=s.replace('<head>','<head><script src="https://game-cdn.poki.com/scripts/v2/poki-sdk.js"></script>',1)
 OUT=sys.argv[sys.argv.index('--out')+1] if '--out' in sys.argv else os.path.join(R,'persecucion' if PER else 'arrancon')
 os.makedirs(OUT,exist_ok=True)
