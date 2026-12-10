@@ -9,7 +9,7 @@ import sys
 PER='--persecucion' in sys.argv
 JUEGO=sys.argv[sys.argv.index('--juego')+1] if '--juego' in sys.argv else None
 REP='--reparto' in sys.argv or bool(JUEGO)
-NOMBRES={'mandadito':'Mandadito · Reparto CDMX','taxi':'Taxi Bravo · CDMX','pesero':'Pesero Loco · Ruta 33','ambulancia':'Ambulancia CDMX','pipa':'Pipa de Agua · CDMX','grua':'Grúa Corralón · CDMX','derrape':'Derrape Nocturno · CDMX'}
+NOMBRES={'mandadito':'Mandadito · Reparto CDMX','taxi':'Taxi Bravo · CDMX','pesero':'Pesero Loco · Ruta 33','ambulancia':'Ambulancia CDMX','pipa':'Pipa de Agua · CDMX','grua':'Grúa Corralón · CDMX','derrape':'Derrape Nocturno · CDMX','bomberos':'Bomberos al Rescate · CDMX','valores':'Camión de Valores · CDMX'}
 pre="window.RB_MODO='persecucion';\n" if PER else ("window.RB_MODO='reparto';window.RB_JUEGO='%s';\n"%(JUEGO or 'mandadito') if REP else '')
 if REP:mod=mod+'\n'+open(os.path.join(B,'rb703_reparto.js'),encoding='utf-8').read()
 s=s.replace(END,END+'\n'+pre+mod.replace('</script','<\\/script'))

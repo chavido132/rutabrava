@@ -28546,8 +28546,9 @@ try{window.JUGAR625=JUGAR625}catch(_){}
  function talk(){const s=st();const sucio=S.sucio||0;const first=!s.met;s.met=1;try{save()}catch(_){}
   const ops=[];if(sucio>0){const fee=Math.round(sucio*.2);ops.push(['🧼 Lavar '+fmt(sucio)+' (te quedan '+fmt(sucio-fee)+')',()=>{S.sucio=0;S.pesos=(S.pesos||0)+sucio-fee;M.lav+=sucio;try{upd()}catch(_){}try{snd('cash')}catch(_){}toast('🧼 Listo: '+fmt(sucio-fee)+' limpios en tu cuenta')}])}
   if((S.wanted||0)>0)ops.push(['🚨 Bórrame del radar · $800',()=>{if((S.pesos||0)<800){toast('No te alcanza');return}S.pesos-=800;S.wanted=0;try{POLI626.setLevel(0)}catch(_){}try{upd()}catch(_){}toast('🛰️ Listo: ya no apareces en el radar de la policía')}]);
+  if(!JOB&&!GG&&(st().jobs||0)>=3&&!st().golpe)ops.push(['💣 El Gran Golpe',()=>say('💻 Xóchitl','«Ya confío en ti. Mañana… no, ahorita: un camión de valores va a estar parado sin guardias por un error que yo provoqué. Ábrelo y te llevas 25 mil. Pero va a sonar la alarma.»',[['Vamos',startGolpe],['Me da miedo']])]);
   if(!JOB)ops.push(['🛰️ ¿Tienes un trabajito?',()=>say('💻 Xóchitl','«Necesito entrar a 3 cámaras del C5. Ve a cada poste que te marco y quédate quieto unos segundos mientras hackeo. Ojo: a la segunda la poli se va a dar cuenta. Te pago $2,500 limpios.»',[['Va, jálale',startJob],['Ahorita no']])]);
-  ops.push(['🏦 ¿Algún pitazo de banco?',()=>{let ok=false;try{ok=!(VIVA628.BIGEV&&VIVA628.BIGEV.length)&&VIVA628.evBanco()!==false}catch(_){}say('💻 Xóchitl',ok?'«Una banda va a asaltar el Banco del Valle ahorita mismo. Oye las alarmas. Si te los chingas, la lana es tuya… y me la traes a lavar.»':'«Ahorita no hay nada. Vuelve al rato.»',[['Va']])}]);ops.push(['👀 ¿Algún chisme raro?',()=>{try{RARO638.chisme()}catch(_){}}]);ops.push(['¿Cómo consigo más lana?',()=>say('💻 Xóchitl','«Oye los balazos y las alarmas. Cuando una banda asalta un banco, el dinero anda suelto en la calle… nomás hay que quitárselo. Eso sí: ese dinero sale sucio, y para gastarlo me lo traes a mí.»',[['Va']])]);ops.push(['Nada, gracias']);
+  ops.push(['🔥 Kit de nitro (conozco un taller) · $4,000',()=>{try{EXT641.buyNitro()}catch(_){}}]);ops.push(['🏦 ¿Algún pitazo de banco?',()=>{let ok=false;try{ok=!(VIVA628.BIGEV&&VIVA628.BIGEV.length)&&VIVA628.evBanco()!==false}catch(_){}say('💻 Xóchitl',ok?'«Una banda va a asaltar el Banco del Valle ahorita mismo. Oye las alarmas. Si te los chingas, la lana es tuya… y me la traes a lavar.»':'«Ahorita no hay nada. Vuelve al rato.»',[['Va']])}]);ops.push(['👀 ¿Algún chisme raro?',()=>{try{RARO638.chisme()}catch(_){}}]);ops.push(['¿Cómo consigo más lana?',()=>say('💻 Xóchitl','«Oye los balazos y las alarmas. Cuando una banda asalta un banco, el dinero anda suelto en la calle… nomás hay que quitárselo. Eso sí: ese dinero sale sucio, y para gastarlo me lo traes a mí.»',[['Va']])]);ops.push(['Nada, gracias']);
   say('💻 Xóchitl «La Red»',first?'«Así que tú eres el que anda en boca de todos. Soy Xóchitl. Yo muevo números: cuentas, cámaras, semáforos. Si traes dinero sucio, yo te lo dejo limpio por el 20%.»':(sucio>0?'«Traes '+fmt(sucio)+' sucios. ¿Te los lavo?»':'«¿Qué onda? Ahorita no traes nada que lavar.»'),ops)}
  /* trabajito: hackear 3 cámaras del C5 */
  let JOB=null;const JM=[];
@@ -28557,12 +28558,18 @@ try{window.JUGAR625=JUGAR625}catch(_){}
  function endJob(ok){for(const m of JM)try{sc.remove(m)}catch(_){}JM.length=0;JOB=null;try{GPS625.clear()}catch(_){}if(ok){S.pesos=(S.pesos||0)+2500;st().jobs=(st().jobs||0)+1;try{upd();save()}catch(_){}try{snd('cash')}catch(_){}say('💻 Xóchitl','«¡Entramos! Ya veo toda la ciudad. Toma tus $2,500… y si un día te persigue la poli, yo te borro del radar.»',[['Chido']])}else toast('🛰️ Xóchitl: «Se acabó el tiempo. Otro día.»')}
  function jobStep(dt){if(!JOB)return;JOB.t-=dt;if(JOB.t<=0){endJob(false);return}const p=JOB.pts[JOB.i];const d=Math.hypot(P.x-(p.u+V.OX),P.z-(p.v+V.OZ));const v=DRV?Math.abs(DRV.v||0):0;
   if(d<7&&v<1.5){JOB.h+=dt*25;if(JOB.h>=100){JOB.h=0;try{if(JM[JOB.i])JM[JOB.i].material.emissive.setHex(0x22aa44)}catch(_){}JOB.i++;if(JOB.i===2){try{S.wanted=Math.max(S.wanted||0,2);POLI626.setLevel&&POLI626.setLevel(2)}catch(_){}toast('🚨 ¡Te detectaron! Ve a la última cámara')}if(JOB.i>=3){endJob(true);return}aim();toast('📷 Cámara hackeada. Sigue con la '+(JOB.i+1))}else if(((JOB.h|0)%20)<1)toast('💻 Hackeando… '+(JOB.h|0)+'%')}else JOB.h=Math.max(0,JOB.h-dt*10)}
- try{const _c=cand58;cand58=function(){try{const s=st();if(NPC&&s.u!=null&&!DRV&&Math.hypot(P.x-(s.u+V.OX),P.z-(s.v+V.OZ))<2.6)return {label:'💻 Hablar con Xóchitl',fn:talk}}catch(_){}return _c.apply(this,arguments)};window.cand58=cand58}catch(e){err('usar',e)}
- let t=0;try{const _st=step;step=function(dt){const r=_st.apply(this,arguments);try{VIVA628.bigStep(Math.min(.2,dt||0))}catch(_){}try{jobStep(Math.min(.2,dt||0))}catch(e){err('trabajo',e)}t-=dt;if(t<=0){t=2;npc();try{if((S.sucio||0)>0&&!st().hint){st().hint=1;toast('💼 Traes dinero sucio. Xóchitl (💻 en tu mapa, cerca de tu casa) te lo lava.')}}catch(_){}}return r};window.step=step}catch(e){err('paso',e)}
- return {M,talk,spot,startJob,get job(){return JOB},get npc(){return NPC}};})();try{window.XO637=XO637}catch(_){}
+ /* EL GRAN GOLPE: después de 3 trabajitos, el camión de valores */
+ let GG=null;function startGolpe(){const pts=jobPts();if(!pts.length){toast('Xóchitl: «Muévete a una avenida y te aviso»');return}const p=pts[0];let k=null;try{k=rbVehicle('truck',p.u+V.OX,p.v+V.OZ,null,true);k.c541=0x8a8f96;k.locked642=1;try{GAR541.scan()}catch(_){}}catch(e){err('camión',e)}
+  GG={p,k,h:0,t:240,open:false};try{GPS625.setDest(p.u,p.v,'🚚 Camión de valores')}catch(_){}try{V.api.LABELS.push(['🚚',p.u,p.v,.5])}catch(_){}toast('🚚 El camión de valores está parado. Bájate, ábrelo (USAR) y aguanta mientras se abre.')}
+ function golpeStep(dt){if(!GG)return;GG.t-=dt;if(GG.t<=0){toast('🚚 El camión se fue. Otro día.');endGolpe();return}const g=GG.k&&GG.k.g;if(!g)return;try{if(DRV&&DRV.k===GG.k){exitCar()}}catch(_){}
+  const d=Math.hypot(P.x-g.position.x,P.z-g.position.z);if(GG.open){if(d<4&&!DRV){GG.h+=dt*12;if(((GG.h|0)%20)<1)toast('🔓 Abriendo la puerta… '+(GG.h|0)+'%');if(GG.h>=100){const n=25000;S.sucio=(S.sucio||0)+n;S.wanted=Math.max(S.wanted||0,3);try{POLI626.setLevel&&POLI626.setLevel(3)}catch(_){}try{upd();save()}catch(_){}try{snd('cash')}catch(_){}st().golpe=1;say('💻 Xóchitl','«¡Lo lograste! $25,000 sucios en tus manos. Ahora piérdete de la poli y tráemelos para lavarlos. Eres una leyenda.»',[['¡A correr!']]);endGolpe(true)}}else GG.h=Math.max(0,GG.h-dt*6)}}
+ function endGolpe(){GG=null;try{GPS625.clear()}catch(_){}}
+ try{const _c=cand58;cand58=function(){try{if(GG&&GG.k&&!GG.open&&!DRV&&Math.hypot(P.x-GG.k.g.position.x,P.z-GG.k.g.position.z)<4)return {label:'💰 Abrir el camión de valores',fn:()=>{GG.open=true;S.wanted=Math.max(S.wanted||0,2);try{POLI626.setLevel&&POLI626.setLevel(2)}catch(_){}toast('🚨 ¡Sonó la alarma! Quédate junto a la puerta')}}}catch(_){}try{const s=st();if(NPC&&s.u!=null&&!DRV&&Math.hypot(P.x-(s.u+V.OX),P.z-(s.v+V.OZ))<2.6)return {label:'💻 Hablar con Xóchitl',fn:talk}}catch(_){}return _c.apply(this,arguments)};window.cand58=cand58}catch(e){err('usar',e)}
+ let t=0;try{const _st=step;step=function(dt){const r=_st.apply(this,arguments);try{VIVA628.bigStep(Math.min(.2,dt||0))}catch(_){}try{jobStep(Math.min(.2,dt||0));golpeStep(Math.min(.2,dt||0))}catch(e){err('trabajo',e)}t-=dt;if(t<=0){t=2;npc();try{if((S.sucio||0)>0&&!st().hint){st().hint=1;toast('💼 Traes dinero sucio. Xóchitl (💻 en tu mapa, cerca de tu casa) te lo lava.')}}catch(_){}}return r};window.step=step}catch(e){err('paso',e)}
+ return {M,talk,spot,startJob,startGolpe,get golpe(){return GG},get job(){return JOB},get npc(){return NPC}};})();try{window.XO637=XO637}catch(_){}
 /*M638*/const RARO638=(()=>{
  /* MISIONES RARAS («¿qué rollo con este pedo?»): chismes que te cuenta Xóchitl. Si vas, pasan cosas raras y ganas algo que sirve.
-    1) El tamalero de las 3 a. m. · 2) La Llorona del Viaducto · 3) El Chupacabras de Ecatepec · 4) El ovni de Río Frío · 5) El Gallo Plateado (luchador) */
+    1) El tamalero de las 3 a. m. · 2) La Llorona del Viaducto · 3) El Chupacabras de Ecatepec · 4) El ovni de Río Frío · 5) El Gallo Plateado (luchador) · 6) El Charro Negro · 7) La Planchada */
  const M={errors:[],done:0};const err=(w,e)=>{if(M.errors.length<6)M.errors.push(w+': '+(e&&e.message||e))};const V=VALLE624;
  const st=()=>{RB.raro638=RB.raro638||{done:{},known:{}};return RB.raro638};const hr=()=>{try{const c=W537.clock();return c.h+c.m/60}catch(_){return 12}};
  const fmt=n=>'$'+Math.round(n).toLocaleString('es-MX');
@@ -28573,8 +28580,10 @@ try{window.JUGAR625=JUGAR625}catch(_){}
   pistola:()=>{try{S.wp[2]=1;S.mags=(S.mags||0)+60;S.w=2}catch(_){}st().oro=1;toast('🔫 Pistola dorada: la tuya ahora pega más fuerte')},
   chamarra:()=>{st().res=(st().res||0)+.25;toast('🧥 Chamarra blindada: −25% de daño')},
   cura:()=>{st().cura=1;toast('💚 Te curas solo poco a poco (regeneración)')},
+  nada:()=>{},
+  amuleto:()=>{st().res=(st().res||0)+.15;toast('🧿 Amuleto: −15% de daño')},
   mascara:()=>{st().res=(st().res||0)+.1;st().masc=1;try{S.pesos+=2000;upd()}catch(_){}toast('🎭 Máscara de plata: −10% de daño y $2,000 de la apuesta')}};
- /* menos daño con los premios */try{const _h=hurtP;hurtP=function(d){if(typeof d==='number'&&d>0){const r=Math.min(.6,st().res||0);d=d*(1-r)}return _h.call(this,d)};window.hurtP=hurtP}catch(e){err('daño',e)}
+ /* menos daño con los premios */try{const _h=hurtP;hurtP=function(d){if(typeof d==='number'&&d>0){const r=Math.max(-.3,Math.min(.6,st().res||0));d=d*(1-r)}return _h.call(this,d)};window.hurtP=hurtP}catch(e){err('daño',e)}
  const MIS=[
   {id:'tamal',name:'El tamalero de las 3 a. m.',chisme:'«Dicen que a las 3 de la mañana pasa un tamalero por tu colonia que no hace ruido. El que se come uno de «los otros» amanece diferente. Yo no me los comería… pero tú sí, ¿verdad?»',
    pt:()=>nearCasa(80,200),hours:[2.5,4.5],emo:'🫔',
@@ -28590,7 +28599,13 @@ try{window.JUGAR625=JUGAR625}catch(_){}
    run(ctx){say('🛸 ???','Una luz verde te ilumina desde arriba. No puedes moverte. Se oye un zumbido…',[['…',()=>trip(()=>{say('🛸 …','Despiertas junto a la carretera. Tienes una marca rara en la mano y te sientes increíble: las heridas se te cierran solas.',[['¿Qué rollo con este pedo?',()=>finish('ovni','cura')]])})]])}},
   {id:'lucha',name:'El Gallo Plateado',chisme:'«En la Juárez, de noche, un luchador enmascarado reta a cualquiera a una carrerita. Se llama el Gallo Plateado. Si le ganas, te da su máscara y la lana de la apuesta. Nadie le ha ganado.»',
    pt:()=>walkPt('juarez',.5,1),hours:[19,23.5],emo:'🤼',
-   run(ctx){say('🤼 Gallo Plateado','«¡Ajá, un retador! Carrerita a pie hasta la esquina de allá (la marca amarilla). Si llegas primero, la máscara es tuya. ¿Listo?»',[['¡Vámonos!',()=>{const q=walkPt('juarez',.53,1);ctx.goal=q;ctx.mode='carrera';ctx.t=0;const m=new THREE.Mesh(new THREE.CylinderGeometry(1.6,1.6,.2,16),new THREE.MeshBasicMaterial({color:0xffd23a}));pos(m,q);sc.add(m);mk=m;toast('🏃 ¡Corre! Llega antes que el Gallo')}],['Otro día',()=>{ctx.asked=0}]])}}];
+   run(ctx){say('🤼 Gallo Plateado','«¡Ajá, un retador! Carrerita a pie hasta la esquina de allá (la marca amarilla). Si llegas primero, la máscara es tuya. ¿Listo?»',[['¡Vámonos!',()=>{const q=walkPt('juarez',.53,1);ctx.goal=q;ctx.mode='carrera';ctx.t=0;const m=new THREE.Mesh(new THREE.CylinderGeometry(1.6,1.6,.2,16),new THREE.MeshBasicMaterial({color:0xffd23a}));pos(m,q);sc.add(m);mk=m;toast('🏃 ¡Corre! Llega antes que el Gallo')}],['Otro día',()=>{ctx.asked=0}]])}},
+  {id:'charro',name:'El Charro Negro',chisme:'«Dicen que en el Centro, a medianoche, un charro vestido de negro le ofrece dinero a los que andan solos. Mucho dinero. El que acepta… ya no vuelve a ser el mismo. Tú sabrás.»',
+   pt:()=>walkPt('juarez',.2,-1),hours:[0,3],emo:'🐴',
+   run(ctx){say('🐴 El Charro Negro','«Buenas noches, amigo. Te veo necesitado. Te ofrezco diez mil pesos… nomás a cambio de un favorcito que te cobraré algún día.»',[['Acepto · +$10,000',()=>{S.pesos=(S.pesos||0)+10000;try{upd()}catch(_){}st().res=(st().res||0)-.15;say('🐴 …','Se ríe y desaparece entre el humo. Tienes el dinero… pero sientes un frío en el pecho. Los golpes te duelen más.',[['Ay, güey',()=>finish('charro','nada')]])}],['No, gracias, señor',()=>say('🐴 El Charro Negro','«Eres más listo que otros. Toma, por ser honrado: un amuleto. Que te cuide.»',[['Gracias',()=>finish('charro','amuleto')]])]])}},
+  {id:'planchada',name:'La Planchada',chisme:'«En el hospital de Tlalpan, de noche, se aparece una enfermera de uniforme bien planchadito. Dicen que cura a los que llegan heridos… y que nadie la contrató nunca.»',
+   pt:()=>walkPt('tlalpan',.3,1),hours:[21,5],emo:'👩‍⚕️',
+   run(ctx){say('👩‍⚕️ La Planchada','«No te asustes, mijo. Déjame revisarte… Listo. Ya estás sano. Y de ahora en adelante, cuando te lastimen, te vas a recuperar solito.»',[['Gracias, señorita',()=>{S.hp=100;try{upd()}catch(_){}finish('planchada','cura')}]])}}];
  let A=null,G=null,ctx=null,trT=0,mk=null;
  function finish(id,rw){const s=st();s.done[id]=1;M.done++;try{RW[rw]()}catch(e){err('premio',e)}try{snd('cash')}catch(_){}try{save()}catch(_){}clean()}
  function clean(){try{if(G)sc.remove(G)}catch(_){}G=null;try{if(mk)sc.remove(mk)}catch(_){}mk=null;A=null;ctx=null}
@@ -28622,7 +28637,7 @@ try{window.JUGAR625=JUGAR625}catch(_){}
 })();try{window.RARO638=RARO638}catch(_){}
 
 /*M639*/ /* MODO CLIP (para grabar TikToks: todo el HUD invisible pero los controles siguen funcionando) + botón Apóyanos (Ko-fi) */
-const CLIP639=(()=>{const css=document.createElement('style');css.textContent=`#clip639{position:fixed;left:50%;top:max(6px,env(safe-area-inset-top));transform:translateX(120px);z-index:99995;border:0;border-radius:14px;background:#000a;color:#fff;font:700 13px system-ui;padding:6px 10px}
+const CLIP639=(()=>{const css=document.createElement('style');css.textContent=`#clip639{position:fixed;left:calc(env(safe-area-inset-left,0px) + 212px);top:calc(env(safe-area-inset-top,0px) + 31px);z-index:99995;border:0;border-radius:14px;background:#000a;color:#fff;font:700 13px system-ui;padding:6px 10px}
  body.clip639>*:not(canvas):not(#v):not(#clip639):not(script):not(style){opacity:0!important;transition:opacity .3s}body.clip639 #clip639{opacity:.25}
  body.clip639::before,body.clip639::after{content:"";position:fixed;left:0;right:0;height:7vh;background:#000;z-index:99994;pointer-events:none}body.clip639::before{top:0}body.clip639::after{bottom:0}
  body.a7 #clip639{display:none}#kofi639{display:block;margin:10px auto 0;border:0;border-radius:12px;background:#ff5e5b;color:#fff;font:800 14px system-ui;padding:8px 14px}`;document.head.appendChild(css);
@@ -28632,6 +28647,44 @@ const CLIP639=(()=>{const css=document.createElement('style');css.textContent=`#
  /* Apóyanos: pon tu link de Ko-fi aquí y aparece el botón en la pantalla de inicio */
  const KOFI=window.RB_KOFI||'';function kofi(){if(!KOFI||document.getElementById('kofi639'))return;const ini=document.getElementById('ini');if(!ini)return;const k=document.createElement('button');k.id='kofi639';k.textContent='☕ Apóyanos en Ko-fi';k.onclick=e=>{e.preventDefault();e.stopPropagation();try{window.open(KOFI,'_blank')}catch(_){}};ini.appendChild(k)}setInterval(kofi,2000);kofi();
  return {toggle:tg}})();
+/*M641*/ /* ALEBRIJES (50 coleccionables) · HELICÓPTERO DE LA POLICÍA (nivel 4+) · NITRO (kit con Xóchitl) */
+const EXT641=(()=>{const M={errors:[]};const err=(w,e)=>{if(M.errors.length<6)M.errors.push(w+': '+(e&&e.message||e))};const V=VALLE624;
+ const st=()=>{RB.ext641=RB.ext641||{al:{},nit:0};return RB.ext641};const fmt=n=>'$'+Math.round(n).toLocaleString('es-MX');
+ /* ---------- alebrijes: 50 figuras de colores escondidas en las banquetas de toda la ciudad ---------- */
+ let PTS=null;function pts(){if(PTS&&PTS.length>=50)return PTS;if(!V.ready)return [];PTS=[];try{let sd=641;const rnd=()=>{sd=(sd*16807)%2147483647;return sd/2147483647};
+   const L=V.ROADS.filter(r=>r.kind!=='hw'&&r.kind!=='ramp'&&!r.elev&&(V.SPEC(r).walk>0)).sort((a,b)=>a.id<b.id?-1:1);let tries=0;
+   while(PTS.length<50&&tries<4000){tries++;const r=L[Math.floor(rnd()*L.length)];const q=V.sampleAt(r,rnd()*r.len);const K=V.SPEC(r);const sd2=rnd()<.5?-1:1;const w=V.halfW(r)+K.walk*.5;const u=q.u+q.nx*w*sd2,v=q.v+q.nz*w*sd2;
+    if(V.colHit(u,v,q.y+.9,.4))continue;if(PTS.some(p=>Math.hypot(p.u-u,p.v-v)<250))continue;PTS.push({u,v,y:q.y,i:PTS.length})}}catch(e){err('puntos',e)}return PTS}
+ const COLS=[0xff2d95,0x00c2ff,0xffd400,0x7cff2d,0xff6a00,0xa64dff];const LIVE=new Map();
+ function mkAl(p){const g=new THREE.Group();const c1=COLS[p.i%6],c2=COLS[(p.i+2)%6],c3=COLS[(p.i+4)%6];const mt=c=>new THREE.MeshLambertMaterial({color:c,emissive:c,emissiveIntensity:.35});
+  const body=new THREE.Mesh(new THREE.SphereGeometry(.32,10,8),mt(c1));body.scale.set(1.4,1,1);body.position.y=.55;g.add(body);const head=new THREE.Mesh(new THREE.SphereGeometry(.2,10,8),mt(c2));head.position.set(.42,.78,0);g.add(head);
+  for(const z of [-.08,.08]){const e=new THREE.Mesh(new THREE.ConeGeometry(.06,.22,6),mt(c3));e.position.set(.42,1.02,z);g.add(e)}const w=new THREE.Mesh(new THREE.ConeGeometry(.18,.5,4),mt(c3));w.rotation.z=Math.PI/2;w.position.set(-.1,.85,0);g.add(w);
+  for(const [x,z] of [[.25,.15],[.25,-.15],[-.25,.15],[-.25,-.15]]){const l=new THREE.Mesh(new THREE.CylinderGeometry(.05,.05,.3,5),mt(c2));l.position.set(x,.25,z);g.add(l)}
+  const tail=new THREE.Mesh(new THREE.ConeGeometry(.07,.45,5),mt(c2));tail.rotation.z=-Math.PI/3;tail.position.set(-.5,.7,0);g.add(tail);
+  g.position.set(p.u+V.OX,V.surface(p.u,p.v,null).y,p.v+V.OZ);sc.add(g);return g}
+ function alStep(dt){const s=st();for(const p of pts()){if(s.al[p.i])continue;const dx=P.x-(p.u+V.OX),dz=P.z-(p.v+V.OZ);const d=Math.hypot(dx,dz);let g=LIVE.get(p.i);
+   if(d<140&&!g){try{g=mkAl(p);LIVE.set(p.i,g)}catch(e){err('alebrije',e)}}else if(d>170&&g){sc.remove(g);LIVE.delete(p.i);continue}
+   if(g){g.rotation.y+=dt*1.5;g.position.y=V.surface(p.u,p.v,null).y+Math.sin(performance.now()/400+p.i)*.12+.1;if(d<(DRV?4:2.2)){s.al[p.i]=1;sc.remove(g);LIVE.delete(p.i);const n=Object.keys(s.al).length;let pay=250;if(n%10===0)pay+=5000;S.pesos=(S.pesos||0)+pay;try{upd();save()}catch(_){}try{snd('cash')}catch(_){}toast('🦎 ¡Alebrije '+n+'/50! +'+fmt(pay)+(n%10===0?' (bono por juntar '+n+')':'')+(n===50?' · ¡LOS TIENES TODOS!':''))}}}}
+ /* ---------- helicóptero de la policía (nivel 4 o más) ---------- */
+ let H=null,ha=0;function mkHeli(){const g=new THREE.Group();const m=new THREE.MeshLambertMaterial({color:0x1c2a4a});const b=new THREE.Mesh(new THREE.SphereGeometry(1.4,10,8),m);b.scale.set(1.6,1,1);g.add(b);
+  const t=new THREE.Mesh(new THREE.BoxGeometry(4,.35,.35),m);t.position.x=-3;g.add(t);const r=new THREE.Mesh(new THREE.BoxGeometry(9,.06,.35),new THREE.MeshBasicMaterial({color:0x111111}));r.position.y=1.3;g.add(r);g.userData.r=r;
+  const lt=new THREE.Mesh(new THREE.ConeGeometry(9,60,16,1,true),new THREE.MeshBasicMaterial({color:0xfff6c0,transparent:true,opacity:.12,depthWrite:false,side:THREE.DoubleSide}));lt.position.y=-30;g.add(lt);g.userData.lt=lt;
+  const sl=new THREE.Mesh(new THREE.SphereGeometry(.25,6,6),new THREE.MeshBasicMaterial({color:0xff2020}));sl.position.set(0,-1,0);g.add(sl);g.userData.sl=sl;sc.add(g);return g}
+ function heliStep(dt){const on=(S.wanted||0)>=4;if(!on){if(H){H.position.y+=dt*12;if(H.position.y>(H.userData.y0||0)+120){sc.remove(H);H=null}}return}
+  if(!H){H=mkHeli();H.position.set(P.x+150,(P.y||0)+60,P.z);H.userData.y0=P.y||0;try{toast('🚁 ¡Mandaron el helicóptero!')}catch(_){}}
+  ha+=dt*.35;const tx=P.x+Math.cos(ha)*28,tz=P.z+Math.sin(ha)*28,ty=(P.y||0)+42;H.position.x+=(tx-H.position.x)*Math.min(1,dt*.8);H.position.z+=(tz-H.position.z)*Math.min(1,dt*.8);H.position.y+=(ty-H.position.y)*Math.min(1,dt*.5);
+  H.rotation.y=-ha;H.userData.r.rotation.y+=dt*30;H.userData.sl.visible=(performance.now()%600)<300;let night=false;try{const h=W537.clock().h;night=h>=19||h<6}catch(_){}H.userData.lt.visible=night;
+  try{if(window.SON627&&SON627.heli)SON627.heli(1)}catch(_){}}
+ /* ---------- nitro ---------- */
+ let NB=null,boost=0;function nbtn(){if(NB)return NB;NB=document.createElement('button');NB.id='nitro641';NB.style.cssText='position:fixed;right:calc(env(safe-area-inset-right,0px) + 150px);bottom:calc(env(safe-area-inset-bottom,0px) + 22px);z-index:30;border:0;border-radius:14px;background:#1565c0;color:#fff;font:800 13px system-ui;padding:10px 12px;display:none';NB.onpointerdown=e=>{e.preventDefault();e.stopPropagation();fire()};document.body.appendChild(NB);return NB}
+ function fire(){const s=st();if(!DRV||boost>0||!(s.nq>0))return;s.nq--;boost=2.2;try{snd('honk')}catch(_){}toast('🔥 ¡NITRO!')}
+ addEventListener('keydown',e=>{if((e.key==='n'||e.key==='N')&&!/INPUT|TEXTAREA/.test((e.target||{}).tagName||''))fire()});
+ function nitStep(dt){const s=st();const b=nbtn();const show=!!(DRV&&s.nit&&!document.body.classList.contains('a7'));b.style.display=show?'block':'none';if(!s.nit)return;
+  s.nr=(s.nr||0)+dt;if((s.nq||0)<3&&s.nr>45){s.nr=0;s.nq=(s.nq||0)+1}if(show)b.textContent='🔥 NITRO ×'+(s.nq||0);
+  if(boost>0&&DRV){boost-=dt;DRV.v+=Math.sign(DRV.v||1)*dt*9;const mx=75;if(Math.abs(DRV.v)>mx)DRV.v=Math.sign(DRV.v)*mx}}
+ function buyNitro(){const s=st();if(s.nit){toast('Ya tienes el kit de nitro');return}if((S.pesos||0)<4000){toast('No te alcanza: cuesta $4,000');return}S.pesos-=4000;s.nit=1;s.nq=3;try{upd();save()}catch(_){}toast('🔥 Kit de nitro instalado: botón NITRO o tecla N (se recarga solo)')}
+ let t=0;try{const _st=step;step=function(dt){const r=_st.apply(this,arguments);try{const d=Math.min(.1,dt||0);t-=d;nitStep(d);heliStep(d);if(t<=0){t=.25;alStep(.25)}}catch(e){err('paso',e)}return r};window.step=step}catch(e){err('paso',e)}
+ return {M,st,pts,buyNitro,fire,get heli(){return H}};})();try{window.EXT641=EXT641}catch(_){}
 setMk();upd();loop(0);window.__cascajoBootOk=true;
 window.RB_MODO='reparto';window.RB_JUEGO='grua';
 /* RUTA BRAVA · ARRANCÓN (juego corto de carreras para portales web: Poki)
@@ -28828,7 +28881,7 @@ try{window.ARR700=ARR700}catch(_){}
 try{setTimeout(()=>ARR700.boot(),50)}catch(_){}
 
 /* RUTA BRAVA · MOTOR DE CHAMBAS (juegos cortos para portales con el mundo de Ruta Brava)
-   window.RB_JUEGO = mandadito | taxi | pesero | ambulancia | pipa | grua | derrape
+   window.RB_JUEGO = mandadito | taxi | pesero | ambulancia | pipa | grua | bomberos | valores | derrape
    · Usa el mundo, los coches y las reglas del modo a7 de ARR700 (sin bajarte, sin policía, sin armas).
    · Chamba: recoge y entrega (o varias paradas) a tiempo; si chocas se maltrata la carga y baja la propina.
    · Derrape: puntos por derrapar de noche. Turnos con historia corta, tienda y anuncio entre turnos. */
@@ -28856,6 +28909,12 @@ const REP703=(()=>{
   grua:{t:'GRÚA CORRALÓN',sub:'NI TE ESTACIONES AHÍ',desc:'Ve por los coches mal estacionados y llévalos al corralón<br>antes de que llegue el dueño. Si chocas, pagas el golpe.',ico:'🚗',ico2:'🅿️',carga:'🚗',from:['un coche en doble fila','un coche en la rampa de discapacitados','una camioneta en la ciclovía','un coche frente a una cochera','un coche en la parada del pesero','un coche encima de la banqueta'],to:['el Corralón Norte','el Corralón Sur','el Corralón Centro'],
    msgA:'📻 Reporte: ',msgB:'🪝 ¡Enganchado! Llévalo a ',boss:'El Inspector Lara',bossL:['Bienvenido a Grúas. Soy el Inspector Lara. Aquí no hay mordidas.','Buen trabajo. Los vecinos están felices.','Hoy hay evento en el estadio: muchos mal estacionados.','Ojo: si llega el dueño antes, se arma el pleito.','Te gritaron de todo hoy. Es normal, no te lo tomes personal.','Hoy toca operativo en la Condesa.','Ya eres el más rápido de la base.','El jefe de gobierno quiere ver tus números.','Mañana hay supervisión. Nada de choques.','¡Eres el Grúa del Año! Nadie se estaciona mal cuando tú andas.'],
    fin:'Grúa del Año',veh:VT('Grúa',0xf2b134),pay:[36,.045],tip:[8,30],frag:1.5,tf:1.4},
+  bomberos:{t:'BOMBEROS AL RESCATE',sub:'H. CUERPO DE BOMBEROS · CDMX',desc:'Llena la pipa en el hidrante y llega al incendio a tiempo.<br>Quédate quieto junto al fuego hasta apagarlo.',ico:'🚒',ico2:'🔥',carga:'💧',stay:6,from:['el Hidrante de la Esquina','la Estación Central','el Hidrante del Parque','la Toma del Mercado'],to:['una cocina en la Narvarte','un puesto de tamales','un tianguis','una bodega en la Doctores','un coche en Insurgentes','un árbol en el Bosque','una pollería','una tlapalería'],
+   msgA:'🚨 Alarma: primero carga agua en ',msgB:'🚒 ¡Con agua! Corre a ',boss:'El Comandante Ruiz',bossL:['Bienvenido a la estación, recluta. Soy el Comandante Ruiz. Aquí nadie se queda atrás.','Buen primer turno. Nadie salió herido.','Hoy hace mucho viento: el fuego se esparce rápido.','Te ganaste el respeto de la estación.','Hoy hay pirotecnia en las fiestas. Atentos.','Un niño te mandó un dibujo de agradecimiento.','Ya eres de los rápidos.','La ciudad entera habla de ti.','Mañana hay simulacro con el alcalde.','¡Eres el Bombero del Año! Orgullo de la estación.'],
+   fin:'Bombero del Año',veh:VT('Bomba',0xc62828),pay:[42,.05],tip:[15,40],frag:1.2,tf:1.35},
+  valores:{t:'CAMIÓN DE VALORES',sub:'LANA SEGURA · CDMX',desc:'Recoge el dinero en las tiendas y llévalo al banco.<br>Si chocas, se abren las bolsas y te descuentan.',ico:'💼',ico2:'🏦',carga:'💰',from:['la tienda Más x Menos','una gasolinera','el supermercado del Valle','una farmacia','una casa de empeño','el cine de la plaza'],to:['el Banco del Valle','la Bóveda Central','el Banco Popular de la Colonia'],
+   msgA:'📋 Ruta: recoge en ',msgB:'💼 ¡Bolsas a bordo! Llévalas a ',boss:'La Supervisora Mena',bossL:['Bienvenido a Valores Seguros. Soy Mena. Aquí no se pierde ni un peso.','Todo cuadró. Así me gusta.','Hoy es día de quincena: mucho dinero en la calle.','Ojo: dicen que una banda anda vigilando los camiones.','Tu ruta es la más puntual de la empresa.','Hoy toca ruta larga hasta el aeropuerto.','Ya te confían las bóvedas grandes.','El dueño quiere conocerte.','Mañana hay auditoría. Nada de choques.','¡Eres el Custodio del Año! Ni un peso perdido.'],
+   fin:'Custodio del Año',veh:VT('Blindado',0x8a8f96),pay:[38,.045],tip:[10,35],frag:1.8,tf:1.45},
   derrape:{t:'DERRAPE NOCTURNO',sub:'PERIFÉRICO DE NOCHE',desc:'Derrapa por las avenidas vacías de noche.<br>Más ángulo y más velocidad = más puntos. Si chocas, pierdes el combo.',drift:1,boss:'La Güera',bossL:['Así que quieres derrapar con la crew. Soy la Güera. Enséñame qué traes.','No estuvo mal. Ahora mete más ángulo.','Hoy el Periférico está vacío. Aprovecha.','Los de la crew del norte dicen que no eres nadie. Demuéstrales.','Ya te están grabando para TikTok.','Hoy compites contra el Toño «Humito».','Ya te respetan en la crew.','Mañana hay exhibición en el estacionamiento del estadio.','Último reto antes del gran evento.','¡Eres el Rey del Derrape! La crew es tuya.'],
    fin:'Rey del Derrape',veh:VS({cuida:1})}};
  const J=window.RB_JUEGO&&CFG[window.RB_JUEGO]?window.RB_JUEGO:'mandadito';const C=CFG[J];
@@ -28890,7 +28949,8 @@ const REP703=(()=>{
   o.t-=dt;const tg=o.legs[o.i];const d=Math.hypot(tg.x-me.x,tg.z-me.z);const v=Math.abs((DRV&&DRV.v)||0);
   if(C.talk&&onBoard){R.talkT-=dt;if(R.talkT<=0){R.talkT=9+Math.random()*6;say1('🗨️ '+pick(C.talk),2600)}}
   ui.hud((o.i===0?C.ico+' ':C.ico2+' ')+tg.name+' · '+arrow(me,tg)+' '+Math.round(d)+' m · ⏱ '+mmss(o.t)+(onBoard?' · '+C.carga+' '+Math.round(R.food)+'%':'')+' · '+R.ords+'/'+R.turnoN);
-  if(d<9&&v<5){o.i++;if(o.i>=o.legs.length)deliver();else{aimLeg();say1(C.msgB+o.legs[o.i].name,1800);try{snd('coin')}catch(_){}}}}
+  if(C.stay&&o.i===o.legs.length-1&&d<14&&v<3){o.h=(o.h||0)+dt;ui.hud('🔥 Apagando… '+Math.min(100,Math.round(o.h/C.stay*100))+'% · ⏱ '+mmss(o.t));if(o.h>=C.stay)deliver();return}
+  if(d<9&&v<5&&!(C.stay&&o.i===o.legs.length-1)){o.i++;if(o.i>=o.legs.length)deliver();else{aimLeg();say1(C.msgB+o.legs[o.i].name,1800);try{snd('coin')}catch(_){}}}}
  function deliver(){const o=R.o,ui=U();R.o=null;clearBeacon();const late=o.t<0;const base=C.pay[0]+o.d*C.pay[1];const tip=late?0:(C.tip[0]+C.tip[1]*Math.min(1,o.t/o.t0))*(R.food/100)*(1+.15*G.up.mochila);let pay=Math.round(late?base*.5:base+tip);
   R.pay+=pay;R.ords++;G.ord++;if(late)R.late++;const st=late?'⭐':R.food>80?'⭐⭐⭐⭐⭐':R.food>50?'⭐⭐⭐⭐':'⭐⭐⭐';say1((late?'⌛ Llegaste tarde · ':'✅ ¡Listo! · ')+ui.money(pay)+' '+st,1600);try{snd('coin')}catch(_){}
   setTimeout(()=>{if(!R.on)return;if(R.late>=3)endShift(true);else if(R.ords>=R.turnoN)endShift(false);else newOrder()},1700)}
