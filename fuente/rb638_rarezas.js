@@ -1,6 +1,6 @@
 /*M638*/const RARO638=(()=>{
  /* MISIONES RARAS («¿qué rollo con este pedo?»): chismes que te cuenta Xóchitl. Si vas, pasan cosas raras y ganas algo que sirve.
-    1) El tamalero de las 3 a. m. · 2) La Llorona del Viaducto · 3) El Chupacabras de Ecatepec · 4) El ovni de Río Frío · 5) El Gallo Plateado (luchador) */
+    1) El tamalero de las 3 a. m. · 2) La Llorona del Viaducto · 3) El Chupacabras de Ecatepec · 4) El ovni de Río Frío · 5) El Gallo Plateado (luchador) · 6) El Charro Negro · 7) La Planchada */
  const M={errors:[],done:0};const err=(w,e)=>{if(M.errors.length<6)M.errors.push(w+': '+(e&&e.message||e))};const V=VALLE624;
  const st=()=>{RB.raro638=RB.raro638||{done:{},known:{}};return RB.raro638};const hr=()=>{try{const c=W537.clock();return c.h+c.m/60}catch(_){return 12}};
  const fmt=n=>'$'+Math.round(n).toLocaleString('es-MX');
@@ -11,8 +11,10 @@
   pistola:()=>{try{S.wp[2]=1;S.mags=(S.mags||0)+60;S.w=2}catch(_){}st().oro=1;toast('🔫 Pistola dorada: la tuya ahora pega más fuerte')},
   chamarra:()=>{st().res=(st().res||0)+.25;toast('🧥 Chamarra blindada: −25% de daño')},
   cura:()=>{st().cura=1;toast('💚 Te curas solo poco a poco (regeneración)')},
+  nada:()=>{},
+  amuleto:()=>{st().res=(st().res||0)+.15;toast('🧿 Amuleto: −15% de daño')},
   mascara:()=>{st().res=(st().res||0)+.1;st().masc=1;try{S.pesos+=2000;upd()}catch(_){}toast('🎭 Máscara de plata: −10% de daño y $2,000 de la apuesta')}};
- /* menos daño con los premios */try{const _h=hurtP;hurtP=function(d){if(typeof d==='number'&&d>0){const r=Math.min(.6,st().res||0);d=d*(1-r)}return _h.call(this,d)};window.hurtP=hurtP}catch(e){err('daño',e)}
+ /* menos daño con los premios */try{const _h=hurtP;hurtP=function(d){if(typeof d==='number'&&d>0){const r=Math.max(-.3,Math.min(.6,st().res||0));d=d*(1-r)}return _h.call(this,d)};window.hurtP=hurtP}catch(e){err('daño',e)}
  const MIS=[
   {id:'tamal',name:'El tamalero de las 3 a. m.',chisme:'«Dicen que a las 3 de la mañana pasa un tamalero por tu colonia que no hace ruido. El que se come uno de «los otros» amanece diferente. Yo no me los comería… pero tú sí, ¿verdad?»',
    pt:()=>nearCasa(80,200),hours:[2.5,4.5],emo:'🫔',
@@ -28,7 +30,13 @@
    run(ctx){say('🛸 ???','Una luz verde te ilumina desde arriba. No puedes moverte. Se oye un zumbido…',[['…',()=>trip(()=>{say('🛸 …','Despiertas junto a la carretera. Tienes una marca rara en la mano y te sientes increíble: las heridas se te cierran solas.',[['¿Qué rollo con este pedo?',()=>finish('ovni','cura')]])})]])}},
   {id:'lucha',name:'El Gallo Plateado',chisme:'«En la Juárez, de noche, un luchador enmascarado reta a cualquiera a una carrerita. Se llama el Gallo Plateado. Si le ganas, te da su máscara y la lana de la apuesta. Nadie le ha ganado.»',
    pt:()=>walkPt('juarez',.5,1),hours:[19,23.5],emo:'🤼',
-   run(ctx){say('🤼 Gallo Plateado','«¡Ajá, un retador! Carrerita a pie hasta la esquina de allá (la marca amarilla). Si llegas primero, la máscara es tuya. ¿Listo?»',[['¡Vámonos!',()=>{const q=walkPt('juarez',.53,1);ctx.goal=q;ctx.mode='carrera';ctx.t=0;const m=new THREE.Mesh(new THREE.CylinderGeometry(1.6,1.6,.2,16),new THREE.MeshBasicMaterial({color:0xffd23a}));pos(m,q);sc.add(m);mk=m;toast('🏃 ¡Corre! Llega antes que el Gallo')}],['Otro día',()=>{ctx.asked=0}]])}}];
+   run(ctx){say('🤼 Gallo Plateado','«¡Ajá, un retador! Carrerita a pie hasta la esquina de allá (la marca amarilla). Si llegas primero, la máscara es tuya. ¿Listo?»',[['¡Vámonos!',()=>{const q=walkPt('juarez',.53,1);ctx.goal=q;ctx.mode='carrera';ctx.t=0;const m=new THREE.Mesh(new THREE.CylinderGeometry(1.6,1.6,.2,16),new THREE.MeshBasicMaterial({color:0xffd23a}));pos(m,q);sc.add(m);mk=m;toast('🏃 ¡Corre! Llega antes que el Gallo')}],['Otro día',()=>{ctx.asked=0}]])}},
+  {id:'charro',name:'El Charro Negro',chisme:'«Dicen que en el Centro, a medianoche, un charro vestido de negro le ofrece dinero a los que andan solos. Mucho dinero. El que acepta… ya no vuelve a ser el mismo. Tú sabrás.»',
+   pt:()=>walkPt('juarez',.2,-1),hours:[0,3],emo:'🐴',
+   run(ctx){say('🐴 El Charro Negro','«Buenas noches, amigo. Te veo necesitado. Te ofrezco diez mil pesos… nomás a cambio de un favorcito que te cobraré algún día.»',[['Acepto · +$10,000',()=>{S.pesos=(S.pesos||0)+10000;try{upd()}catch(_){}st().res=(st().res||0)-.15;say('🐴 …','Se ríe y desaparece entre el humo. Tienes el dinero… pero sientes un frío en el pecho. Los golpes te duelen más.',[['Ay, güey',()=>finish('charro','nada')]])}],['No, gracias, señor',()=>say('🐴 El Charro Negro','«Eres más listo que otros. Toma, por ser honrado: un amuleto. Que te cuide.»',[['Gracias',()=>finish('charro','amuleto')]])]])}},
+  {id:'planchada',name:'La Planchada',chisme:'«En el hospital de Tlalpan, de noche, se aparece una enfermera de uniforme bien planchadito. Dicen que cura a los que llegan heridos… y que nadie la contrató nunca.»',
+   pt:()=>walkPt('tlalpan',.3,1),hours:[21,5],emo:'👩‍⚕️',
+   run(ctx){say('👩‍⚕️ La Planchada','«No te asustes, mijo. Déjame revisarte… Listo. Ya estás sano. Y de ahora en adelante, cuando te lastimen, te vas a recuperar solito.»',[['Gracias, señorita',()=>{S.hp=100;try{upd()}catch(_){}finish('planchada','cura')}]])}}];
  let A=null,G=null,ctx=null,trT=0,mk=null;
  function finish(id,rw){const s=st();s.done[id]=1;M.done++;try{RW[rw]()}catch(e){err('premio',e)}try{snd('cash')}catch(_){}try{save()}catch(_){}clean()}
  function clean(){try{if(G)sc.remove(G)}catch(_){}G=null;try{if(mk)sc.remove(mk)}catch(_){}mk=null;A=null;ctx=null}
