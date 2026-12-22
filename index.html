@@ -28353,7 +28353,7 @@ const VIVA628=(()=>{
  function tdLoot(T){T.st='done';const inv=(window.__life510&&window.__life510.L&&window.__life510.L.inventory)||null;const pool=['zaza','zaza','cocaina','cristal','anfetamina','mdma','wax'];const got=[];
   for(let i=0;i<3+((rnd()*4)|0);i++){const id=pick(pool);if(inv){const sub=(window.__life510.SUB||[]).find(s=>s.id===id);if(!sub)continue;inv[id]=(inv[id]||0)+1;got.push(sub.ico+' '+sub.name)}}
   const cash=Math.round((800+((rnd()*2600)|0))*((()=>{try{return HABIL709.loot()}catch(_){return 1}})()));try{S.sucio=(S.sucio||0)+cash;upd()}catch(_){}try{if(T.box)sc.remove(T.box)}catch(_){}
-  try{toast('💼 Te llevaste la merca: '+(got.length?got.join(', '):'unas bolsitas')+' y $'+cash.toLocaleString('es-MX')+' sucios')}catch(_){}addHeat(T.tf.g,2,'Se llevó su merca');try{HABIL709.gain('calle',3,'Le robaste la merca a una tiendita')}catch(_){}M.ev.robomerca=(M.ev.robomerca||0)+1}
+  try{toast('💼 Te llevaste la merca: '+(got.length?got.join(', '):'unas bolsitas')+' y $'+cash.toLocaleString('es-MX')+' sucios')}catch(_){}addHeat(T.tf.g,2,'Se llevó su merca');try{HABIL709.gain('calle',3,'Le robaste la merca a una tiendita')}catch(_){}try{bumpCity(cityAt(T.q.u,T.q.v),.03)}catch(_){}M.ev.robomerca=(M.ev.robomerca||0)+1}
  function tdMenu(T){T.asked=1;const d=T.d;bub(d.g,pick(TDL.hola));const g=GANG[T.tf.g];
   try{say('💊 Tiendita de '+g.name,'«'+pick(TDL.hola)+'» Atrás de él, dos de la banda te están viendo.',[
    ['Comprar',()=>{try{dealerMenu510('bicho',0)}catch(_){toast('«Ahorita no hay nada, regresa al rato.»')}}],
@@ -28396,7 +28396,7 @@ const VIVA628=(()=>{
   const inv=window.__life510&&window.__life510.L&&window.__life510.L.inventory;const got=[];if(inv){for(const id of ['cocaina','cocaina','zaza','wax','mdma','anfetamina']){if(rnd()<.7){inv[id]=(inv[id]||0)+2;got.push(id)}}}
   try{toast('💰 Vaciaste la caja fuerte de '+GANG[S0.g].name+': $'+cash.toLocaleString('es-MX')+' sucios'+(got.length?' y '+got.length+' paquetes de merca':''))}catch(_){}
   if(!o.alarm){try{HB()&&HB().gain('sigilo',6,'Llegaste a la caja fuerte sin que te vieran')}catch(_){}}
-  const quiet=hb&&hb.has('disfraz')&&o.dis;if(!quiet)setTimeout(()=>{try{sdAlarm(S0,'¡Se dieron cuenta de la caja vacía!')}catch(_){}},6000);M.ev.sedeRobo=(M.ev.sedeRobo||0)+1}
+  const quiet=hb&&hb.has('disfraz')&&o.dis;if(!quiet)setTimeout(()=>{try{sdAlarm(S0,'¡Se dieron cuenta de la caja vacía!')}catch(_){}},6000);M.ev.sedeRobo=(M.ev.sedeRobo||0)+1;try{let c=null,bd=1e9;for(const x of CIU){const dd=Math.hypot(x[1]-S0.u,x[2]-S0.v);if(dd<bd){bd=dd;c=x}}bumpCity(c,.12);if(c&&rnd()<.6)setTimeout(()=>{try{toma(c,'Le pegaste a '+GANG[S0.g].name+' en su propia casa y la ciudad reventó.')}catch(_){}},25000)}catch(_){}}
  function sdGate(o){o.asked=1;const S0=o.S;const hb=HB();const base=.3+(hb?hb.sig()*.12:0)+(hb&&hb.has('disfraz')?.35:0);const pct=Math.round(Math.min(.95,base)*100);
   try{say('🏚️ '+S0.t,'Dos de '+GANG[S0.g].name+' cuidan la puerta. «¿Qué buscas aquí?»',[
    ['Hacerte pasar por repartidor ('+pct+'%)',()=>{if(rnd()<Math.min(.95,base)){o.dis=1;o.disT=150;toast('🥸 Te creyeron. Tienes un rato adentro sin que sospechen… no saques el arma');try{HB()&&HB().gain('sigilo',2,'Engañaste a los de la puerta')}catch(_){}}else sdAlarm(S0,'«¡Este no es repartidor!»')}],
@@ -28414,6 +28414,66 @@ const VIVA628=(()=>{
   else{sdBar('🚨 ALARMA',1);if(!o.rein&&o.t>0){o.rein=1;setTimeout(()=>{try{if(SD.on!==o)return;for(let k=0;k<3;k++){const [u,v]=sdLocal(S0,(k-1)*4,52);const a=mkPerson(u,v,'pandillero',{hp:60,dmg:15,gang:S0.g});if(a){cap(a,GANG[S0.g].col);fighter(a,'n',()=>[]);a.mad=1;o.G.push(a)}}}catch(_){}},20000)}
    const [su,sv]=sdLocal(S0,10,4);if(!o.looted&&Math.hypot(su-pu(),sv-pv())<2.6&&!DRV){o.looted=1;sdLoot(o)}
    if(o.G.every(a=>a.dead||a.rm)&&!o.cleared){o.cleared=1;try{toast('💀 Limpiaste la sede de '+GANG[S0.g].name+(o.looted?'':'. La caja fuerte está frente a la casa'))}catch(_){}try{HB()&&HB().gain('calle',5,'Tumbaste una sede')}catch(_){}}}}
+ /* ================= 3f. CIUDADES CALIENTES (V5.712) =================
+    Cada ciudad tiene su «calor» (qué tan violenta está), que sube con lo que tú y las bandas hacen ahí. Entre más caliente:
+    retenes militares, carros quemados, narcomantas, helicóptero, atentados contra la policía… y, de vez en cuando (o tras
+    golpear la sede de un cártel), la TOMA DE LA CIUDAD: bloqueos con vehículos en llamas y balaceras entre el ejército y
+    los sicarios por toda la ciudad. Lo mejor es buscar refugio… o aprovechar el caos. */
+ const CIU=[["Querétaro", -8230, -8050, 600, 0.2], ["San Miguel de Allende", -8930, -8720, 300, 0.1], ["Guanajuato", -10130, -8500, 380, 0.2], ["León", -11350, -8300, 620, 0.45], ["San Luis Potosí", -8310, -11490, 580, 0.3], ["Aguascalientes", -11390, -9770, 560, 0.2], ["Zacatecas", -11140, -11310, 420, 0.72], ["Guadalajara", -13820, -5970, 1100, 0.62], ["Tequila", -14900, -7050, 220, 0.3], ["Puerto Vallarta", -15640, -5270, 460, 0.25], ["Morelia", -11060, -1200, 600, 0.62], ["Pátzcuaro", -11840, -330, 260, 0.5], ["Colima", -14510, 520, 380, 0.65], ["Manzanillo", -15050, 1050, 320, 0.6], ["Tepic", -15750, -7300, 420, 0.3], ["Chilpancingo", -1570, 10380, 360, 0.75], ["Acapulco", -3780, 11550, 640, 0.88], ["Taxco", -3200, 7380, 240, 0.3], ["Oaxaca", 12090, 9730, 520, 0.25], ["Xalapa", 13500, -470, 480, 0.3], ["Veracruz", 14720, 920, 640, 0.5], ["Orizaba", 12950, 3330, 320, 0.3], ["Villahermosa", 17740, 5230, 560, 0.38], ["Tuxtla Gutiérrez", 17050, 7830, 460, 0.3], ["San Cristóbal de las Casas", 17470, 7620, 260, 0.2], ["Palenque", 18270, 5960, 220, 0.2], ["Campeche", 19550, -890, 440, 0.15], ["Mérida", 19920, -5100, 700, 0.08], ["Cancún", 21180, -4960, 600, 0.45], ["Tulum", 21030, -3080, 240, 0.3], ["Chetumal", 20650, 3450, 380, 0.3], ["Tampico", 8700, -12130, 520, 0.6], ["Ciudad Victoria", -20, -14460, 440, 0.82], ["Monterrey", -4930, -16050, 1350, 0.55], ["Saltillo", -7650, -15450, 520, 0.22], ["Torreón", -10500, -14540, 540, 0.45], ["Durango", -13180, -11870, 520, 0.4], ["Culiacán", -15450, -11380, 580, 0.95], ["Mazatlán", -15460, -9660, 520, 0.45], ["Chihuahua", -12160, -15960, 600, 0.55], ["Ciudad Juárez", -11180, -17860, 640, 0.9], ["Hermosillo", -16070, -14150, 600, 0.45], ["Tijuana", -18150, -14540, 700, 0.85], ["Mexicali", -17340, -15130, 520, 0.45], ["La Paz", -17750, -9270, 420, 0.1], ["Cabo San Lucas", -17970, -7730, 320, 0.2], ["Tuxpan", 11320, -8710, 300, 0.4], ["Ciudad de México", 0, 0, 2400, 0.42], ["Tepito", 120, -330, 300, 0.7], ["Ecatepec", 1420, -1600, 700, 0.66], ["Puebla", 9800, 3500, 1100, 0.3], ["Toluca", -5600, 2100, 760, 0.4], ["Pachuca", 4000, -6550, 640, 0.3], ["Cuernavaca", -1050, 6300, 700, 0.5], ["Tlaxcala", 9300, 1300, 620, 0.15], ["Texcoco", 3500, -200, 420, 0.35]];
+ const CAL={props:[],t:0,city:null,toma:null,ev:null,heli:null};let calCD=3,atCD=60;
+ const cst=()=>{const s=ST();if(!s.calor)s.calor={toma:{},bump:{}};return s.calor};
+ function cityAt(u,v){let b=null,bd=1e9;for(const c of CIU){const d=Math.hypot(u-c[1],v-c[2]);if(d<c[3]*1.5&&d/c[3]<bd){bd=d/c[3];b=c}}return b}
+ function heatOf(c){if(!c)return 0;const s=cst();let h=c[4]+(s.bump[c[0]]||0);try{const tf=turf(pu(),pv());if(tf){h+=Math.min(.25,(ST().heat[tf.g]||0)/40)}}catch(_){}return Math.max(0,Math.min(1,h))}
+ function bumpCity(c,n){if(!c)return;const s=cst();s.bump[c[0]]=Math.max(-.2,Math.min(.4,(s.bump[c[0]]||0)+n))}
+ function mesh(geo,col,e){return new THREE.Mesh(geo,new THREE.MeshLambertMaterial({color:col,emissive:e||0}))}
+ function addP(o){o.position.y=o.position.y||0;sc.add(o);CAL.props.push(o);return o}
+ function clearProps(){for(const o of CAL.props){if(o.isAct){if(!o.isAct.dead)o.isAct.rm=1;continue}try{sc.remove(o)}catch(_){}}CAL.props.length=0}
+ function roadPt(minD,maxD,kinds){const u0=pu(),v0=pv();const C=[];for(const r of V.ROADS){if(kinds&&!kinds.includes(r.kind))continue;for(let i=0;i<r.pts.length;i+=3){const p=r.pts[i];const d=Math.hypot(p.u-u0,p.v-v0);if(d>minD&&d<maxD)C.push([r,p])}}if(!C.length)return null;const [r,p0]=pick(C);const p=V.sampleAt(r,p0.s);return {r,p}}
+ function wreck(u,v,y,a,burning){const g=new THREE.Group();const c=burning?0x2a2420:0x1a1714;const b=mesh(new THREE.BoxGeometry(1.9,1.1,4.3),c,burning?0x220800:0);b.position.y=.75;g.add(b);const t=mesh(new THREE.BoxGeometry(1.6,.7,2.2),0x111111);t.position.set(0,1.6,-.2);g.add(t);
+  if(burning){const f=mesh(new THREE.ConeGeometry(1.1,2.4,7),0xff6a00,0xff4a00);f.position.set(0,2.6,0);g.add(f);const f2=mesh(new THREE.ConeGeometry(.7,1.8,6),0xffc300,0xffa000);f2.position.set(.5,2.2,1);g.add(f2);g.userData.fire=[f,f2]}
+  g.position.set(u+OX,y,v+OZ);g.rotation.y=a;return addP(g)}
+ function smokeCol(u,v,y,h){const m=new THREE.Mesh(new THREE.CylinderGeometry(6,14,h,10,1,true),new THREE.MeshBasicMaterial({color:0x2b2b2b,transparent:true,opacity:.45,depthWrite:false}));m.position.set(u+OX,y+h/2,v+OZ);return addP(m)}
+ function manta(u,v,y,a,txt){try{const cv=document.createElement('canvas');cv.width=512;cv.height=160;const x=cv.getContext('2d');x.fillStyle='#f4f1ea';x.fillRect(0,0,512,160);x.fillStyle='#111';x.font='bold 30px sans-serif';x.textAlign='center';
+   const L=txt.split('\n');L.forEach((l,i)=>x.fillText(l,256,52+i*40));const tx=new THREE.CanvasTexture(cv);const m=new THREE.Mesh(new THREE.PlaneGeometry(7,2.2),new THREE.MeshBasicMaterial({map:tx,side:THREE.DoubleSide}));m.position.set(u+OX,y+4.2,v+OZ);m.rotation.y=a;addP(m);
+   for(const s of [-1,1]){const p=mesh(new THREE.BoxGeometry(.12,4.6,.12),0x555555);p.position.set(u+OX+Math.cos(a)*3.5*s,y+2.3,v+OZ-Math.sin(a)*3.5*s);addP(p)}}catch(e){err('manta',e)}}
+ function reten(q){const r=q.r,p=q.p;const hw=V.halfW(r)+3;const a=Math.atan2(p.tx||1,p.tz||0);const side=rnd()<.5?1:-1;const u=p.u+(p.nx||0)*hw*side,v=p.v+(p.nz||0)*hw*side;
+  const g=new THREE.Group();const b=mesh(new THREE.BoxGeometry(2.3,1.6,5.4),0x4b5320);b.position.y=1.1;g.add(b);const cab=mesh(new THREE.BoxGeometry(2.2,1.2,1.8),0x3f4a1c);cab.position.set(0,2.3,1.6);g.add(cab);const cov=mesh(new THREE.BoxGeometry(2.4,1.4,3.4),0x556b2f);cov.position.set(0,2.4,-.9);g.add(cov);
+  g.position.set(u+OX,p.y,v+OZ);g.rotation.y=a;addP(g);for(let i=0;i<3;i++){const s=mesh(new THREE.BoxGeometry(1.2,.6,.6),0x8b7d5a);s.position.set(p.u+OX+(p.nx||0)*(hw-4)*side+i*.9,p.y+.3,p.v+OZ+(p.nz||0)*(hw-4)*side);addP(s)}
+  for(let i=0;i<3;i++){const sd=mkPerson(u+(rnd()-.5)*6,v+(rnd()-.5)*6,'soldado',{hp:80,dmg:16});if(sd){cap(sd,0x4b5320);fighter(sd,'army',()=>ACT.filter(x=>x.side==='g'&&!x.dead));sd.onHurt=x=>{x.mad=1;try{POLI626.setLevel(Math.max(3,S.wanted||0),'Le disparaste al ejército')}catch(_){}};CAL.props.push({isAct:sd})}}}
+ function dressCity(c,h){clearProps();if(h<.4)return;const g=GANG[(TURF.find(t=>Math.hypot(t.u-c[1],t.v-c[2])<c[3]*1.6)||{}).g]||null;
+  const nW=Math.round(h*6),nM=h>.55?2:1;for(let i=0;i<nW;i++){const q=roadPt(40,260,['ci','art']);if(!q)continue;const p=q.p;const hw=V.halfW(q.r)+2.4;const s=rnd()<.5?1:-1;wreck(p.u+(p.nx||0)*hw*s,p.v+(p.nz||0)*hw*s,p.y,rnd()*6.28,rnd()<h*.5)}
+  for(let i=0;i<nM;i++){const q=roadPt(50,240,['ci','art']);if(!q)continue;const p=q.p;const hw=V.halfW(q.r)+4;const msg=pick(['ESTA PLAZA YA TIENE DUEÑO','AQUÍ NO SE METE NADIE','SIGUEN USTEDES','A LOS HALCONES QUE SE VENDAN:\nYA SABEMOS QUIÉNES SON']);
+   manta(p.u+(p.nx||0)*hw,p.v+(p.nz||0)*hw,p.y,Math.atan2(p.tx||1,p.tz||0),msg+'\n— '+(g?g.name.toUpperCase():'LA EMPRESA'))}
+  if(h>=.5){const q=roadPt(90,220,['art','hw','peri']);if(q)reten(q)}
+  if(h>=.65&&!CAL.heli){const hg=new THREE.Group();const b=mesh(new THREE.BoxGeometry(2.2,2,6),0x2f3a26);hg.add(b);const rot=mesh(new THREE.BoxGeometry(11,.15,.5),0x111111);rot.position.y=1.3;hg.add(rot);const tail=mesh(new THREE.BoxGeometry(.5,.5,5),0x2f3a26);tail.position.set(0,.4,-5);hg.add(tail);hg.userData.rot=rot;sc.add(hg);CAL.heli=hg}}
+ function stepHeli(dt){const h=CAL.heli;if(!h)return;CAL.t+=dt;const R=140,a=CAL.t*.12;h.position.set(P.x+Math.cos(a)*R,(P.y||0)+75,P.z+Math.sin(a)*R);h.rotation.y=-a;h.userData.rot.rotation.y+=dt*30}
+ function dropHeli(){if(CAL.heli){try{sc.remove(CAL.heli)}catch(_){}CAL.heli=null}}
+ /* ---- atentado: emboscada a una patrulla ---- */
+ function atentado(){const q=roadPt(70,160,['ci','art']);if(!q)return false;const p=q.p;wreck(p.u,p.v,p.y,Math.atan2(p.tx||1,p.tz||0),false);const Pc=[],Gs=[];
+  for(let k=0;k<3;k++){const a=mkPerson(p.u+(rnd()-.5)*5,p.v+(rnd()-.5)*5,'poli',{hp:55,dmg:15});if(a){cap(a,0x1b2a6b);Pc.push(a)}}
+  const ang=rnd()*6.28;for(let k=0;k<4;k++){const a=mkPerson(p.u+Math.cos(ang)*18+(rnd()-.5)*6,p.v+Math.sin(ang)*18+(rnd()-.5)*6,'pandillero',{hp:50,dmg:14});if(a){cap(a,0x111111);Gs.push(a)}}
+  Gs.forEach(a=>{fighter(a,'g',()=>Pc);a.onDie=x=>drop(x.u,x.v,300+((rnd()*700)|0),true)});Pc.forEach(a=>fighter(a,'c',()=>Gs));
+  try{toast('📻 «¡Emboscada a una patrulla! ¡Atentado en '+(CAL.city?CAL.city[0]:'la ciudad')+'!»')}catch(_){}M.ev.atentado=(M.ev.atentado||0)+1;return true}
+ /* ---- la toma de la ciudad ---- */
+ function toma(c,why){if(!c||CAL.toma)return false;const s=cst();s.toma[c[0]]=nowT();CAL.toma={c,t:0,n:0,G:[],A:[]};bumpCity(c,.15);
+  try{say('🔥 Se calentó '+c[0],(why?why+' ':'')+'Bloqueos con vehículos en llamas, balaceras entre el ejército y sicarios por toda la ciudad. La gente se encierra. Busca refugio… o aprovecha el caos.',[['Entendido']])}catch(_){}
+  for(let i=0;i<5;i++){const a=rnd()*6.28,R=c[3]*(.3+rnd()*.6);smokeCol(c[1]+Math.cos(a)*R,c[2]+Math.sin(a)*R,V.Ht(c[1],c[2]),120+rnd()*80)}
+  M.ev.toma=(M.ev.toma||0)+1;return true}
+ function tomaStep(dt){const T=CAL.toma;if(!T)return;T.t+=dt;T.n-=dt;
+  for(const o of CAL.props)if(o.userData&&o.userData.fire)o.userData.fire.forEach((f,i)=>{f.scale.y=.8+Math.sin(T.t*9+i)*.25});
+  if(T.n<=0&&T.t<240){T.n=22;const q=roadPt(60,180,['ci','art','hw','peri']);if(q){const p=q.p;const a=Math.atan2(p.tx||1,p.tz||0)+Math.PI/2;const hw=V.halfW(q.r);
+    for(let k=-1;k<=1;k++)wreck(p.u+(p.nx||0)*k*hw*.6,p.v+(p.nz||0)*k*hw*.6,p.y,a+(rnd()-.5)*.5,true);
+    const G2=[];for(let k=0;k<3;k++){const g=mkPerson(p.u+(rnd()-.5)*8,p.v+(rnd()-.5)*8,'pandillero',{hp:55,dmg:15});if(g){cap(g,0x111111);G2.push(g)}}
+    const A2=[];const aa=rnd()*6.28;for(let k=0;k<3;k++){const s=mkPerson(p.u+Math.cos(aa)*30+(rnd()-.5)*6,p.v+Math.sin(aa)*30+(rnd()-.5)*6,'soldado',{hp:80,dmg:16});if(s){cap(s,0x4b5320);A2.push(s)}}
+    G2.forEach(g=>{fighter(g,'g',()=>A2);g.onDie=x=>drop(x.u,x.v,300+((rnd()*800)|0),true)});A2.forEach(s=>fighter(s,'army',()=>G2));T.G.push(...G2);T.A.push(...A2);
+    if(rnd()<.5)bub((G2[0]||{}).g,'¡Ciérrenles el paso!')}}
+  if(T.t>300){for(const a of [...T.G,...T.A])if(!a.dead)a.rm=1;CAL.toma=null;try{toast('🕊️ Poco a poco se calma '+T.c[0]+'. Las calles siguen marcadas.')}catch(_){}}}
+ function calorStep(dt){calCD-=dt;atCD-=dt;stepHeli(dt);tomaStep(dt);
+  if(calCD>0)return;calCD=6;const c=cityAt(pu(),pv());if(c!==CAL.city){CAL.city=c;dropHeli();clearProps();if(c){const h=heatOf(c);dressCity(c,h);if(h>=.6)try{toast('🌡️ '+c[0]+' está '+(h>=.85?'al rojo vivo':'caliente')+': ojo con los retenes y los halcones')}catch(_){}}}
+  if(!c)return;const h=heatOf(c);
+  if(atCD<=0){atCD=90+rnd()*120;if(rnd()<h*.45)atentado()}
+  const s=cst();if(!CAL.toma&&h>=.8&&nowT()-(s.toma[c[0]]||-1e9)>HOUR()*72&&rnd()<.025)toma(c,'Detuvieron a alguien importante y su gente salió a las calles.')}
+ function calorClear(){clearProps();dropHeli();if(CAL.toma){for(const a of [...CAL.toma.G,...CAL.toma.A])if(!a.dead)a.rm=1;CAL.toma=null}CAL.city=null}
  /* ================= 4. BARRIOS BRAVOS ================= */
  /* halcones */
  let halT=3;
@@ -28529,21 +28589,22 @@ const VIVA628=(()=>{
  try{const _ko=knockout;knockout=function(){try{if(inNew()){for(let i=HUNT.length-1;i>=0;i--){const h=HUNT[i];const s=ST();s.heat[h.g]=Math.max(0,(s.heat[h.g]||0)-3);endHunt(h,i)}for(const a of ACT.slice())if(a.kind!=='tian'&&a.kind!=='marcha')rmAct(a)}}catch(e){err('ko',e)}return _ko.apply(this,arguments)};window.knockout=knockout}catch(e){err('knockout',e)}
  /* ================= paso ================= */
  function actStep(dt){for(let i=ACT.length-1;i>=0;i--){const a=ACT[i];if(a.rm){rmAct(a);continue}if(a.dead){a.rmT-=dt;try{anim(a.g,false,0)}catch(_){}if(a.rmT<=0||Math.hypot(a.u-pu(),a.v-pv())>140)rmAct(a);continue}if(Math.hypot(a.u-pu(),a.v-pv())>260&&a.kind!=='tian'&&a.kind!=='marcha'){rmAct(a);continue}if(a.step)try{a.step(a,dt)}catch(e){err('actor '+a.kind,e);a.rm=1}}}
- function clearAll(){escClear();mystClear();dealClear();sdClear();for(const a of ACT.slice())rmAct(a);killTian();killMarcha();for(let i=HUNT.length-1;i>=0;i--)endHunt(HUNT[i],i);for(let i=CHS.length-1;i>=0;i--)endPers(CHS[i],i);for(const d of DOGS)sc.remove(d.g);DOGS.length=0;for(const m of BPOOL)m.visible=false;if(GRAF){sc.remove(GRAF);GRAF=null}}
+ function clearAll(){escClear();mystClear();dealClear();sdClear();calorClear();for(const a of ACT.slice())rmAct(a);killTian();killMarcha();for(let i=HUNT.length-1;i>=0;i--)endHunt(HUNT[i],i);for(let i=CHS.length-1;i>=0;i--)endPers(CHS[i],i);for(const d of DOGS)sc.remove(d.g);DOGS.length=0;for(const m of BPOOL)m.visible=false;if(GRAF){sc.remove(GRAF);GRAF=null}}
  let wasIn=false;
  try{const _st=step;step=function(dt){const r=_st.apply(this,arguments);try{const d=Math.min(.1,Math.max(0,dt||0));const on=inNew()&&!(()=>{try{return VIDA625.off}catch(_){return false}})();
     if(!on){if(wasIn)clearAll();wasIn=false;return r}wasIn=true;angCD-=d;
     const ins=(()=>{try{return CASA626.inside}catch(_){return false}})();pendStep(d);densStep(d);actStep(d);fireStep(d);steamStep(d);numStep(d);lootStep(d);persStep(d);huntStep(d);
-    if(!ins){semStep(d);franStep(d);calleStep(d);dogStep(d);vendStep(d);bachStep(d);tianStep(d);marchaStep(d);microStep(d);evStep(d);escStep(d);mystStep(d);dealStep(d);sedeStep(d);halStep(d);mugStep(d);crisStep(d);houseStep(d);runOver()}}catch(e){err('paso',e)}return r}}catch(e){err('paso',e)}
+    if(!ins){semStep(d);franStep(d);calleStep(d);dogStep(d);vendStep(d);bachStep(d);tianStep(d);marchaStep(d);microStep(d);evStep(d);escStep(d);mystStep(d);dealStep(d);sedeStep(d);calorStep(d);halStep(d);mugStep(d);crisStep(d);houseStep(d);runOver()}}catch(e){err('paso',e)}return r}}catch(e){err('paso',e)}
  /* el mapa: los barrios bravos se ven en el mapa del teléfono (zona roja suave) */
  try{V.DRAWH.push((g,v,X,Y)=>{try{for(const t of TURF){const x=X(t.u+OX),y=Y(t.v+OZ);const r=Math.max(4,Math.abs(X(t.u+t.r+OX)-x));g.fillStyle=heat(t.g)>=3?'rgba(220,40,40,.16)':'rgba(220,80,40,.07)';g.beginPath();g.arc(x,y,r,0,6.283);g.fill()}}catch(_){}})}catch(_){}
  try{A.LABELS.push(['Ecatepec',1420,-1600,.95],['Sierra de Guadalupe',500,-2050,.75],['Indios Verdes',240,-1560,.6],['Tepito',120,-330,.75])}catch(_){}
+ try{NV600.G[1][1].push('🌡️ Ciudades calientes: retenes militares, carros quemados, narcomantas, helicóptero, atentados y, a veces, la toma de la ciudad (bloqueos en llamas y balaceras por todos lados)')}catch(_){}
  try{NV600.G[1][1].push('💊 Bandas y tienditas: en los barrios bravos de todo México ves puntos de venta; compra, vete o róbales la merca (balacera incluida)')}catch(_){}
  try{NV600.G[1][1].push('👻 Leyendas de noche: muy de vez en cuando te topas con la Llorona, el Chupacabras, un ovni, el Charro Negro o un nahual')}catch(_){}
  try{NV600.G[1][1].push('🎭 Escenitas en la calle: parejas peleando, chismes, cobros de piso, propuestas, borrachos, robos de celular y más; cambian según la hora, el barrio, tu personaje y tu avance en la historia')}catch(_){}
  try{NV600.G[1][1].push('🏙️ La ciudad vive sola: hora pico y madrugada vacía, limpiaparabrisas, franeleros, perros, camoteros, organilleros, micros, baches, tianguis y marchas; asaltos, choques, persecuciones y peleas que pasan sin ti; barrios bravos (Tepito, Ecatepec…) con halcones y bandas que te buscan si haces desmadre')}catch(_){}
- const force={calle(){calleCD=0},mug(){mugCD=0;ST().mugT=-1e9;FORCE=1},hal(){halT=0},hunt(){huntCD=0},sem(){semCD=0;stopT=5},fran(){franCD=0},cris(){crisCD=0;crisStop=5;FORCE=1},dog(){dogCD=0},vend(){vendCD=0},ev(){evCD=0},esc(){escCD=0},myst(id){return LEY[id]?LEY[id]():false},tiendita(){const tf=turf(pu(),pv())||TURF[0];return tdMake(tf)},sede(id){const S0=SEDES.find(x=>x.id===id);if(SD.on)sdClear();sdSpawn(S0);return SD.on}};
- return {SD,SEDES,TD,MY,LEY,ESC,E7,SC7,escStep,startEsc,ctx7,evBalacera,evBanco,BIGEV,bigStep,force,M,ACT,DOGS,HUNT,CHS,TURF,GANG,ST,turf,heat,addHeat,huntSpawn,evAsalto,evChoque,evPersec,evPelea,mugTalk,buildTian,killTian,microfy,bachesInit,clearAll,hourF,sidePt,get TG(){return TG},get MAR(){return MAR},get GRAF(){return GRAF}};
+ const force={calle(){calleCD=0},mug(){mugCD=0;ST().mugT=-1e9;FORCE=1},hal(){halT=0},hunt(){huntCD=0},sem(){semCD=0;stopT=5},fran(){franCD=0},cris(){crisCD=0;crisStop=5;FORCE=1},dog(){dogCD=0},vend(){vendCD=0},ev(){evCD=0},esc(){escCD=0},myst(id){return LEY[id]?LEY[id]():false},tiendita(){const tf=turf(pu(),pv())||TURF[0];return tdMake(tf)},sede(id){const S0=SEDES.find(x=>x.id===id);if(SD.on)sdClear();sdSpawn(S0);return SD.on},toma(name){const c=name?CIU.find(x=>x[0]===name):cityAt(pu(),pv());return toma(c,'')},atentado(){return atentado()}};
+ return {CAL,CIU,heatOf,cityAt,SD,SEDES,TD,MY,LEY,ESC,E7,SC7,escStep,startEsc,ctx7,evBalacera,evBanco,BIGEV,bigStep,force,M,ACT,DOGS,HUNT,CHS,TURF,GANG,ST,turf,heat,addHeat,huntSpawn,evAsalto,evChoque,evPersec,evPelea,mugTalk,buildTian,killTian,microfy,bachesInit,clearAll,hourF,sidePt,get TG(){return TG},get MAR(){return MAR},get GRAF(){return GRAF}};
 })();
 try{window.VIVA628=VIVA628}catch(_){}
 /*RB625-RB628_VIVA-END*/
