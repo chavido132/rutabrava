@@ -24971,7 +24971,11 @@ const VALLE624=(()=>{
  const M={errors:[],chunks:0,built:0,roads:0,decks:0,bldg:0,streets:0,tp:0,onDeck:0,barrier:0,trees:0,lms:0,lamps:0};
  const err=(w,e)=>{if(M.errors.length<8)M.errors.push(w+': '+(e&&e.stack&&e.stack.split('\n').slice(0,2).join(' | ')||e))};
  const OX=30000,OZ=0;/* el mundo nuevo vive lejos del de siempre para no estorbarse */
- const AREA={u0:-3000,u1:12200,v0:-2000,v1:5800};
+ const AREA={u0:-21600,u1:27800,v0:-19600,v1:18200};/* V5.706: todo México */
+  const MXSEA=[[12200, -12500, 3000], [17000, -6600, 2900], [16500, -1800, 2500], [24600, -4000, 3000], [23800, 3000, 2800], [-3000, 14800, 3000], [-18500, 2500, 3200], [-18800, -4800, 2800], [-18300, -6000, 1200], [-16600, -8000, 700], [-16600, -9500, 700], [-16600, -11000, 700], [-16650, -12500, 700], [-20500, -11000, 2000], [-20500, -14500, 2000], [-11900, 350, 420]],MXISL=[[-11880, 380, 70, 22]],MXNB=[[12200, 1700, 1600, 950, 1.6], [-4300, -15950, 520, 330, 1.2], [-4050, -15700, 300, 120, 1], [-14100, -500, 1100, 520, 1.5], [-11010, -11440, 230, 60, 1], [-10060, -8620, 200, 45, 1], [-10330, -14670, 230, 55, 1], [-15560, -9560, 170, 45, 1], [11820, 9930, 260, 70, 1], [-14300, -10600, 900, 220, 1.2], [-14100, -11300, 700, 180, 1.2], [-3500, 11250, 350, 60, 1], [21230, -2950, 160, 22, 1], [-15900, -13900, 260, 60, 1], [-2900, 7600, 500, 110, 1.2], [-8200, -4500, 1200, 90, 1], [-6500, 7800, 1800, 160, 1.1], [3500, 9500, 2200, 200, 1.1], [14600, 4300, 1500, 90, 1], [-12500, -3200, 1600, 140, 1.1], [-6800, -12800, 1400, 150, 1.1], [-12800, -13200, 1800, 120, 1], [-2500, -9000, 1600, 120, 1]];try{window.MX705={SEA:MXSEA,ST:[["Querétaro", -8230, -8050], ["Guanajuato", -8930, -8720], ["Guanajuato", -10130, -8500], ["Guanajuato", -10950, -8400], ["San Luis Potosí", -8310, -11490], ["Aguascalientes", -11390, -9770], ["Zacatecas", -11140, -11310], ["Jalisco", -13820, -5970], ["Jalisco", -14250, -6320], ["Jalisco", -15640, -5270], ["Michoacán", -11060, -1200], ["Michoacán", -11840, -330], ["Colima", -14510, 520], ["Colima", -15050, 1050], ["Nayarit", -15010, -7240], ["Guerrero", -1570, 10380], ["Guerrero", -3780, 11550], ["Guerrero", -3200, 7380], ["Oaxaca", 12090, 9730], ["Veracruz", 13500, -470], ["Veracruz", 14720, 920], ["Veracruz", 12950, 3330], ["Tabasco", 17740, 5230], ["Chiapas", 17050, 7830], ["Chiapas", 17470, 7620], ["Chiapas", 18270, 5960], ["Campeche", 19550, -890], ["Yucatán", 19920, -5100], ["Quintana Roo", 21180, -4960], ["Quintana Roo", 21030, -3080], ["Quintana Roo", 20650, 3450], ["Tamaulipas", 8700, -12130], ["Tamaulipas", -20, -14460], ["Nuevo León", -4930, -16050], ["Coahuila", -6390, -15620], ["Coahuila", -10500, -14540], ["Durango", -13180, -11870], ["Sinaloa", -15450, -11380], ["Sinaloa", -15460, -9660], ["Chihuahua", -12160, -15960], ["Chihuahua", -11180, -17860], ["Sonora", -16070, -14150], ["Baja California", -18150, -14540], ["Baja California", -17340, -15130], ["Baja California Sur", -17750, -9270], ["Baja California Sur", -17970, -7730], ["Veracruz", 11320, -8710]]}}catch(_){}
+  function natB(u,v){let h=0;for(const b of MXNB){const du=u-b[0],dv=v-b[1];if(du>b[2]||du<-b[2]||dv>b[2]||dv<-b[2])continue;const t=1-Math.hypot(du,dv)/b[2];if(t>0){const s=t*t*(3-2*t);h+=b[3]*Math.pow(s,b[4])}}return h}
+  function seaD(u,v){let m=1e9;for(const s of MXSEA){const d=Math.hypot(u-s[0],v-s[1])-s[2];if(d<m)m=d}return m}
+  function seaCut(u,v,h){if(u>-8800&&u<11000&&v>-7400&&v<7600)return h;const d=seaD(u,v);if(d>420)return h;const t=Math.max(0,Math.min(1,(420-d)/600));let H=h*(1-t)+(-16)*t;if(d<180)H=Math.min(H,1.2+d*.02);for(const i of MXISL){const di=Math.hypot(u-i[0],v-i[1]);if(di<i[2])H=Math.max(H,i[3]*(1-di/i[2]))}return H}/* V5.705: Edomex (Toluca, Teotihuacán, Texcoco), Hidalgo (Pachuca) y Morelos (Cuernavaca, Tepoztlán) *//* V5.703: se abre al oriente para Huamantla */
  const inW=(x,z)=>{const u=x-OX,v=z-OZ;return u>AREA.u0&&u<AREA.u1&&v>AREA.v0&&v<AREA.v1};
  const clamp=(x,a,b)=>x<a?a:x>b?b:x,sm=t=>{t=clamp(t,0,1);return t*t*(3-2*t)},lerp=(a,b,t)=>a+(b-a)*t;
  /* ---------- ruido suave ---------- */
@@ -24987,7 +24991,7 @@ const VALLE624=(()=>{
  const bump=(d,r)=>{const t=1-d/r;return t<=0?0:t*t*(3-2*t)};
  const ELL=(u,v,e)=>{const du=u-e[0],dv=v-e[1];const a=e[4]||0,c=Math.cos(a),s=Math.sin(a);const x=(du*c+dv*s)/e[2],z=(-du*s+dv*c)/e[3];return x*x+z*z};
  /* manchas urbanas (la ciudad sigue hasta donde termina la mancha, no hasta el Periférico) */
- const URB=[[-150,800,1800,2350],[-2350,1450,560,480],[1750,600,720,820],[650,3480,620,470],[9550,3700,1280,1300],[8330,3720,440,420],[8560,4960,470,380],[9300,1300,400,340],[6720,1520,320,260],[4820,730,150,110]];
+ const URB=[/* V5.706 */[-8230, -8050, 600, 510], [-8930, -8720, 300, 255], [-10130, -8500, 380, 323], [-10950, -8400, 620, 527], [-8310, -11490, 580, 493], [-11390, -9770, 560, 476], [-11140, -11310, 420, 357], [-13820, -5970, 820, 697], [-14250, -6320, 220, 187], [-15640, -5270, 460, 391], [-11060, -1200, 600, 510], [-11840, -330, 260, 221], [-14510, 520, 380, 323], [-15050, 1050, 320, 272], [-15010, -7240, 420, 357], [-1570, 10380, 360, 306], [-3780, 11550, 640, 544], [-3200, 7380, 240, 204], [12090, 9730, 520, 442], [13500, -470, 480, 408], [14720, 920, 640, 544], [12950, 3330, 320, 272], [17740, 5230, 560, 476], [17050, 7830, 460, 391], [17470, 7620, 260, 221], [18270, 5960, 220, 187], [19550, -890, 440, 374], [19920, -5100, 700, 595], [21180, -4960, 600, 510], [21030, -3080, 240, 204], [20650, 3450, 380, 323], [8700, -12130, 520, 442], [-20, -14460, 440, 374], [-4930, -16050, 860, 731], [-6390, -15620, 520, 442], [-10500, -14540, 540, 459], [-13180, -11870, 520, 442], [-15450, -11380, 580, 493], [-15460, -9660, 520, 442], [-12160, -15960, 600, 510], [-11180, -17860, 640, 544], [-16070, -14150, 600, 510], [-18150, -14540, 700, 595], [-17340, -15130, 520, 442], [-17750, -9270, 420, 357], [-17970, -7730, 320, 272], [11320, -8710, 300, 255],/* V5.705 */[-5600,2100,760,600],[3500,-200,420,360],[4000,-6550,640,720],[-1050,6300,700,620],[300,5950,230,200],[2700,-2950,200,180],/* V5.703 estado de Tlaxcala */[9330,1290,620,520],[10100,420,420,360],[12700,900,380,320],[9560,2050,260,220],[6900,-700,300,260],[-2350,1450,560,480],[1750,600,720,820],[650,3480,620,470],[9550,3700,1280,1300],[8330,3720,440,420],[8560,4960,470,380],[9300,1300,400,340],[6720,1520,320,260],[4820,730,150,110]];
  const urbanK=(u,v)=>{let k=9;for(const e of URB){const q=ELL(u,v,e);if(q<k)k=q}return k};
  const urban=(u,v)=>urbanK(u,v)<1;
  function Hraw(u,v){let h=0;
@@ -25011,8 +25015,17 @@ const VALLE624=(()=>{
   h+=14*bump(Math.hypot(u-8560,v-4960),520)*(1+.6*fbm(u/150,v/150));/* lomas de Angelópolis */
   h+=10*sm((u-6200)/1500)*sm((9600-u)/1200);/* el llano de Texmelucan sube poquito hacia Puebla */
   h+=18*bump(Math.hypot(u-9100,v+200),900);/* lomas al norte de Tlaxcala */
+  h+=38*bump(Math.hypot(u-8800,v-1760),230);/* cerro de Cacaxtla */
+  h+=150*bump(Math.hypot(u+3900,v-1750),950);/* La Marquesa, entre la CDMX y Toluca */
+  h+=620*Math.pow(bump(Math.hypot(u+7000,v-3500),1500),1.5);/* Nevado de Toluca */
+  h+=110*bump(Math.hypot(u+650,v-5000),750);/* Tres Marías, rumbo a Cuernavaca */
+  h+=85*bump(Math.hypot(u-380,v-5780),330);/* cerros del Tepozteco */
+  h+=55*bump(Math.hypot(u-4330,v+6760),160);/* cerro de Santa Apolonia (Cristo Rey de Pachuca) */
+  h+=70*bump(Math.hypot(u-4600,v+6900),600);/* sierra de Pachuca */
+  h+=22*bump(Math.hypot(u-9470,v-1160),130);/* cerro de Ocotlán */
   for(const m of MOUNDS){const d=Math.hypot(u-m.u,v-m.v);if(d<m.r){const t=1-d/m.r;let k=m.steps?Math.min(1,Math.ceil(t*m.steps*1.02)/m.steps*.35+t*.65):sm(t*1.4);h+=m.h*k}}
   /* ondulación: poca en ciudad, más en el campo */const k=urbanK(u,v);const rural=clamp((k-.8)/1.2,0,1);h+=2*fbm(u/190,v/190)+rural*10*fbm(u/420+3,v/420-2);
+  h+=natB(u,v);h=seaCut(u,v,h);/* V5.706: montes, mares y lagos del resto de México */
   return h}
  const MOUNDS=[];/* cerros hechos a mano (la Gran Pirámide de Cholula) */
  /* plataformas (zócalos, estadios, aeropuerto, lagos): aplanan el terreno; las pone rb625_lugares.js */
@@ -25076,8 +25089,180 @@ const VALLE624=(()=>{
   addRoad('cincomayo','Blvd. 5 de Mayo','ci',pp([[-.4,2.3],[.9,2.0],[1.7,.4],[1.4,-1.6],[.2,-2.8],[-1.4,-3.0]]),{lamps:1,snap0:'serdan',snap1:'11sur'});
   addRoad('valsequillo','Blvd. Valsequillo','ci',pp([[.3,-1.0],[.6,-4],[1.1,-7],[2.0,-10.8]]),{snap0:'11sur',cap1:1});
   /* ===== A TLAXCALA ===== */
+  const TXR=a=>a.map(([x,y])=>[9300+x*170,1300-y*170]);
   addRoad('tlaxcala','Carretera Puebla–Tlaxcala','art',[[9900,2868],[9720,2300],[9480,1700],[9305,1338]],{k:{walk:0,sh:2},snap0:'autopista'});
   addRoad('texmelucan','Carretera Texmelucan–Tlaxcala','ci',[[6760,1490],[7600,1230],[8500,1150],[9262,1302]],{k:{walk:0,sh:1.5},snap0:'autopista'});
+  /* ===== ESTADO DE TLAXCALA (V5.703): la capital, Apizaco, Huamantla, Zacatelco, Calpulalpan ===== */
+  /* ===== EL RESTO DE MÉXICO (V5.706): capitales y ciudades emblemáticas con sus avenidas, y las autopistas que las unen ===== */
+  addRoad('qro_a',"Av. 5 de Febrero",'art',[[-8559, -8357], [-8372, -8194], [-8230, -8050], [-8088, -7906], [-7901, -7743]],{k:{med:4},lamps:1,trees:1});
+  addRoad('qro_b',"Av. Constituyentes (Qro.)",'art',[[-7923, -8379], [-8086, -8192], [-8230, -8050], [-8374, -7908], [-8537, -7721]],{k:{med:4},lamps:1,trees:0});
+  addRoad('sma_a',"Calle Canal",'art',[[-9099, -8869], [-9003, -8790], [-8930, -8720], [-8857, -8650], [-8761, -8571]],{k:{med:4},lamps:1,trees:1});
+  addRoad('sma_b',"Salida a Celaya",'art',[[-8781, -8889], [-8860, -8793], [-8930, -8720], [-9000, -8647], [-9079, -8551]],{k:{med:4},lamps:1,trees:0});
+  addRoad('gto_a',"Av. Juárez (Gto.)",'art',[[-10410, -8555], [-10255, -8530], [-10130, -8500], [-10005, -8470], [-9850, -8445]],{k:{med:4},lamps:1,trees:1});
+  addRoad('gto_b',"Carretera Panorámica",'art',[[-10075, -8780], [-10100, -8625], [-10130, -8500], [-10160, -8375], [-10185, -8220]],{k:{med:4},lamps:1,trees:0});
+  addRoad('leon_a',"Blvd. López Mateos",'art',[[-11409, -8325], [-11158, -8375], [-10950, -8400], [-10742, -8425], [-10491, -8475]],{k:{med:4},lamps:1,trees:1});
+  addRoad('leon_b',"Blvd. Adolfo López Mateos Ote.",'art',[[-10790, -7963], [-10886, -8201], [-10950, -8400], [-11014, -8599], [-11110, -8837]],{k:{med:4},lamps:1,trees:0});
+  addRoad('slp_a',"Av. Carranza",'art',[[-8338, -11924], [-8315, -11686], [-8310, -11490], [-8305, -11294], [-8282, -11056]],{k:{med:4},lamps:1,trees:1});
+  addRoad('slp_b',"Av. Salvador Nava",'art',[[-8714, -11327], [-8494, -11424], [-8310, -11490], [-8126, -11556], [-7906, -11653]],{k:{med:4},lamps:1,trees:0});
+  addRoad('ags_a',"Av. Convención",'art',[[-11534, -10165], [-11448, -9950], [-11390, -9770], [-11332, -9590], [-11246, -9375]],{k:{med:4},lamps:1,trees:1});
+  addRoad('ags_b',"Av. Madero (Ags.)",'art',[[-10995, -9914], [-11210, -9828], [-11390, -9770], [-11570, -9712], [-11785, -9626]],{k:{med:4},lamps:1,trees:0});
+  addRoad('zac_a',"Av. Hidalgo (Zac.)",'art',[[-11102, -11623], [-11117, -11450], [-11140, -11310], [-11163, -11170], [-11178, -10997]],{k:{med:4},lamps:1,trees:1});
+  addRoad('zac_b',"Calz. Héroes de Chapultepec",'art',[[-10833, -11239], [-11003, -11272], [-11140, -11310], [-11277, -11348], [-11447, -11381]],{k:{med:4},lamps:1,trees:0});
+  addRoad('gdl_a',"Av. Vallarta",'art',[[-14149, -6490], [-13959, -6210], [-13820, -5970], [-13681, -5730], [-13491, -5450]],{k:{med:4},lamps:1,trees:1});
+  addRoad('gdl_b',"Calz. Independencia",'art',[[-13300, -6299], [-13580, -6109], [-13820, -5970], [-14060, -5831], [-14340, -5641]],{k:{med:4},lamps:1,trees:0});
+  addRoad('tequila_a',"Calle Sixto Gorjón",'art',[[-14382, -6419], [-14308, -6367], [-14250, -6320], [-14192, -6273], [-14118, -6221]],{k:{med:4},lamps:1,trees:1});
+  addRoad('tequila_b',"Carretera a Tequila",'art',[[-14151, -6452], [-14203, -6378], [-14250, -6320], [-14297, -6262], [-14349, -6188]],{k:{med:4},lamps:1,trees:0});
+  addRoad('pv_a',"Malecón de Vallarta",'art',[[-15732, -4937], [-15687, -5122], [-15640, -5270], [-15593, -5418], [-15548, -5603]],{k:{med:4},lamps:1,trees:1});
+  addRoad('pv_b',"Av. Francisco Medina Ascencio",'art',[[-15973, -5362], [-15788, -5317], [-15640, -5270], [-15492, -5223], [-15307, -5178]],{k:{med:4},lamps:1,trees:0});
+  addRoad('mor_a',"Av. Madero (Morelia)",'art',[[-11437, -1446], [-11225, -1317], [-11060, -1200], [-10895, -1083], [-10683, -954]],{k:{med:4},lamps:1,trees:1});
+  addRoad('mor_b',"Av. Acueducto",'art',[[-10773, -1547], [-10925, -1351], [-11060, -1200], [-11195, -1049], [-11347, -853]],{k:{med:4},lamps:1,trees:0});
+  addRoad('patz_a',"Av. Lázaro Cárdenas (Pátzcuaro)",'art',[[-11964, -180], [-11899, -265], [-11840, -330], [-11781, -395], [-11716, -480]],{k:{med:4},lamps:1,trees:1});
+  addRoad('patz_b',"Calle Ponce de León",'art',[[-11990, -454], [-11905, -389], [-11840, -330], [-11775, -271], [-11690, -206]],{k:{med:4},lamps:1,trees:0});
+  addRoad('col_a',"Av. Constitución (Colima)",'art',[[-14529, 805], [-14524, 648], [-14510, 520], [-14496, 392], [-14491, 235]],{k:{med:4},lamps:1,trees:1});
+  addRoad('col_b',"Av. San Fernando",'art',[[-14795, 501], [-14638, 506], [-14510, 520], [-14382, 534], [-14225, 539]],{k:{med:4},lamps:1,trees:0});
+  addRoad('manz_a',"Blvd. Miguel de la Madrid",'art',[[-15215, 1225], [-15127, 1126], [-15050, 1050], [-14973, 974], [-14885, 875]],{k:{med:4},lamps:1,trees:1});
+  addRoad('manz_b',"Av. México (Manzanillo)",'art',[[-15225, 885], [-15126, 973], [-15050, 1050], [-14974, 1127], [-14875, 1215]],{k:{med:4},lamps:1,trees:0});
+  addRoad('tepic_a',"Av. México (Tepic)",'art',[[-15220, -7475], [-15100, -7349], [-15010, -7240], [-14920, -7131], [-14800, -7005]],{k:{med:4},lamps:1,trees:1});
+  addRoad('tepic_b',"Av. Insurgentes (Tepic)",'art',[[-14926, -7544], [-14967, -7375], [-15010, -7240], [-15053, -7105], [-15094, -6936]],{k:{med:4},lamps:1,trees:0});
+  addRoad('chilpo_a',"Blvd. Vicente Guerrero",'art',[[-1592, 10649], [-1585, 10501], [-1570, 10380], [-1555, 10259], [-1548, 10111]],{k:{med:4},lamps:1,trees:1});
+  addRoad('chilpo_b',"Av. Juárez (Chilpancingo)",'art',[[-1336, 10244], [-1463, 10323], [-1570, 10380], [-1677, 10437], [-1804, 10516]],{k:{med:4},lamps:1,trees:0});
+  addRoad('aca_a',"Costera Miguel Alemán",'art',[[-4195, 11792], [-3971, 11651], [-3780, 11550], [-3589, 11449], [-3365, 11308]],{k:{med:4},lamps:1,trees:1});
+  addRoad('aca_b',"Av. Cuauhtémoc (Acapulco)",'art',[[-4022, 11135], [-3881, 11359], [-3780, 11550], [-3679, 11741], [-3538, 11965]],{k:{med:4},lamps:1,trees:0});
+  addRoad('taxco_a',"Av. de los Plateros",'art',[[-3354, 7474], [-3271, 7420], [-3200, 7380], [-3129, 7340], [-3046, 7286]],{k:{med:4},lamps:1,trees:1});
+  addRoad('taxco_b',"Calle Juan Ruiz de Alarcón",'art',[[-3294, 7226], [-3240, 7309], [-3200, 7380], [-3160, 7451], [-3106, 7534]],{k:{med:4},lamps:1,trees:0});
+  addRoad('oax_a',"Calz. Porfirio Díaz",'art',[[12167, 10113], [12118, 9903], [12090, 9730], [12062, 9557], [12013, 9347]],{k:{med:4},lamps:1,trees:1});
+  addRoad('oax_b',"Calle Macedonio Alcalá",'art',[[11731, 9884], [11926, 9793], [12090, 9730], [12254, 9667], [12449, 9576]],{k:{med:4},lamps:1,trees:0});
+  addRoad('xal_a',"Av. Ávila Camacho",'art',[[13252, -731], [13393, -592], [13500, -470], [13607, -348], [13748, -209]],{k:{med:4},lamps:1,trees:1});
+  addRoad('xal_b',"Av. Lázaro Cárdenas (Xalapa)",'art',[[13761, -718], [13622, -577], [13500, -470], [13378, -363], [13239, -222]],{k:{med:4},lamps:1,trees:0});
+  addRoad('ver_a',"Malecón de Veracruz",'art',[[14989, 522], [14848, 746], [14720, 920], [14592, 1094], [14451, 1318]],{k:{med:4},lamps:1,trees:1});
+  addRoad('ver_b',"Av. Díaz Mirón",'art',[[15051, 1268], [14862, 1082], [14720, 920], [14578, 758], [14389, 572]],{k:{med:4},lamps:1,trees:0});
+  addRoad('orizaba_a',"Oriente 6",'art',[[13182, 3391], [13053, 3362], [12950, 3330], [12847, 3298], [12718, 3269]],{k:{med:4},lamps:1,trees:1});
+  addRoad('orizaba_b',"Sur 4",'art',[[12816, 3529], [12886, 3417], [12950, 3330], [13014, 3243], [13084, 3131]],{k:{med:4},lamps:1,trees:0});
+  addRoad('vhsa_a',"Paseo Tabasco",'art',[[17995, 5564], [17848, 5385], [17740, 5230], [17632, 5075], [17485, 4896]],{k:{med:4},lamps:1,trees:1});
+  addRoad('vhsa_b',"Av. Ruiz Cortines (Villahermosa)",'art',[[17390, 5463], [17579, 5329], [17740, 5230], [17901, 5131], [18090, 4997]],{k:{med:4},lamps:1,trees:0});
+  addRoad('tux_a',"Blvd. Belisario Domínguez",'art',[[17367, 7694], [17195, 7774], [17050, 7830], [16905, 7886], [16733, 7966]],{k:{med:4},lamps:1,trees:1});
+  addRoad('tux_b',"Av. Central (Tuxtla)",'art',[[17186, 8147], [17106, 7975], [17050, 7830], [16994, 7685], [16914, 7513]],{k:{med:4},lamps:1,trees:0});
+  addRoad('sancris_a',"Real de Guadalupe",'art',[[17641, 7526], [17548, 7581], [17470, 7620], [17392, 7659], [17299, 7714]],{k:{med:4},lamps:1,trees:1});
+  addRoad('sancris_b',"Av. Insurgentes (San Cristóbal)",'art',[[17564, 7791], [17509, 7698], [17470, 7620], [17431, 7542], [17376, 7449]],{k:{med:4},lamps:1,trees:0});
+  addRoad('palenque_a',"Av. Juárez (Palenque)",'art',[[18336, 5808], [18302, 5893], [18270, 5960], [18238, 6027], [18204, 6112]],{k:{med:4},lamps:1,trees:1});
+  addRoad('palenque_b',"Carretera a las Ruinas",'art',[[18372, 6090], [18314, 6020], [18270, 5960], [18226, 5900], [18168, 5830]],{k:{med:4},lamps:1,trees:0});
+  addRoad('camp_a',"Av. Ruiz Cortines (Campeche)",'art',[[19631, -1210], [19592, -1032], [19550, -890], [19508, -748], [19469, -570]],{k:{med:4},lamps:1,trees:1});
+  addRoad('camp_b',"Calle 59",'art',[[19870, -809], [19692, -848], [19550, -890], [19408, -932], [19230, -971]],{k:{med:4},lamps:1,trees:0});
+  addRoad('mer_a',"Paseo de Montejo",'art',[[19945, -5625], [19941, -5335], [19920, -5100], [19899, -4865], [19895, -4575]],{k:{med:4},lamps:1,trees:1});
+  addRoad('mer_b',"Calle 60",'art',[[19396, -5137], [19685, -5126], [19920, -5100], [20155, -5074], [20444, -5063]],{k:{med:4},lamps:1,trees:0});
+  addRoad('cun_a',"Blvd. Kukulcán",'art',[[21629, -4928], [21381, -4938], [21180, -4960], [20979, -4982], [20731, -4992]],{k:{med:4},lamps:1,trees:1});
+  addRoad('cun_b',"Av. Tulum",'art',[[21198, -5410], [21196, -5162], [21180, -4960], [21164, -4758], [21162, -4510]],{k:{med:4},lamps:1,trees:0});
+  addRoad('tulum_a',"Av. Tulum (Tulum)",'art',[[21023, -2900], [21024, -2999], [21030, -3080], [21036, -3161], [21037, -3260]],{k:{med:4},lamps:1,trees:1});
+  addRoad('tulum_b',"Calle Centauro",'art',[[20850, -3087], [20949, -3086], [21030, -3080], [21111, -3074], [21210, -3073]],{k:{med:4},lamps:1,trees:0});
+  addRoad('chet_a',"Blvd. Bahía",'art',[[20645, 3735], [20643, 3578], [20650, 3450], [20657, 3322], [20655, 3165]],{k:{med:4},lamps:1,trees:1});
+  addRoad('chet_b',"Av. Héroes",'art',[[20887, 3292], [20759, 3383], [20650, 3450], [20541, 3517], [20413, 3608]],{k:{med:4},lamps:1,trees:0});
+  addRoad('tampico_a',"Av. Hidalgo (Tampico)",'art',[[8450, -12430], [8593, -12269], [8700, -12130], [8807, -11991], [8950, -11830]],{k:{med:4},lamps:1,trees:1});
+  addRoad('tampico_b',"Av. Ejército Mexicano",'art',[[9000, -12380], [8839, -12237], [8700, -12130], [8561, -12023], [8400, -11880]],{k:{med:4},lamps:1,trees:0});
+  addRoad('victoria_a',"Blvd. Tamaulipas",'art',[[-342, -14532], [-163, -14498], [-20, -14460], [123, -14422], [302, -14388]],{k:{med:4},lamps:1,trees:1});
+  addRoad('victoria_b',"Calle 17",'art',[[52, -14782], [18, -14603], [-20, -14460], [-58, -14317], [-92, -14138]],{k:{med:4},lamps:1,trees:0});
+  addRoad('mty_a',"Av. Constitución (Monterrey)",'art',[[-4319, -16257], [-4652, -16132], [-4930, -16050], [-5208, -15968], [-5541, -15843]],{k:{med:4},lamps:1,trees:1});
+  addRoad('mty_b',"Av. Gonzalitos",'art',[[-4723, -15439], [-4848, -15772], [-4930, -16050], [-5012, -16328], [-5137, -16661]],{k:{med:4},lamps:1,trees:0});
+  addRoad('saltillo_a',"Blvd. Venustiano Carranza",'art',[[-6240, -15980], [-6316, -15779], [-6390, -15620], [-6464, -15461], [-6540, -15260]],{k:{med:4},lamps:1,trees:1});
+  addRoad('saltillo_b',"Blvd. V. Carranza Sur",'art',[[-6017, -15734], [-6220, -15665], [-6390, -15620], [-6560, -15575], [-6763, -15506]],{k:{med:4},lamps:1,trees:0});
+  addRoad('torreon_a',"Blvd. Independencia (Torreón)",'art',[[-10888, -14421], [-10676, -14494], [-10500, -14540], [-10324, -14586], [-10112, -14659]],{k:{med:4},lamps:1,trees:1});
+  addRoad('torreon_b',"Av. Morelos (Torreón)",'art',[[-10437, -14940], [-10465, -14719], [-10500, -14540], [-10535, -14361], [-10563, -14140]],{k:{med:4},lamps:1,trees:0});
+  addRoad('dgo_a',"Av. 20 de Noviembre",'art',[[-13560, -11958], [-13349, -11916], [-13180, -11870], [-13011, -11824], [-12800, -11782]],{k:{med:4},lamps:1,trees:1});
+  addRoad('dgo_b',"Blvd. Felipe Pescador",'art',[[-12911, -12153], [-13054, -11992], [-13180, -11870], [-13306, -11748], [-13449, -11587]],{k:{med:4},lamps:1,trees:0});
+  addRoad('culiacan_a',"Av. Obregón (Culiacán)",'art',[[-15465, -11815], [-15449, -11576], [-15450, -11380], [-15451, -11184], [-15435, -10945]],{k:{med:4},lamps:1,trees:1});
+  addRoad('culiacan_b',"Blvd. Emiliano Zapata",'art',[[-15015, -11395], [-15254, -11379], [-15450, -11380], [-15646, -11381], [-15885, -11365]],{k:{med:4},lamps:1,trees:0});
+  addRoad('mzt_a',"Av. del Mar (Malecón)",'art',[[-15729, -9377], [-15586, -9538], [-15460, -9660], [-15334, -9782], [-15191, -9943]],{k:{med:4},lamps:1,trees:1});
+  addRoad('mzt_b',"Av. Gutiérrez Nájera",'art',[[-15547, -10041], [-15492, -9833], [-15460, -9660], [-15428, -9487], [-15373, -9279]],{k:{med:4},lamps:1,trees:0});
+  addRoad('chih_a',"Av. Independencia (Chihuahua)",'art',[[-12514, -16239], [-12314, -16092], [-12160, -15960], [-12006, -15828], [-11806, -15681]],{k:{med:4},lamps:1,trees:1});
+  addRoad('chih_b',"Av. Universidad (Chihuahua)",'art',[[-12350, -15552], [-12253, -15780], [-12160, -15960], [-12067, -16140], [-11970, -16368]],{k:{med:4},lamps:1,trees:0});
+  addRoad('cdjuarez_a',"Av. 16 de Septiembre",'art',[[-10977, -18295], [-11081, -18052], [-11180, -17860], [-11279, -17668], [-11383, -17425]],{k:{med:4},lamps:1,trees:1});
+  addRoad('cdjuarez_b',"Av. Tecnológico",'art',[[-10745, -17657], [-10988, -17761], [-11180, -17860], [-11372, -17959], [-11615, -18063]],{k:{med:4},lamps:1,trees:0});
+  addRoad('hmo_a',"Blvd. Kino",'art',[[-16186, -14585], [-16114, -14348], [-16070, -14150], [-16026, -13952], [-15954, -13715]],{k:{med:4},lamps:1,trees:1});
+  addRoad('hmo_b',"Blvd. Luis Encinas",'art',[[-15635, -14266], [-15872, -14194], [-16070, -14150], [-16268, -14106], [-16505, -14034]],{k:{med:4},lamps:1,trees:0});
+  addRoad('tij_a',"Av. Revolución",'art',[[-18562, -14214], [-18341, -14401], [-18150, -14540], [-17959, -14679], [-17738, -14866]],{k:{med:4},lamps:1,trees:1});
+  addRoad('tij_b',"Blvd. Agua Caliente",'art',[[-18211, -15062], [-18168, -14776], [-18150, -14540], [-18132, -14304], [-18089, -14018]],{k:{med:4},lamps:1,trees:0});
+  addRoad('mexicali_a',"Calz. Justo Sierra",'art',[[-17658, -15356], [-17479, -15237], [-17340, -15130], [-17201, -15023], [-17022, -14904]],{k:{med:4},lamps:1,trees:1});
+  addRoad('mexicali_b',"Blvd. Benito Juárez (Mexicali)",'art',[[-17034, -15372], [-17198, -15233], [-17340, -15130], [-17482, -15027], [-17646, -14888]],{k:{med:4},lamps:1,trees:0});
+  addRoad('lapaz_a',"Malecón de La Paz",'art',[[-17714, -8957], [-17739, -9129], [-17750, -9270], [-17761, -9411], [-17786, -9583]],{k:{med:4},lamps:1,trees:1});
+  addRoad('lapaz_b',"Av. 5 de Mayo (La Paz)",'art',[[-18063, -9234], [-17891, -9259], [-17750, -9270], [-17609, -9281], [-17437, -9306]],{k:{med:4},lamps:1,trees:0});
+  addRoad('cabo_a',"Blvd. Marina",'art',[[-17994, -7491], [-17985, -7623], [-17970, -7730], [-17955, -7837], [-17946, -7969]],{k:{med:4},lamps:1,trees:1});
+  addRoad('cabo_b',"Carretera Transpeninsular",'art',[[-18209, -7754], [-18077, -7745], [-17970, -7730], [-17863, -7715], [-17731, -7706]],{k:{med:4},lamps:1,trees:0});
+  addRoad('tuxpan_a',"Blvd. Reyes Heroles",'art',[[11536, -8775], [11418, -8735], [11320, -8710], [11222, -8685], [11104, -8645]],{k:{med:4},lamps:1,trees:1});
+  addRoad('tuxpan_b',"Av. Juárez (Tuxpan)",'art',[[11254, -8925], [11294, -8808], [11320, -8710], [11346, -8612], [11386, -8495]],{k:{med:4},lamps:1,trees:0});
+  addRoad('mexqro',"Autopista México–Querétaro",'hw',[[-1254, -988], [-1745, -1455], [-2285, -1872], [-2841, -2275], [-3365, -2708], [-3825, -3205], [-4216, -3771], [-4564, -4379], [-4918, -4980], [-5323, -5532], [-5800, -6012], [-6337, -6433], [-6896, -6832], [-7432, -7255], [-7914, -7730]],{"k": {"walk": 0, "sh": 2.5}, "lamps": 0, "snap0": "peri", "snap1": "qro_a"});
+  addRoad('qrosma',"Carretera Querétaro–San Miguel",'ci',[[-8555, -8361], [-8620, -8435], [-8694, -8500], [-8767, -8564]],{"k": {"walk": 0, "sh": 1.5}, "lamps": 0, "snap0": "qro_a", "snap1": "sma_a"});
+  addRoad('qrogto',"Autopista 45D Querétaro–Guanajuato",'hw',[[-8668, -8154], [-9076, -8193], [-9444, -8399], [-9853, -8434]],{"k": {"walk": 0, "sh": 2.5}, "lamps": 0, "snap0": "qro_a", "snap1": "gto_a"});
+  addRoad('gtoleon',"Carretera Guanajuato–León",'ci',[[-10413, -8465], [-10438, -8462], [-10463, -8456], [-10488, -8456]],{"k": {"walk": 0, "sh": 1.5}, "lamps": 0, "snap0": "gto_a", "snap1": "leon_a"});
+  addRoad('leonags',"Autopista León–Aguascalientes",'hw',[[-11092, -8843], [-11163, -9014], [-11213, -9192], [-11262, -9370]],{"k": {"walk": 0, "sh": 2.5}, "lamps": 0, "snap0": "leon_b", "snap1": "ags_a"});
+  addRoad('agszac',"Carretera 45 Aguascalientes–Zacatecas",'ci',[[-11323, -10185], [-11256, -10452], [-11276, -10734], [-11190, -10999]],{"k": {"walk": 0, "sh": 1.5}, "lamps": 0, "snap0": "ags_a", "snap1": "zac_a"});
+  addRoad('qroslp',"Autopista 57 Querétaro–San Luis",'hw',[[-8240, -8500], [-8341, -9350], [-8148, -10206], [-8300, -11055]],{"k": {"walk": 0, "sh": 2.5}, "lamps": 0, "snap0": "qro_a", "snap1": "slp_a"});
+  addRoad('slpsal',"Autopista 57 San Luis–Saltillo",'hw',[[-8127, -11884], [-7783, -12547], [-7305, -13148], [-7158, -13902], [-6982, -14643], [-6554, -15266]],{"k": {"walk": 0, "sh": 2.5}, "lamps": 0, "snap0": "slp_a", "snap1": "saltillo_a"});
+  addRoad('salmty',"Autopista Saltillo–Monterrey",'hw',[[-6016, -15730], [-5867, -15798], [-5698, -15799], [-5549, -15868]],{"k": {"walk": 0, "sh": 2.5}, "lamps": 0, "snap0": "saltillo_b", "snap1": "mty_a"});
+  addRoad('salter',"Autopista Saltillo–Torreón",'hw',[[-6767, -15521], [-7466, -15463], [-8109, -15189], [-8724, -14811], [-9426, -14764], [-10108, -14643]],{"k": {"walk": 0, "sh": 2.5}, "lamps": 0, "snap0": "saltillo_b", "snap1": "torreon_a"});
+  addRoad('zacter',"Carretera 49 Zacatecas–Torreón",'ci',[[-11079, -11619], [-11042, -12486], [-10674, -13287], [-10579, -14143]],{"k": {"walk": 0, "sh": 1.5}, "lamps": 0, "snap0": "zac_a", "snap1": "torreon_b"});
+  addRoad('terchih',"Carretera 45 Torreón–Chihuahua",'ci',[[-10808, -14803], [-11126, -15113], [-11463, -15401], [-11818, -15667]],{"k": {"walk": 0, "sh": 1.5}, "lamps": 0, "snap0": "torreon_a", "snap1": "chih_a"});
+  addRoad('chihjz',"Autopista Chihuahua–Ciudad Juárez",'hw',[[-11954, -16360], [-11732, -16699], [-11640, -17104], [-11400, -17433]],{"k": {"walk": 0, "sh": 2.5}, "lamps": 0, "snap0": "chih_b", "snap1": "cdjuarez_a"});
+  addRoad('zacdgo',"Carretera 45 Zacatecas–Durango",'ci',[[-11444, -11393], [-11916, -11448], [-12339, -11684], [-12804, -11767]],{"k": {"walk": 0, "sh": 1.5}, "lamps": 0, "snap0": "zac_b", "snap1": "dgo_a"});
+  addRoad('dgomzt',"Autopista Durango–Mazatlán (Espinazo del Diablo)",'hw',[[-13460, -11599], [-14117, -11129], [-14534, -10412], [-15180, -9931]],{"k": {"walk": 0, "sh": 2.5}, "lamps": 0, "snap0": "dgo_b", "snap1": "mzt_a"});
+  addRoad('tolmor',"Autopista 15D México–Morelia",'hw',[[-6300, 2180], [-6822, 1752], [-7460, 1487], [-8116, 1248], [-8647, 832], [-9057, 247], [-9500, -293], [-10073, -650], [-10693, -939]],{"k": {"walk": 0, "sh": 2.5}, "lamps": 0, "snap0": "tollocan", "snap1": "mor_a"});
+  addRoad('morpatz',"Carretera Morelia–Pátzcuaro",'ci',[[-11360, -865], [-11467, -726], [-11587, -599], [-11710, -475]],{"k": {"walk": 0, "sh": 1.5}, "lamps": 0, "snap0": "mor_b", "snap1": "patz_a"});
+  addRoad('morgdl',"Autopista 15D Morelia–Guadalajara",'hw',[[-11285, -1589], [-11578, -2276], [-12106, -2827], [-12630, -3380], [-12854, -4106], [-13065, -4840], [-13512, -5438]],{"k": {"walk": 0, "sh": 2.5}, "lamps": 0, "snap0": "mor_a", "snap1": "gdl_a"});
+  addRoad('gdlteq',"Carretera a Tequila",'ci',[[-14297, -6358], [-14246, -6302], [-14175, -6269], [-14122, -6216]],{"k": {"walk": 0, "sh": 1.5}, "lamps": 0, "snap0": "gdl_a", "snap1": "tequila_a"});
+  addRoad('teqtep',"Autopista 15D Guadalajara–Tepic",'hw',[[-14355, -6447], [-14491, -6643], [-14650, -6820], [-14809, -6997]],{"k": {"walk": 0, "sh": 2.5}, "lamps": 0, "snap0": "tequila_a", "snap1": "tepic_a"});
+  addRoad('teppv',"Carretera 200 Tepic–Puerto Vallarta",'ci',[[-15106, -6940], [-15296, -6508], [-15322, -6023], [-15535, -5599]],{"k": {"walk": 0, "sh": 1.5}, "lamps": 0, "snap0": "tepic_b", "snap1": "pv_a"});
+  addRoad('gdlcol',"Autopista 54D Guadalajara–Colima",'hw',[[-13885, -5358], [-14079, -4672], [-14242, -3982], [-14173, -3267], [-13978, -2539], [-13947, -1829], [-14168, -1145], [-14419, -464], [-14480, 237]],{"k": {"walk": 0, "sh": 2.5}, "lamps": 0, "snap0": "gdl_a", "snap1": "col_a"});
+  addRoad('colmanz',"Autopista Colima–Manzanillo",'hw',[[-14713, 720], [-14761, 781], [-14831, 820], [-14879, 882]],{"k": {"walk": 0, "sh": 2.5}, "lamps": 0, "snap0": "col_a", "snap1": "manz_a"});
+  addRoad('tepmzt',"Autopista 15D Tepic–Mazatlán",'hw',[[-15068, -7550], [-15120, -8135], [-15371, -8684], [-15389, -9277]],{"k": {"walk": 0, "sh": 2.5}, "lamps": 0, "snap0": "tepic_b", "snap1": "mzt_b"});
+  addRoad('mztcul',"Autopista Mazatlán–Culiacán",'hw',[[-15458, -10050], [-15415, -10348], [-15464, -10647], [-15453, -10945]],{"k": {"walk": 0, "sh": 2.5}, "lamps": 0, "snap0": "mzt_b", "snap1": "culiacan_a"});
+  addRoad('culhmo',"Carretera 15 Culiacán–Hermosillo",'ci',[[-15545, -11804], [-15626, -12454], [-15813, -13079], [-15972, -13711]],{"k": {"walk": 0, "sh": 1.5}, "lamps": 0, "snap0": "culiacan_a", "snap1": "hmo_a"});
+  addRoad('hmomxl',"Carretera 2 Hermosillo–Mexicali",'ci',[[-16426, -14425], [-16605, -14611], [-16850, -14710], [-17031, -14892]],{"k": {"walk": 0, "sh": 1.5}, "lamps": 0, "snap0": "hmo_a", "snap1": "mexicali_a"});
+  addRoad('mxltij',"Autopista 2D Mexicali–Tijuana (La Rumorosa)",'hw',[[-17655, -14900], [-17681, -14886], [-17702, -14866], [-17726, -14849]],{"k": {"walk": 0, "sh": 2.5}, "lamps": 0, "snap0": "mexicali_b", "snap1": "tij_a"});
+  addRoad('tijlpz',"Carretera Transpeninsular",'ci',[[-18110, -14017], [-18067, -13277], [-17797, -12554], [-17729, -11817], [-17936, -11058], [-17960, -10313], [-17774, -9584]],{"k": {"walk": 0, "sh": 1.5}, "lamps": 0, "snap0": "tij_b", "snap1": "lapaz_a"});
+  addRoad('lpzcabo',"Carretera Transpeninsular Sur",'ci',[[-17795, -8958], [-17797, -8622], [-17899, -8299], [-17936, -7968]],{"k": {"walk": 0, "sh": 1.5}, "lamps": 0, "snap0": "lapaz_a", "snap1": "cabo_a"});
+  addRoad('cueaca',"Autopista del Sol (Cuernavaca–Chilpancingo)",'hw',[[-1100, 6560], [-1080, 7284], [-1140, 7997], [-1486, 8676], [-1561, 9388], [-1537, 10112]],{"k": {"walk": 0, "sh": 2.5}, "lamps": 0, "snap0": "cuernavaca_centro", "snap1": "chilpo_a"});
+  addRoad('chilaca',"Autopista del Sol (Chilpancingo–Acapulco)",'hw',[[-1809, 10506], [-2299, 10826], [-2882, 10972], [-3356, 11325]],{"k": {"walk": 0, "sh": 2.5}, "lamps": 0, "snap0": "chilpo_b", "snap1": "aca_a"});
+  addRoad('cuetax',"Carretera a Taxco",'ci',[[-1000, 6150], [-1627, 6627], [-2379, 6880], [-3043, 7292]],{"k": {"walk": 0, "sh": 1.5}, "lamps": 0, "snap0": "mexcue", "snap1": "taxco_a"});
+  addRoad('pueori',"Autopista 150D Puebla–Orizaba",'hw',[[12000, 3040], [12232, 3138], [12492, 3149], [12720, 3260]],{"k": {"walk": 0, "sh": 2.5}, "lamps": 0, "snap0": "autopista", "snap1": "orizaba_a"});
+  addRoad('oriver',"Autopista Orizaba–Córdoba–Veracruz",'hw',[[13092, 3137], [13635, 2596], [13922, 1868], [14436, 1307]],{"k": {"walk": 0, "sh": 2.5}, "lamps": 0, "snap0": "orizaba_b", "snap1": "ver_a"});
+  addRoad('verxal',"Carretera Veracruz–Xalapa",'ci',[[14403, 559], [14177, 311], [13934, 76], [13737, -199]],{"k": {"walk": 0, "sh": 1.5}, "lamps": 0, "snap0": "ver_b", "snap1": "xal_a"});
+  addRoad('pueoax',"Autopista 135D Puebla–Oaxaca",'hw',[[11000, 2930], [10988, 3663], [11083, 4379], [11382, 5062], [11744, 5735], [11939, 6435], [11899, 7172], [11787, 7921], [11820, 8647], [12028, 9345]],{"k": {"walk": 0, "sh": 2.5}, "lamps": 0, "snap0": "autopista", "snap1": "oax_a"});
+  addRoad('oaxtux',"Carretera 190 Oaxaca–Tuxtla",'ci',[[12454, 9590], [13046, 9309], [13599, 8924], [14222, 8724], [14921, 8720], [15580, 8612], [16151, 8275], [16728, 7953]],{"k": {"walk": 0, "sh": 1.5}, "lamps": 0, "snap0": "oax_b", "snap1": "tux_a"});
+  addRoad('tuxsc',"Autopista Tuxtla–San Cristóbal",'hw',[[17359, 7676], [17337, 7686], [17315, 7694], [17296, 7707]],{"k": {"walk": 0, "sh": 2.5}, "lamps": 0, "snap0": "tux_a", "snap1": "sancris_a"});
+  addRoad('scpal',"Carretera San Cristóbal–Palenque",'ci',[[17555, 7444], [17838, 7032], [17932, 6529], [18198, 6109]],{"k": {"walk": 0, "sh": 1.5}, "lamps": 0, "snap0": "sancris_a", "snap1": "palenque_a"});
+  addRoad('vervhsa',"Carretera 180 Veracruz–Villahermosa",'ci',[[14995, 1313], [15396, 1920], [15651, 2630], [16112, 3195], [16748, 3636], [17189, 4216], [17499, 4886]],{"k": {"walk": 0, "sh": 1.5}, "lamps": 0, "snap0": "ver_b", "snap1": "vhsa_a"});
+  addRoad('vhsapal',"Carretera Villahermosa–Palenque",'ci',[[17987, 5570], [18040, 5662], [18110, 5742], [18173, 5826]],{"k": {"walk": 0, "sh": 1.5}, "lamps": 0, "snap0": "vhsa_a", "snap1": "palenque_b"});
+  addRoad('vhsacamp',"Carretera 186 Villahermosa–Campeche",'ci',[[17859, 4827], [17937, 4116], [18077, 3423], [18443, 2798], [18893, 2197], [19155, 1540], [19186, 815], [19224, 92], [19456, -574]],{"k": {"walk": 0, "sh": 1.5}, "lamps": 0, "snap0": "vhsa_b", "snap1": "camp_a"});
+  addRoad('campmer',"Carretera 180 Campeche–Mérida",'ci',[[19579, -1219], [19681, -1887], [19535, -2576], [19625, -3245], [19885, -3899], [19874, -4577]],{"k": {"walk": 0, "sh": 1.5}, "lamps": 0, "snap0": "camp_a", "snap1": "mer_a"});
+  addRoad('mercun',"Autopista 180D Mérida–Cancún (por Chichén Itzá)",'hw',[[20442, -5042], [20540, -5045], [20635, -5016], [20733, -5010]],{"k": {"walk": 0, "sh": 2.5}, "lamps": 0, "snap0": "mer_b", "snap1": "cun_a"});
+  addRoad('cuntul',"Carretera 307 Cancún–Tulum (Riviera Maya)",'ci',[[21144, -4511], [21099, -4095], [21133, -3672], [21044, -3259]],{"k": {"walk": 0, "sh": 1.5}, "lamps": 0, "snap0": "cun_b", "snap1": "tulum_a"});
+  addRoad('tulchet',"Carretera 307 Tulum–Chetumal",'ci',[[21020, -2900], [20878, -2232], [20896, -1555], [21073, -868], [21212, -184], [21131, 487], [20866, 1148], [20632, 1811], [20587, 2485], [20667, 3165]],{"k": {"walk": 0, "sh": 1.5}, "lamps": 0, "snap0": "tulum_a", "snap1": "chet_a"});
+  addRoad('chetvhsa',"Carretera 186 Chetumal–Escárcega",'ci',[[20407, 3599], [19774, 3861], [19234, 4275], [18735, 4756], [18098, 5011]],{"k": {"walk": 0, "sh": 1.5}, "lamps": 0, "snap0": "chet_b", "snap1": "vhsa_b"});
+  addRoad('pachtux',"Carretera 130 Pachuca–Tuxpan",'ci',[[4100, -6850], [4756, -6937], [5424, -6980], [6072, -7101], [6681, -7370], [7263, -7746], [7850, -8105], [8470, -8331], [9130, -8403], [9808, -8407], [10471, -8468], [11102, -8654]],{"k": {"walk": 0, "sh": 1.5}, "lamps": 0, "snap0": "pachuca_centro", "snap1": "tuxpan_a"});
+  addRoad('tuxtam',"Carretera 180 Tuxpan–Tampico",'ci',[[11135, -8838], [10575, -9223], [10014, -9609], [9454, -9994], [9246, -10584], [9038, -11173], [8830, -11762]],{"k": {"walk": 0, "sh": 1.5}, "lamps": 0, "snap0": "tuxpan_b", "snap1": "tampico_a"});
+  addRoad('tuxver',"Carretera 180 Tuxpan–Xalapa (Costa Esmeralda)",'ci',[[11378, -8492], [11503, -7841], [11556, -7171], [11626, -6505], [11799, -5867], [12099, -5262], [12472, -4676], [12815, -4083], [13043, -3459], [13142, -2801], [13176, -2125], [13243, -1459], [13408, -818]],{"k": {"walk": 0, "sh": 1.5}, "lamps": 0, "snap0": "tuxpan_b", "snap1": "xal_a"});
+  addRoad('tamvic',"Carretera 80 Tampico–Ciudad Victoria",'ci',[[8323, -12231], [7643, -12365], [6943, -12428], [6248, -12508], [5580, -12691], [4947, -13001], [4333, -13384], [3710, -13735], [3057, -13972], [2369, -14080], [1665, -14123], [969, -14200], [299, -14375]],{"k": {"walk": 0, "sh": 1.5}, "lamps": 0, "snap0": "tampico_a", "snap1": "victoria_a"});
+  addRoad('vicmty',"Carretera 85 Ciudad Victoria–Monterrey",'ci',[[-334, -14562], [-1028, -14682], [-1720, -14809], [-2319, -15224], [-2926, -15616], [-3626, -15719], [-4316, -15851]],{"k": {"walk": 0, "sh": 1.5}, "lamps": 0, "snap0": "victoria_a", "snap1": "mty_a"});
+  addRoad('slpvic',"Carretera 70/101 San Luis–Ciudad Victoria",'ci',[[-7900, -11637], [-7300, -11948], [-6702, -12265], [-6074, -12499], [-5404, -12615], [-4706, -12653], [-4014, -12710], [-3361, -12874], [-2756, -13172], [-2179, -13549], [-1597, -13910], [-982, -14179], [-331, -14349]],{"k": {"walk": 0, "sh": 1.5}, "lamps": 0, "snap0": "slp_b", "snap1": "victoria_a"});
+  /* ===== ESTADO DE MÉXICO, HIDALGO Y MORELOS (V5.705) ===== */
+  addRoad('mextol','Autopista México–Toluca','hw',[[-2527,1539],[-3100,1650],[-3900,1720],[-4700,1880],[-5150,2000]],{k:{walk:0,sh:2.5},snap0:'constituyentes',lamps:0});
+  addRoad('tollocan','Paseo Tollocan','art',[[-5150,2000],[-5400,2060],[-5700,2120],[-6000,2160],[-6300,2180]],{k:{med:6},lamps:1,snap0:'mextol'});
+  addRoad('toluca_centro','Av. Independencia (Toluca)','ci',[[-5600,1900],[-5590,2000],[-5600,2100],[-5610,2240],[-5620,2380]],{trees:1});
+  addRoad('mextex','Carretera México–Texcoco','ci',[[1254,-237],[1900,-300],[2700,-280],[3500,-200]],{k:{walk:0,sh:1.5},snap0:'aeropuerto'});
+  addRoad('mexpach','Autopista México–Pachuca','hw',[[1805,-1919],[2050,-2600],[2300,-3300],[2700,-4200],[3200,-5000],[3600,-5700],[3900,-6300]],{k:{walk:0,sh:2.5},snap0:'viamorelos',lamps:0});
+  addRoad('piramides','Autopista a las Pirámides','ci',[[2300,-3300],[2450,-3150],[2600,-3020],[2700,-2950],[2850,-2900],[3000,-2880]],{k:{walk:0,sh:1.5},snap0:'mexpach'});
+  addRoad('pachuca_centro','Av. Juárez (Pachuca)','art',[[3900,-6300],[3960,-6430],[4000,-6550],[4050,-6700],[4100,-6850]],{lamps:1,snap0:'mexpach'});
+  addRoad('pachuca_rev','Blvd. Felipe Ángeles','ci',[[3700,-6600],[3850,-6570],[4000,-6550],[4200,-6520],[4400,-6500]],{lamps:1});
+  addRoad('mexcue','Autopista México–Cuernavaca','hw',[[-494,3420],[-520,4100],[-560,4700],[-720,5300],[-900,5800],[-1000,6150]],{k:{walk:0,sh:2.5},snap0:'tlalpan',lamps:0});
+  addRoad('cuernavaca_centro','Av. Morelos (Cuernavaca)','art',[[-1000,6150],[-1030,6230],[-1050,6300],[-1080,6420],[-1100,6560]],{lamps:1,snap0:'mexcue'});
+  addRoad('cuernavaca_teopanzolco','Av. Teopanzolco','ci',[[-1300,6280],[-1180,6290],[-1050,6300],[-900,6320],[-760,6350]],{trees:1});
+  addRoad('cuetepoz','Autopista La Pera–Tepoztlán','ci',[[-760,5420],[-400,5560],[-50,5760],[240,5900],[300,5950]],{k:{walk:0,sh:1.5},snap0:'mexcue'});
+  addRoad('msanchez','Blvd. Mariano Sánchez','art',TXR([[-.9,1.9],[-.75,.9],[-.55,0],[-.4,-.9],[-.1,-1.9]]),{lamps:1,snap0:'tlaxcala'});
+  addRoad('indtlax','Av. Independencia (Tlaxcala)','ci',TXR([[-.55,.15],[0,.25],[.6,.2],[1.3,.1]]),{k:{med:3},trees:1,snap0:'msanchez'});
+  addRoad('revtlax','Blvd. Revolución','ci',TXR([[1.3,.1],[2.4,0],[3.6,-.1],[4.4,-.2]]),{lamps:1,snap0:'indtlax'});
+  addRoad('tlaxapz','Carretera Tlaxcala–Apizaco','art',[[9310,1030],[9520,850],[9780,640],[9980,500],[10080,430]],{k:{walk:0,sh:2},snap0:'msanchez',lamps:0});
+  addRoad('fed136','Carretera Federal 136 (Texcoco–Calpulalpan–Apizaco–Huamantla)','ci',[[3500,-200],[4400,-420],[5500,-640],[6900,-700],[7800,-430],[8800,-20],[9600,280],[10100,420],[10900,420],[11700,400],[12300,620],[12700,900]],{k:{walk:0,sh:1.5},snap0:'mextex',cap1:1});
+  addRoad('huapue','Carretera Huamantla–Amozoc','ci',[[12700,900],[12950,1700],[12800,2500],[12300,3000],[11950,3060]],{k:{walk:0,sh:1.5},snap0:'fed136',snap1:'autopista'});
+  addRoad('apzcentro','Av. Hidalgo (Apizaco)','ci',[[10130,140],[10110,300],[10100,420],[10085,560],[10070,720]],{cap0:1,cap1:1});
+  addRoad('huacentro','Av. Juárez (Huamantla)','ci',[[12520,1080],[12610,990],[12700,900],[12800,800],[12880,700]],{cap0:1,cap1:1});
   /* puntas que se enganchan a otro camino (para que ninguna avenida se corte en la nada) */
   for(let pass=0;pass<2;pass++)for(const r of ROADS){for(const [w,key] of [[0,'snap0'],[1,'snap1']]){const tid=r.opt[key];if(!tid)continue;const T=ROADS.find(x=>x.id===tid);if(!T)continue;const c=r.ctrl;const e=w?c[c.length-1]:c[0];let b=null,bd=1e18;for(const q of T.pts){const d=(q.u-e[0])**2+(q.v-e[1])**2;if(d<bd){bd=d;b=q}}
     const dx=e[0]-b.u,dz=e[1]-b.v,L=Math.hypot(dx,dz)||1;const k=Math.min(L,Math.max(0,halfW(T)-2.5));const np=[b.u+dx/L*k,b.v+dz/L*k];if(w)c[c.length-1]=np;else c[0]=np;r.pts=catmull(c,false,6).map(p=>({u:p[0],v:p[1]}))}}
@@ -25148,13 +25333,13 @@ const VALLE624=(()=>{
    if(inside&&(yRef==null||f.y-yRef<1.2)&&f.y>g)return {y:f.y,road:null,floor:f}}
   return {y:g,road:null}}
  /* ---------- zonas y estilos ---------- */
- const ZL=[/* [zona, u, v, rx, rz, ángulo] — la primera que contenga el punto gana */
+ const ZL=[["tcentro", -8230, -8050, 160, 150, 0], ["tcentro", -8930, -8720, 84, 78, 0], ["tcentro", -10130, -8500, 106, 99, 0], ["tcentro", -10950, -8400, 160, 150, 0], ["tcentro", -8310, -11490, 160, 150, 0], ["tcentro", -11390, -9770, 157, 146, 0], ["tcentro", -11140, -11310, 118, 109, 0], ["tcentro", -13820, -5970, 160, 150, 0], ["tcentro", -14250, -6320, 62, 57, 0], ["tcentro", -15640, -5270, 129, 120, 0], ["tcentro", -11060, -1200, 160, 150, 0], ["tcentro", -11840, -330, 73, 68, 0], ["tcentro", -14510, 520, 106, 99, 0], ["tcentro", -15050, 1050, 90, 83, 0], ["tcentro", -15010, -7240, 118, 109, 0], ["tcentro", -1570, 10380, 101, 94, 0], ["tcentro", -3780, 11550, 160, 150, 0], ["tcentro", -3200, 7380, 67, 62, 0], ["tcentro", 12090, 9730, 146, 135, 0], ["tcentro", 13500, -470, 134, 125, 0], ["tcentro", 14720, 920, 160, 150, 0], ["tcentro", 12950, 3330, 90, 83, 0], ["tcentro", 17740, 5230, 157, 146, 0], ["tcentro", 17050, 7830, 129, 120, 0], ["tcentro", 17470, 7620, 73, 68, 0], ["tcentro", 18270, 5960, 62, 57, 0], ["tcentro", 19550, -890, 123, 114, 0], ["tcentro", 19920, -5100, 160, 150, 0], ["tcentro", 21180, -4960, 160, 150, 0], ["tcentro", 21030, -3080, 67, 62, 0], ["tcentro", 20650, 3450, 106, 99, 0], ["tcentro", 8700, -12130, 146, 135, 0], ["tcentro", -20, -14460, 123, 114, 0], ["tcentro", -4930, -16050, 160, 150, 0], ["tcentro", -6390, -15620, 146, 135, 0], ["tcentro", -10500, -14540, 151, 140, 0], ["tcentro", -13180, -11870, 146, 135, 0], ["tcentro", -15450, -11380, 160, 150, 0], ["tcentro", -15460, -9660, 146, 135, 0], ["tcentro", -12160, -15960, 160, 150, 0], ["tcentro", -11180, -17860, 160, 150, 0], ["tcentro", -16070, -14150, 160, 150, 0], ["tcentro", -18150, -14540, 160, 150, 0], ["tcentro", -17340, -15130, 146, 135, 0], ["tcentro", -17750, -9270, 118, 109, 0], ["tcentro", -17970, -7730, 90, 83, 0], ["tcentro", 11320, -8710, 84, 78, 0], ["colonia", -8230, -8050, 600, 510, 0], ["pueblo", -8930, -8720, 300, 255, 0], ["pueblo", -10130, -8500, 380, 323, 0], ["colonia", -10950, -8400, 620, 527, 0], ["colonia", -8310, -11490, 580, 493, 0], ["colonia", -11390, -9770, 560, 476, 0], ["pueblo", -11140, -11310, 420, 357, 0], ["colonia", -13820, -5970, 820, 697, 0], ["pueblo", -14250, -6320, 220, 187, 0], ["colonia", -15640, -5270, 460, 391, 0], ["colonia", -11060, -1200, 600, 510, 0], ["pueblo", -11840, -330, 260, 221, 0], ["pueblo", -14510, 520, 380, 323, 0], ["colonia", -15050, 1050, 320, 272, 0], ["colonia", -15010, -7240, 420, 357, 0], ["colonia", -1570, 10380, 360, 306, 0], ["colonia", -3780, 11550, 640, 544, 0], ["pueblo", -3200, 7380, 240, 204, 0], ["pueblo", 12090, 9730, 520, 442, 0], ["colonia", 13500, -470, 480, 408, 0], ["colonia", 14720, 920, 640, 544, 0], ["pueblo", 12950, 3330, 320, 272, 0], ["colonia", 17740, 5230, 560, 476, 0], ["colonia", 17050, 7830, 460, 391, 0], ["pueblo", 17470, 7620, 260, 221, 0], ["pueblo", 18270, 5960, 220, 187, 0], ["pueblo", 19550, -890, 440, 374, 0], ["colonia", 19920, -5100, 700, 595, 0], ["colonia", 21180, -4960, 600, 510, 0], ["pueblo", 21030, -3080, 240, 204, 0], ["pueblo", 20650, 3450, 380, 323, 0], ["colonia", 8700, -12130, 520, 442, 0], ["colonia", -20, -14460, 440, 374, 0], ["colonia", -4930, -16050, 860, 731, 0], ["colonia", -6390, -15620, 520, 442, 0], ["colonia", -10500, -14540, 540, 459, 0], ["colonia", -13180, -11870, 520, 442, 0], ["colonia", -15450, -11380, 580, 493, 0], ["colonia", -15460, -9660, 520, 442, 0], ["colonia", -12160, -15960, 600, 510, 0], ["colonia", -11180, -17860, 640, 544, 0], ["colonia", -16070, -14150, 600, 510, 0], ["colonia", -18150, -14540, 700, 595, 0], ["colonia", -17340, -15130, 520, 442, 0], ["pueblo", -17750, -9270, 420, 357, 0], ["colonia", -17970, -7730, 320, 272, 0], ["pueblo", 11320, -8710, 300, 255, 0],/* [zona, u, v, rx, rz, ángulo] — la primera que contenga el punto gana */
   ['aicm',1450,-180,560,170,-.82],['parque',-1010,300,330,170,.15],['parque',-1330,400,200,140,.3],['parque',-160,2840,150,150,0],
   ['centro',-60,-30,300,280,0],['polanco',-1140,-30,300,210,0],['lomasch',-1750,330,420,280,.2],['santafe',-2470,1520,440,400,0],
   ['condesa',-660,450,240,190,0],['coyoacan',-570,1760,340,270,0],['campus',-1064,2200,280,220,0],['xochimilco',665,3515,470,360,0],
   ['iztapalapa',760,1500,620,560,0],['neza',1650,450,560,620,0],['neza',1420,-1600,520,330,-.3],['industrial',-570,-950,460,360,0],['gam',380,-900,400,300,0],
   ['pcentro',9766,3483,250,250,.26],['angelopolis',9018,4350,300,280,0],['lomasang',8560,4960,360,320,0],['cholula',8304,3670,320,280,0],
-  ['campus',8508,3976,120,120,0],['campus',10038,4350,130,130,0],['tcentro',9300,1300,170,150,0],['pueblo',6720,1520,320,260,0],['pueblo',4820,730,150,110,0]];
+  ['campus',8508,3976,120,120,0],['campus',10038,4350,130,130,0],['tcentro',9300,1300,170,150,0],['tcentro',10100,420,120,110,0],['tcentro',-5600,2100,160,140,0],['tcentro',3500,-200,120,110,0],['tcentro',4000,-6550,150,140,0],['tcentro',-1050,6300,150,140,0],['pueblo',300,5950,230,200,0],['pueblo',2700,-2950,200,180,0],['pueblo',3500,-200,420,360,0],['tcentro',12700,900,130,120,0],['pueblo',10040,1330,190,160,0],['pueblo',9330,1290,620,520,0],['pueblo',10100,420,420,360,0],['pueblo',12700,900,380,320,0],['pueblo',9560,2050,260,220,0],['pueblo',6900,-700,300,260,0],['pueblo',6720,1520,320,260,0],['pueblo',4820,730,150,110,0]];
  /* la zona cambia poco: se guarda por celda de 8 u (muchísimo más rápido al armar pedazos) */
  const ZC=new Map();function ZONE(u,v){const k=(Math.floor(u/8)*100003+Math.floor(v/8))|0;let z=ZC.get(k);if(z===undefined){z=ZONE0(Math.floor(u/8)*8+4,Math.floor(v/8)*8+4);if(ready){if(ZC.size>300000)ZC.clear();ZC.set(k,z)}}return z}
  function ZONE0(u,v){for(const z of ZL){if(Math.abs(u-z[1])>z[3]+z[4]+20&&Math.abs(v-z[2])>z[3]+z[4]+20)continue;if(ELL(u,v,[z[1],z[2],z[3],z[4],z[5]])<1)return z[0]}
@@ -25189,6 +25374,7 @@ const VALLE624=(()=>{
  const SIGNS=['TACOS','ABARROTES','FARMACIA','TORTILLERÍA','PAPELERÍA','ESTÉTICA','CERRAJERÍA','LAVANDERÍA','FERRETERÍA','REFACCIONES','POLLOS ASADOS','JUGOS Y LICUADOS','PANADERÍA','CARNICERÍA','MERCERÍA','CAFÉ'];
  const FIELD=[[.36,.47,.22],[.45,.38,.28],[.55,.5,.32],[.3,.5,.22],[.5,.44,.3],[.4,.46,.25]];
  function groundCol(u,v,h){for(const m of MOUNDS)if(Math.hypot(u-m.u,v-m.v)<m.r*.97){const n=.04*vn(u/9,v/9);return [.33+n,.47+n,.23]}const z=ZONE(u,v);let c;
+  if(z==='campo'&&(u<-8800||u>14200||v<-7400||v>7600)){const sd=seaD(u,v);if(sd<160){const n=.03*vn(u/7,v/7);return sd<-10?[.55,.6,.55]:[.86+n,.8+n,.62+n]}if(v<-9800||(u<-15200&&v<-6400)){const n=.05*vn(u/60,v/60);return h>150?[.6,.5,.4]:[.74+n,.64+n,.46+n]}}
   if(z==='campo'){const a=.4+.3*vn(u/1500,v/1500),ca=Math.cos(a),sa=Math.sin(a);const fu=Math.floor((u*ca+v*sa)/95),fv=Math.floor((-u*sa+v*ca)/62);c=FIELD[Math.floor(h2(fu,fv)*FIELD.length)];
    if(h>70)c=[.24,.36,.2];if(h>150)c=[.2,.32,.18];if(h>310)c=[.45,.43,.33];if(h>390)c=[.42,.4,.38];if(h>455+12*vn(u/90,v/90))c=[.92,.93,.95]}
   else if(z==='parque')c=[.3,.45,.22];else if(z==='aicm')c=[.42,.47,.3];else if(z==='campus')c=[.34,.47,.24];
@@ -25451,7 +25637,7 @@ const VALLE624=(()=>{
   const run=()=>{try{P.x=u+OX;P.z=v+OZ;stream(true);const y=surface(u,v,q.onRoad?q.y:null).y;P.y=y;try{P.yaw=Math.atan2(-(q.tz||0),q.tx||1)+(q.flip?Math.PI:0)-Math.PI/2}catch(_){}if(DRV){const k=DRV.k;k.g.position.set(P.x,y,P.z);k.g.rotation.y=Math.atan2(-(q.tz||0),q.tx||1)+(q.flip?Math.PI:0);DRV.v=0;k.deck624=null}M.tp++;try{toast('📍 '+q.name)}catch(_){}}catch(e){err('entrar',e)}};if(now)return run();try{fade58(run)}catch(_){run()}}
  function goBack(now){const b=back||{x:110,z:650};const run=()=>{P.x=b.x;P.z=b.z;P.y=G512.h(P.x,P.z);if(DRV){DRV.k.g.position.set(P.x,P.y,P.z);DRV.v=0;DRV.k.deck624=null}back=null;try{toast('↩️ De regreso al mapa de siempre')}catch(_){}};if(now)return run();try{fade58(run)}catch(_){run()}}
  try{Phone58.register({id:'valle624',name:'Mapa',icon:'🗺️',render(api){const rows=[];const btn=[];
-   const groups=[['CDMX',['casa','zocalo','angel','bellas','chapu','polanco','santafe','coyoacan','cu','azteca','xochimilco','basilica','aicm','peri','segundo']],['Carretera',['autopista','riofrio']],['Puebla',['pzocalo','angelopolis','lomasang','cholula','atlixcayotl','11sur','pecol']],['Tlaxcala',['tlaxcala']]];
+   const groups=[['CDMX',['casa','zocalo','angel','bellas','chapu','polanco','santafe','coyoacan','cu','azteca','xochimilco','basilica','aicm','peri','segundo']],['Carretera',['autopista','riofrio']],['Puebla',['pzocalo','angelopolis','lomasang','cholula','atlixcayotl','11sur','pecol']],['Tlaxcala',['tlaxcala','apizaco','huamantla','chiautempan','zacatelco','calpulalpan']],['Edomex',['toluca','teotihuacan','texcoco','satelite']],['Hidalgo',['pachuca']],['Morelos',['cuernavaca','tepoz']],['México',['mx_qro','mx_sma','mx_gto','mx_leon','mx_slp','mx_ags','mx_zac','mx_gdl','mx_tequila','mx_pv','mx_mor','mx_patz','mx_col','mx_manz','mx_tepic','mx_chilpo','mx_aca','mx_taxco','mx_oax','mx_xal','mx_ver','mx_orizaba','mx_vhsa','mx_tux','mx_sancris','mx_palenque','mx_camp','mx_mer','mx_cun','mx_tulum','mx_chet','mx_tampico','mx_victoria','mx_mty','mx_saltillo','mx_torreon','mx_dgo','mx_culiacan','mx_mzt','mx_chih','mx_cdjuarez','mx_hmo','mx_tij','mx_mexicali','mx_lapaz','mx_cabo','mx_tuxpan','chichen']]];
    for(const [g,ids] of groups)for(const id of ids){if(!SPOTS[id]&&id!=='peri')continue;const nm=(SPOTS[id]||{name:'Anillo Periférico'}).name;btn.push([g+' · '+nm,()=>{try{api.close()}catch(_){}goNew(id)}])}
    btn.push(['↩️ Mapa de siempre',()=>{try{api.close()}catch(_){}goBack()}],['Volver',()=>api.home()]);
    return {title:'🗺️ Ir a…',text:'Ciudad de México, la autopista, Puebla, Cholula y Tlaxcala. Escoge a dónde aparecer'+(DRV?' (vas con tu coche).':'.'),rows,buttons:btn}}})}catch(e){err('teléfono',e)}
@@ -25734,6 +25920,247 @@ const LUGARES625=(()=>{
    const F=Fac();F.box(TZ[0],TZ[1]-58,G(TZ[0],TZ[1]-58)-.3,76,12,26,0,0xd98f3a);F.add(g);church(g,TZ[0]+58,TZ[1],-Math.PI/2,{w:14,l:40,h:14,col:0xe0a45a,th:22,dome:0xc9a646});
    const t=[];for(let k=0;k<26;k++){const u=TZ[0]-30+A.h2(k,2)*60,v=TZ[1]-30+A.h2(3,k)*60;if(Math.hypot(u-TZ[0],v-TZ[1])<8)continue;t.push({u,v,y:G(u,v),k:'broad',r:k,s:.85,h:A.h2(k,1),c:A.h2(2,k)})}A.plantTrees(g,t)},{far:500});
  spot('tlaxcala','Tlaxcala (centro)',TZ[0],TZ[1]+26);
+ /* ===== ESTADO DE TLAXCALA (V5.703) ===== */
+ /* Santuario de Ocotlán, en su cerro (blanco con torres de ladrillo rojo) */
+ pad(9470,1160,40,40,{bl:16});keep(9470,1160,34,34);
+ L('ocotlan','Basílica de Ocotlán',9470,1160,80,g=>{church(g,9470,1160,Math.PI/2,{w:16,l:44,h:16,col:0xf1ece2,th:30,tw:8,dome:0xe9e2d2})},{far:700,size:.8});
+ /* Ex convento de San Francisco y la plaza de toros, junto al centro */
+ keep(9240,1350,30,22);L('sanfco','Ex Convento de San Francisco',9240,1350,50,g=>{church(g,9240,1350,0,{w:12,l:34,h:11,col:0xc9b48e,th:16,dome:0xb59f78})},{label:false});
+ L('torostlax','Plaza de Toros (Tlaxcala)',9205,1400,50,g=>{stadium(g,9205,1400,22,22,9,1)},{label:false});
+ /* Estadio Tlahuicole */
+ L('tlahuicole','Estadio Tlahuicole',9420,1460,70,g=>{stadium(g,9420,1460,52,38,14,1)},{size:.7});
+ /* Zona arqueológica de Cacaxtla: su techo enorme sobre el cerro */
+ pad(8800,1760,70,55,{bl:20});keep(8800,1760,64,50);
+ L('cacaxtla','Cacaxtla (zona arqueológica)',8800,1760,120,g=>{const mg=Merger();const y=G(8800,1760);
+   box(mg,8800,1760,y-.5,90,5,70,0xa58a68,0);box(mg,8800,1760,y+4.5,60,3,46,0x9a7d5c,0);
+   for(let i=-3;i<=3;i++)for(const j of [-1,1])cyl(mg,8800+i*15,1760+j*38,y,.5,18,0x8c8f93);
+   box(mg,8800,1760,y+18,110,1.2,84,0xc9cdd1,0);g.add(mg.mesh(A.MAT.conc))},{far:900,size:.8});
+ /* Apizaco: la Locomotora en el centro y su plaza */
+ pad(10100,420,46,46,{rect:1,bl:16});keep(10100,420,38,38);
+ L('apizaco','Apizaco',10100,420,90,g=>{const mg=Merger();const y=G(10100,420)+.06;floorRect(mg,10100,420,y,30,30,0,0x8f8476,6,0x887d70);
+   const u=10100,v=445;box(mg,u,v,y,3.2,1.2,15,0x3b3b3b,0);box(mg,u,v-1.5,y+1.2,2.6,2.6,11,0x161616,0);box(mg,u,v+5.2,y+1.2,3,4.2,4,0x1d1d1d,0);cyl(mg,u,v-5.2,y+3.8,.45,2.2,0x101010);
+   for(let k=-2;k<=2;k++)for(const s of [-1,1])cyl(mg,u+s*1.7,v+k*2.6,y,.9,.25,0x8a1d1d);
+   church(g,10100,370,0,{w:12,l:32,h:13,col:0xd9c6a0,th:20,dome:0xc9a646});g.add(mg.mesh(A.MAT.conc))},{far:600});
+ spot('apizaco','Apizaco (la Locomotora)',10100,455);
+ /* Huamantla: Basílica de la Caridad, plaza y la plaza de toros (la Huamantlada) */
+ pad(12700,900,50,50,{rect:1,bl:18});keep(12700,900,42,42);
+ L('huamantla','Huamantla',12700,900,100,g=>{const mg=Merger();const y=G(12700,900)+.06;floorRect(mg,12700,900,y,32,32,0,0x8f8476,6,0x887d70);cyl(mg,12700,900,y,3,1,0x8f8a80);g.add(mg.mesh(A.MAT.conc));
+   church(g,12760,900,-Math.PI/2,{w:16,l:46,h:16,col:0xe8c35a,th:28,dome:0xd98f3a});const F=Fac();F.box(12700,846,G(12700,846)-.3,60,11,20,0,0xc9a06a);F.add(g)},{far:700});
+ L('torosh','Plaza de Toros (Huamantla)',12620,1010,50,g=>{stadium(g,12620,1010,24,24,9,1)},{label:false});
+ spot('huamantla','Huamantla (centro)',12700,930);
+ /* Zacatelco, Chiautempan y Calpulalpan: sus plazas con parroquia */
+ for(const [id,nm,u,v,c] of [['zacatelco','Zacatelco',9560,2050,0xe0b070],['chiautempan','Chiautempan',10040,1330,0xd9a8a0],['calpulalpan','Calpulalpan',6900,-700,0xe6d2a8]]){
+   pad(u,v,36,36,{rect:1,bl:14});keep(u,v,30,30);
+   L(id,nm,u,v,70,g=>{const mg=Merger();const y=G(u,v)+.06;floorRect(mg,u,v,y,22,22,0,0x8f8476,4,0x887d70);g.add(mg.mesh(A.MAT.conc));church(g,u+40,v,-Math.PI/2,{w:12,l:32,h:12,col:c,th:18,dome:0xc9a646})},{far:450,size:.75});spot(id,nm+' (centro)',u,v+20)}
+ /* letreros de entrada */
+ for(const [id,road,u,v,t] of [['bvapz','fed136',9750,320,'BIENVENIDOS A APIZACO'],['bvhua','fed136',12350,640,'BIENVENIDOS A HUAMANTLA'],['bvcal','fed136',6500,-660,'BIENVENIDOS A TLAXCALA · CALPULALPAN']])
+  L(id,null,u,v,20,g=>{const q=onRoadS(road,u,v);const hw=V.halfW(A.road(road))+5;const uu=q.u+q.nx*hw,vv=q.v+q.nz*hw;const s=sign(t,10,2.6,'#f2efe6','#8a5a1f');place(s,uu,G(uu,vv)+3,vv,-Math.atan2(q.tz,q.tx)+Math.PI/2);g.add(s)},{label:false});
+ A.LABELS.push(['TLAXCALA (estado)',10600,200,1.1]);
+
+ /* ===================== MÉXICO: LOS DEMÁS ESTADOS (V5.706) ===================== */
+ const MXB={
+  arches(mg,u,v,a,n,sp,h,col){const ca=Math.cos(a),sa=Math.sin(a);for(let i=0;i<n;i++){const t=(i-(n-1)/2)*sp,x=u+ca*t,z=v+sa*t;box(mg,x,z,G(x,z)-1,2.6,h+1,3.2,col,-a)}for(let i=0;i<n-1;i++){const t=(i+.5-(n-1)/2)*sp,x=u+ca*t,z=v+sa*t;box(mg,x,z,G(x,z)+h*.7,sp,h*.3,3.2,col,-a)}},
+  statue(mg,u,v,h,col,ped){const y=G(u,v);if(ped)box(mg,u,v,y,Math.max(4,h*.35),ped,Math.max(4,h*.35),0xb9b2a5,0);const y1=y+(ped||0);box(mg,u-h*.07,v,y1,h*.1,h*.42,h*.12,col,0);box(mg,u+h*.07,v,y1,h*.1,h*.42,h*.12,col,0);box(mg,u,v,y1+h*.42,h*.26,h*.36,h*.16,col,0);box(mg,u,v,y1+h*.66,h*.62,h*.08,h*.1,col,0);cyl(mg,u,v,y1+h*.78,h*.09,h*.18,col)},
+  pyr(mg,u,v,b,H,n,col,tc){const y=G(u,v);for(let i=0;i<n;i++){const s=b*(1-i/n*.7);box(mg,u,v,y+i*H/n,s,H/n,s,col,0)}box(mg,u,v+b*.38,y,b*.14,H*.96,b*.42,0x8d867a,0);if(tc)box(mg,u,v,y+H,b*.24,H*.2,b*.24,tc,0)},
+  fort(mg,u,v,s,col){const y=G(u,v);for(const [du,dv,w,d] of [[0,-s/2,s,4],[0,s/2,s,4],[-s/2,0,4,s],[s/2,0,4,s]])box(mg,u+du,v+dv,y-1,w,9,d,col,0);for(const [du,dv] of [[-1,-1],[1,-1],[-1,1],[1,1]])box(mg,u+du*s/2,v+dv*s/2,y-1,12,11,12,col,.785);box(mg,u,v,y,s*.4,8,s*.3,0xb3a58c,0)},
+  towers(mg,u,v,a,n,h0,h1,col){const ca=Math.cos(a),sa=Math.sin(a);for(let i=0;i<n;i++){const t=(i-(n-1)/2)*46,x=u+ca*t,z=v+sa*t;const H=h0+((i*37)%11)/10*(h1-h0);box(mg,x,z,G(x,z)-1,26,H,20,col,-a);box(mg,x,z,G(x,z)+H-1,22,2,16,0x9aa3a8,-a)}},
+  arch1(mg,u,v,a,w,h,col){const ca=Math.cos(a),sa=Math.sin(a);for(const s of [-1,1]){const x=u+ca*w/2*s,z=v+sa*w/2*s;box(mg,x,z,G(x,z)-1,w*.16,h+1,w*.2,col,-a)}box(mg,u,v,G(u,v)+h*.72,w*1.12,h*.28,w*.22,col,-a)},
+  monolith(mg,u,v,h,r,col){const y=G(u,v)-2;for(let i=0;i<8;i++)cyl(mg,u+i*1.5,v-i,y+i*h/8,r*(1-i*.11),h/8+.5,col)},
+  temple(mg,u,v,a,w,l,h,col,nc){const y=G(u,v);box(mg,u,v,y-1,w,h+1,l,col,-a);box(mg,u,v,y+h,w+2,1.4,l+2,0x8f8a80,-a);const ca=Math.cos(a),sa=Math.sin(a),nx=-sa,nz=ca;for(let i=0;i<nc;i++){const t=(i-(nc-1)/2)*(w/nc),x=u+ca*t+nx*(l/2+2.4),z=v+sa*t+nz*(l/2+2.4);cyl(mg,x,z,y,.8,h,0xece6d8)}},
+  lighthouse(mg,u,v,h){const y=G(u,v);cyl(mg,u,v,y,2.6,h,0xf2efe8);for(let i=1;i<4;i++)cyl(mg,u,v,y+h*i/4,2.7,1.6,0xc0392b);cyl(mg,u,v,y+h,2,3,0xfff1a8)},
+  tree(mg,u,v,r){const y=G(u,v);cyl(mg,u,v,y,r*.2,r*.6,0x6b4a2e);cyl(mg,u,v,y+r*.5,r,r*.7,0x2f5a2a);cyl(mg,u+r*.3,v,y+r*1.1,r*.7,r*.5,0x356630)},
+  heads(mg,u,v,n){for(let i=0;i<n;i++){const x=u+i*14,z=v+(i%2)*8,y=G(x,z);box(mg,x,z,y,3.4,.6,3,0x9a968c,0);cyl(mg,x,z,y+.6,1.6,2.8,0x5d5a54);box(mg,x,z,y+3,3.6,.9,3.6,0x56534d,0)}},
+  bigx(mg,u,v,a,h,col){const n=16;for(let i=0;i<n;i++){const t=i/(n-1),y=G(u,v)+t*h;for(const s of [-1,1]){const o=(t-.5)*h*.55*s;box(mg,u+Math.cos(a)*o,v+Math.sin(a)*o,y,5,h/n+.6,4,col,-a)}}},
+  cactus(mg,u,v,n){for(let i=0;i<n;i++){const t=i*2.399,r=20+i*2.2,x=u+Math.cos(t)*r,z=v+Math.sin(t)*r,y=G(x,z),H=5+(i%5);cyl(mg,x,z,y,.45,H,0x4f6b3a);if(i%2){cyl(mg,x+.9,z,y+H*.45,.3,H*.35,0x4f6b3a);box(mg,x+.5,z,y+H*.45,1,.5,.5,0x4f6b3a,0)}}},
+  agave(mg,u,v,n){for(let i=0;i<n;i++){const x=u+(i%12)*6-33,z=v+Math.floor(i/12)*7-33,y=G(x,z);cyl(mg,x,z,y,1.3,.9,0x5f8f8a);cyl(mg,x,z,y+.9,.5,.8,0x6f9f9a)}},
+  rockarch(mg,u,v,a){const ca=Math.cos(a),sa=Math.sin(a);for(const s of [-1,1])box(mg,u+ca*12*s,v+sa*12*s,-14,9,40,10,0x9a8b78,-a);box(mg,u,v,14,34,12,12,0x8f8070,-a);box(mg,u-ca*34,v-sa*34,-14,26,46,22,0x9a8b78,-a)},
+  bridge(mg,u,v,a){const ca=Math.cos(a),sa=Math.sin(a);for(let i=-6;i<=6;i++){const x=u+ca*i*26,z=v+sa*i*26;box(mg,x,z,G(u,v)+28,26,1.6,14,0xd8d4cc,-a);if(i%3===0)box(mg,x,z,G(x,z)-1,4,29,6,0xb9b4ab,-a)}for(const s of [-1,1]){const x=u+ca*s*52,z=v+sa*s*52;box(mg,x,z,G(x,z),4,78,4,0xe8e4dc,-a)}},
+  wall(mg,u,v,a){const ca=Math.cos(a),sa=Math.sin(a);for(let i=-40;i<=40;i++){const x=u+ca*i*8,z=v+sa*i*8;box(mg,x,z,G(x,z)-1,8,6,.5,0x6d5a48,-a)}},
+  pezvela(mg,u,v,a){const y=G(u,v);box(mg,u,v,y,4,6,4,0xb9b2a5,0);box(mg,u,v,y+6,3,26,2,0x1f63b8,-a);box(mg,u+2,v,y+14,6,12,1,0x2f7fd0,-a)},
+  cable(mg,u,v,a,h){const ca=Math.cos(a),sa=Math.sin(a);for(let i=0;i<=10;i++){const x=u+ca*i*24,z=v+sa*i*24;box(mg,x,z,G(u,v)+20+i*h/10,3,2.6,2.6,0xc0392b,-a)}box(mg,u,v,G(u,v),8,20,6,0x9aa3a8,-a)},
+  cliff(mg,u,v){const y=G(u,v);for(let i=0;i<6;i++)box(mg,u+i*5-12,v+(i%2)*4,y-30+i*2,8,32-i*3,8,0x8f8070,i*.6)},
+  pyrs(mg,u,v,n,b,H){for(let i=0;i<n;i++){const t=i/n*6.283,x=u+Math.cos(t)*70,z=v+Math.sin(t)*70;MXB.pyr(mg,x,z,b,H,3,0x9a8c76,0)}box(mg,u,v,G(u,v)-.5,120,.8,90,0xa89a82,0)}
+ };
+ function MXL(id,name,u,v,r,fn,o){pad(u,v,r,r,{bl:Math.min(26,r*.5)});keep(u,v,r*.9,r*.9);L(id,name,u,v,Math.max(80,r*1.8),g=>{const mg=Merger();fn(mg,g);g.add(mg.mesh(A.MAT.conc))},Object.assign({far:Math.max(700,r*14),size:.75},o||{}))}
+
+ pad(-8230,-7940,48,48,{rect:1,bl:18});keep(-8230,-7940,44,44);L('mx_qro',"Querétaro",-8230,-7940,140,g=>{const mg=Merger();floorRect(mg,-8230,-7940,G(-8230,-7940)+.06,30,30,0,0x8f8476,6,0x887d70);g.add(mg.mesh(A.MAT.conc));church(g,-8230,-7940,-1.577,{w:16,l:44,h:15,col:14267530,th:26,dome:13215302})},{far:1200});spot('mx_qro',"Querétaro (Querétaro)",-8230,-7976);
+ pad(-8927,-8610,48,48,{rect:1,bl:18});keep(-8927,-8610,44,44);L('mx_sma',"San Miguel de Allende",-8927,-8610,140,g=>{const mg=Merger();floorRect(mg,-8927,-8610,G(-8927,-8610)+.06,30,30,0,0x8f8476,6,0x887d70);g.add(mg.mesh(A.MAT.conc));church(g,-8927,-8610,-1.549,{w:16,l:44,h:15,col:15305354,th:26,dome:14254208})},{far:900});spot('mx_sma',"San Miguel de Allende (Guanajuato)",-8927,-8646);
+ pad(-10072,-8406,48,48,{rect:1,bl:18});keep(-10072,-8406,44,44);L('mx_gto',"Guanajuato",-10072,-8406,140,g=>{const mg=Merger();floorRect(mg,-10072,-8406,G(-10072,-8406)+.06,30,30,0,0x8f8476,6,0x887d70);g.add(mg.mesh(A.MAT.conc));church(g,-10072,-8406,-1.018,{w:16,l:44,h:15,col:15254362,th:26,dome:14257978})},{far:900});spot('mx_gto',"Guanajuato (Guanajuato)",-10072,-8442);
+ pad(-10890,-8492,48,48,{rect:1,bl:18});keep(-10890,-8492,44,44);L('mx_leon',"León",-10890,-8492,140,g=>{const mg=Merger();floorRect(mg,-10890,-8492,G(-10890,-8492)+.06,30,30,0,0x8f8476,6,0x887d70);g.add(mg.mesh(A.MAT.conc));church(g,-10890,-8492,1.001,{w:16,l:44,h:15,col:14208960,th:26,dome:10134440})},{far:1240});spot('mx_leon',"León (Guanajuato)",-10890,-8528);
+ pad(-8219,-11427,48,48,{rect:1,bl:18});keep(-8219,-11427,44,44);L('mx_slp',"San Luis Potosí",-8219,-11427,140,g=>{const mg=Merger();floorRect(mg,-8219,-11427,G(-8219,-11427)+.06,30,30,0,0x8f8476,6,0x887d70);g.add(mg.mesh(A.MAT.conc));church(g,-8219,-11427,-0.602,{w:16,l:44,h:15,col:14271392,th:26,dome:12166010})},{far:1160});spot('mx_slp',"San Luis Potosí (San Luis Potosí)",-8219,-11463);
+ pad(-11440,-9672,48,48,{rect:1,bl:18});keep(-11440,-9672,44,44);L('mx_ags',"Aguascalientes",-11440,-9672,140,g=>{const mg=Merger();floorRect(mg,-11440,-9672,G(-11440,-9672)+.06,30,30,0,0x8f8476,6,0x887d70);g.add(mg.mesh(A.MAT.conc));church(g,-11440,-9672,-2.045,{w:16,l:44,h:15,col:14207152,th:26,dome:13215302})},{far:1120});spot('mx_ags',"Aguascalientes (Aguascalientes)",-11440,-9708);
+ pad(-11047,-11369,48,48,{rect:1,bl:18});keep(-11047,-11369,44,44);L('mx_zac',"Zacatecas",-11047,-11369,140,g=>{const mg=Merger();floorRect(mg,-11047,-11369,G(-11047,-11369)+.06,30,30,0,0x8f8476,6,0x887d70);g.add(mg.mesh(A.MAT.conc));church(g,-11047,-11369,0.571,{w:16,l:44,h:15,col:14260870,th:26,dome:13208182})},{far:900});spot('mx_zac',"Zacatecas (Zacatecas)",-11047,-11405);
+ pad(-13848,-5863,48,48,{rect:1,bl:18});keep(-13848,-5863,44,44);L('mx_gdl',"Guadalajara",-13848,-5863,140,g=>{const mg=Merger();floorRect(mg,-13848,-5863,G(-13848,-5863)+.06,30,30,0,0x8f8476,6,0x887d70);g.add(mg.mesh(A.MAT.conc));church(g,-13848,-5863,-1.832,{w:16,l:44,h:15,col:15921126,th:26,dome:15254362})},{far:1640});spot('mx_gdl',"Guadalajara (Jalisco)",-13848,-5899);
+ pad(-14238,-6210,48,48,{rect:1,bl:18});keep(-14238,-6210,44,44);L('mx_tequila',"Tequila",-14238,-6210,140,g=>{const mg=Merger();floorRect(mg,-14238,-6210,G(-14238,-6210)+.06,30,30,0,0x8f8476,6,0x887d70);g.add(mg.mesh(A.MAT.conc));church(g,-14238,-6210,-1.469,{w:16,l:44,h:15,col:14207144,th:26,dome:13215302})},{far:900});spot('mx_tequila',"Tequila (Jalisco)",-14238,-6246);
+ pad(-15542,-5320,48,48,{rect:1,bl:18});keep(-15542,-5320,44,44);L('mx_pv',"Puerto Vallarta",-15542,-5320,140,g=>{const mg=Merger();floorRect(mg,-15542,-5320,G(-15542,-5320)+.06,30,30,0,0x8f8476,6,0x887d70);g.add(mg.mesh(A.MAT.conc));church(g,-15542,-5320,0.476,{w:16,l:44,h:15,col:15921126,th:26,dome:13615784})},{far:920});spot('mx_pv',"Puerto Vallarta (Jalisco)",-15542,-5356);
+ pad(-11047,-1090,48,48,{rect:1,bl:18});keep(-11047,-1090,44,44);L('mx_mor',"Morelia",-11047,-1090,140,g=>{const mg=Merger();floorRect(mg,-11047,-1090,G(-11047,-1090)+.06,30,30,0,0x8f8476,6,0x887d70);g.add(mg.mesh(A.MAT.conc));church(g,-11047,-1090,-1.460,{w:16,l:44,h:15,col:14260854,th:26,dome:13208166})},{far:1200});spot('mx_mor',"Morelia (Michoacán)",-11047,-1126);
+ pad(-11730,-335,48,48,{rect:1,bl:18});keep(-11730,-335,44,44);L('mx_patz',"Pátzcuaro",-11730,-335,140,g=>{const mg=Merger();floorRect(mg,-11730,-335,G(-11730,-335)+.06,30,30,0,0x8f8476,6,0x887d70);g.add(mg.mesh(A.MAT.conc));church(g,-11730,-335,0.054,{w:16,l:44,h:15,col:15260872,th:26,dome:12166010})},{far:900});spot('mx_patz',"Pátzcuaro (Michoacán)",-11730,-371);
+ pad(-14424,450,48,48,{rect:1,bl:18});keep(-14424,450,44,44);L('mx_col',"Colima",-14424,450,140,g=>{const mg=Merger();floorRect(mg,-14424,450,G(-14424,450)+.06,30,30,0,0x8f8476,6,0x887d70);g.add(mg.mesh(A.MAT.conc));church(g,-14424,450,0.679,{w:16,l:44,h:15,col:15921126,th:26,dome:13215302})},{far:900});spot('mx_col',"Colima (Colima)",-14424,414);
+ pad(-14940,1051,48,48,{rect:1,bl:18});keep(-14940,1051,44,44);L('mx_manz',"Manzanillo",-14940,1051,140,g=>{const mg=Merger();floorRect(mg,-14940,1051,G(-14940,1051)+.06,30,30,0,0x8f8476,6,0x887d70);g.add(mg.mesh(A.MAT.conc));church(g,-14940,1051,-0.009,{w:16,l:44,h:15,col:15260872,th:26,dome:12166010})},{far:900});spot('mx_manz',"Manzanillo (Colima)",-14940,1015);
+ pad(-14989,-7131,48,48,{rect:1,bl:18});keep(-14989,-7131,44,44);L('mx_tepic',"Tepic",-14989,-7131,140,g=>{const mg=Merger();floorRect(mg,-14989,-7131,G(-14989,-7131)+.06,30,30,0,0x8f8476,6,0x887d70);g.add(mg.mesh(A.MAT.conc));church(g,-14989,-7131,-1.380,{w:16,l:44,h:15,col:15921126,th:26,dome:13215302})},{far:900});spot('mx_tepic',"Tepic (Nayarit)",-14989,-7167);
+ pad(-1479,10442,48,48,{rect:1,bl:18});keep(-1479,10442,44,44);L('mx_chilpo',"Chilpancingo",-1479,10442,140,g=>{const mg=Merger();floorRect(mg,-1479,10442,G(-1479,10442)+.06,30,30,0,0x8f8476,6,0x887d70);g.add(mg.mesh(A.MAT.conc));church(g,-1479,10442,-0.603,{w:16,l:44,h:15,col:15260872,th:26,dome:12166010})},{far:900});spot('mx_chilpo',"Chilpancingo (Guerrero)",-1479,10406);
+ pad(-3674,11582,48,48,{rect:1,bl:18});keep(-3674,11582,44,44);L('mx_aca',"Acapulco",-3674,11582,140,g=>{const mg=Merger();floorRect(mg,-3674,11582,G(-3674,11582)+.06,30,30,0,0x8f8476,6,0x887d70);g.add(mg.mesh(A.MAT.conc));church(g,-3674,11582,-0.298,{w:16,l:44,h:15,col:15260872,th:26,dome:5939416})},{far:1280});spot('mx_aca',"Acapulco (Guerrero)",-3674,11546);
+ pad(-3094,7409,48,48,{rect:1,bl:18});keep(-3094,7409,44,44);L('mx_taxco',"Taxco",-3094,7409,140,g=>{const mg=Merger();floorRect(mg,-3094,7409,G(-3094,7409)+.06,30,30,0,0x8f8476,6,0x887d70);g.add(mg.mesh(A.MAT.conc));church(g,-3094,7409,-0.276,{w:16,l:44,h:15,col:15245424,th:26,dome:15254362})},{far:900});spot('mx_taxco',"Taxco (Guerrero)",-3094,7373);
+ pad(12144,9634,48,48,{rect:1,bl:18});keep(12144,9634,44,44);L('mx_oax',"Oaxaca",12144,9634,140,g=>{const mg=Merger();floorRect(mg,12144,9634,G(12144,9634)+.06,30,30,0,0x8f8476,6,0x887d70);g.add(mg.mesh(A.MAT.conc));church(g,12144,9634,1.048,{w:16,l:44,h:15,col:10469242,th:26,dome:12166010})},{far:1040});spot('mx_oax',"Oaxaca (Oaxaca)",12144,9598);
+ pad(13492,-360,48,48,{rect:1,bl:18});keep(13492,-360,44,44);L('mx_xal',"Xalapa",13492,-360,140,g=>{const mg=Merger();floorRect(mg,13492,-360,G(13492,-360)+.06,30,30,0,0x8f8476,6,0x887d70);g.add(mg.mesh(A.MAT.conc));church(g,13492,-360,-1.636,{w:16,l:44,h:15,col:15260872,th:26,dome:12166010})},{far:960});spot('mx_xal',"Xalapa (Veracruz)",13492,-396);
+ pad(14829,915,48,48,{rect:1,bl:18});keep(14829,915,44,44);L('mx_ver',"Veracruz",14829,915,140,g=>{const mg=Merger();floorRect(mg,14829,915,G(14829,915)+.06,30,30,0,0x8f8476,6,0x887d70);g.add(mg.mesh(A.MAT.conc));church(g,14829,915,0.043,{w:16,l:44,h:15,col:15921126,th:26,dome:5939416})},{far:1280});spot('mx_ver',"Veracruz (Veracruz)",14829,879);
+ pad(12915,3225,48,48,{rect:1,bl:18});keep(12915,3225,44,44);L('mx_orizaba',"Orizaba",12915,3225,140,g=>{const mg=Merger();floorRect(mg,12915,3225,G(12915,3225)+.06,30,30,0,0x8f8476,6,0x887d70);g.add(mg.mesh(A.MAT.conc));church(g,12915,3225,1.891,{w:16,l:44,h:15,col:15260872,th:26,dome:12166010})},{far:900});spot('mx_orizaba',"Orizaba (Veracruz)",12915,3189);
+ pad(17762,5122,48,48,{rect:1,bl:18});keep(17762,5122,44,44);L('mx_vhsa',"Villahermosa",17762,5122,140,g=>{const mg=Merger();floorRect(mg,17762,5122,G(17762,5122)+.06,30,30,0,0x8f8476,6,0x887d70);g.add(mg.mesh(A.MAT.conc));church(g,17762,5122,1.365,{w:16,l:44,h:15,col:15921126,th:26,dome:10134440})},{far:1120});spot('mx_vhsa',"Villahermosa (Tabasco)",17762,5086);
+ pad(16949,7785,48,48,{rect:1,bl:18});keep(16949,7785,44,44);L('mx_tux',"Tuxtla Gutiérrez",16949,7785,140,g=>{const mg=Merger();floorRect(mg,16949,7785,G(16949,7785)+.06,30,30,0,0x8f8476,6,0x887d70);g.add(mg.mesh(A.MAT.conc));church(g,16949,7785,-3.561,{w:16,l:44,h:15,col:15921126,th:26,dome:12166010})},{far:920});spot('mx_tux',"Tuxtla Gutiérrez (Chiapas)",16949,7749);
+ pad(17365,7585,48,48,{rect:1,bl:18});keep(17365,7585,44,44);L('mx_sancris',"San Cristóbal de las Casas",17365,7585,140,g=>{const mg=Merger();floorRect(mg,17365,7585,G(17365,7585)+.06,30,30,0,0x8f8476,6,0x887d70);g.add(mg.mesh(A.MAT.conc));church(g,17365,7585,-3.463,{w:16,l:44,h:15,col:15909198,th:26,dome:15234618})},{far:900});spot('mx_sancris',"San Cristóbal de las Casas (Chiapas)",17365,7549);
+ pad(18379,5950,48,48,{rect:1,bl:18});keep(18379,5950,44,44);L('mx_palenque',"Palenque",18379,5950,140,g=>{const mg=Merger();floorRect(mg,18379,5950,G(18379,5950)+.06,30,30,0,0x8f8476,6,0x887d70);g.add(mg.mesh(A.MAT.conc));church(g,18379,5950,0.089,{w:16,l:44,h:15,col:15260872,th:26,dome:12166010})},{far:900});spot('mx_palenque',"Palenque (Chiapas)",18379,5914);
+ pad(19453,-837,48,48,{rect:1,bl:18});keep(19453,-837,44,44);L('mx_camp',"Campeche",19453,-837,140,g=>{const mg=Merger();floorRect(mg,19453,-837,G(19453,-837)+.06,30,30,0,0x8f8476,6,0x887d70);g.add(mg.mesh(A.MAT.conc));church(g,19453,-837,-2.644,{w:16,l:44,h:15,col:14207144,th:26,dome:12166010})},{far:900});spot('mx_camp',"Campeche (Campeche)",19453,-873);
+ pad(19989,-5014,48,48,{rect:1,bl:18});keep(19989,-5014,44,44);L('mx_mer',"Mérida",19989,-5014,140,g=>{const mg=Merger();floorRect(mg,19989,-5014,G(19989,-5014)+.06,30,30,0,0x8f8476,6,0x887d70);g.add(mg.mesh(A.MAT.conc));church(g,19989,-5014,-0.885,{w:16,l:44,h:15,col:14207144,th:26,dome:12166010})},{far:1400});spot('mx_mer',"Mérida (Yucatán)",19989,-5050);
+ pad(21264,-5030,48,48,{rect:1,bl:18});keep(21264,-5030,44,44);L('mx_cun',"Cancún",21264,-5030,140,g=>{const mg=Merger();floorRect(mg,21264,-5030,G(21264,-5030)+.06,30,30,0,0x8f8476,6,0x887d70);g.add(mg.mesh(A.MAT.conc));church(g,21264,-5030,0.690,{w:16,l:44,h:15,col:15921126,th:26,dome:5939416})},{far:1200});spot('mx_cun',"Cancún (Quintana Roo)",21264,-5066);
+ pad(21113,-3151,48,48,{rect:1,bl:18});keep(21113,-3151,44,44);L('mx_tulum',"Tulum",21113,-3151,140,g=>{const mg=Merger();floorRect(mg,21113,-3151,G(21113,-3151)+.06,30,30,0,0x8f8476,6,0x887d70);g.add(mg.mesh(A.MAT.conc));church(g,21113,-3151,0.706,{w:16,l:44,h:15,col:15921126,th:26,dome:12166010})},{far:900});spot('mx_tulum',"Tulum (Quintana Roo)",21113,-3187);
+ pad(20744,3506,48,48,{rect:1,bl:18});keep(20744,3506,44,44);L('mx_chet',"Chetumal",20744,3506,140,g=>{const mg=Merger();floorRect(mg,20744,3506,G(20744,3506)+.06,30,30,0,0x8f8476,6,0x887d70);g.add(mg.mesh(A.MAT.conc));church(g,20744,3506,-0.540,{w:16,l:44,h:15,col:15921126,th:26,dome:5939416})},{far:900});spot('mx_chet',"Chetumal (Quintana Roo)",20744,3470);
+ pad(8685,-12020,48,48,{rect:1,bl:18});keep(8685,-12020,44,44);L('mx_tampico',"Tampico",8685,-12020,140,g=>{const mg=Merger();floorRect(mg,8685,-12020,G(8685,-12020)+.06,30,30,0,0x8f8476,6,0x887d70);g.add(mg.mesh(A.MAT.conc));church(g,8685,-12020,-1.702,{w:16,l:44,h:15,col:15260872,th:26,dome:12166010})},{far:1040});spot('mx_tampico',"Tampico (Tamaulipas)",8685,-12056);
+ pad(35,-14364,48,48,{rect:1,bl:18});keep(35,-14364,44,44);L('mx_victoria',"Ciudad Victoria",35,-14364,140,g=>{const mg=Merger();floorRect(mg,35,-14364,G(35,-14364)+.06,30,30,0,0x8f8476,6,0x887d70);g.add(mg.mesh(A.MAT.conc));church(g,35,-14364,-1.047,{w:16,l:44,h:15,col:15260872,th:26,dome:12166010})},{far:900});spot('mx_victoria',"Ciudad Victoria (Tamaulipas)",35,-14400);
+ pad(-5026,-16102,48,48,{rect:1,bl:18});keep(-5026,-16102,44,44);L('mx_mty',"Monterrey",-5026,-16102,140,g=>{const mg=Merger();floorRect(mg,-5026,-16102,G(-5026,-16102)+.06,30,30,0,0x8f8476,6,0x887d70);g.add(mg.mesh(A.MAT.conc));church(g,-5026,-16102,-3.641,{w:16,l:44,h:15,col:14207152,th:26,dome:13215302})},{far:1720});spot('mx_mty',"Monterrey (Nuevo León)",-5026,-16138);
+ pad(-6474,-15549,48,48,{rect:1,bl:18});keep(-6474,-15549,44,44);L('mx_saltillo',"Saltillo",-6474,-15549,140,g=>{const mg=Merger();floorRect(mg,-6474,-15549,G(-6474,-15549)+.06,30,30,0,0x8f8476,6,0x887d70);g.add(mg.mesh(A.MAT.conc));church(g,-6474,-15549,-2.445,{w:16,l:44,h:15,col:13222580,th:26,dome:10134440})},{far:1040});spot('mx_saltillo',"Saltillo (Coahuila)",-6474,-15585);
+ pad(-10419,-14464,48,48,{rect:1,bl:18});keep(-10419,-14464,44,44);L('mx_torreon',"Torreón",-10419,-14464,140,g=>{const mg=Merger();floorRect(mg,-10419,-14464,G(-10419,-14464)+.06,30,30,0,0x8f8476,6,0x887d70);g.add(mg.mesh(A.MAT.conc));church(g,-10419,-14464,-0.755,{w:16,l:44,h:15,col:15260872,th:26,dome:12166010})},{far:1080});spot('mx_torreon',"Torreón (Coahuila)",-10419,-14500);
+ pad(-13152,-11763,48,48,{rect:1,bl:18});keep(-13152,-11763,44,44);L('mx_dgo',"Durango",-13152,-11763,140,g=>{const mg=Merger();floorRect(mg,-13152,-11763,G(-13152,-11763)+.06,30,30,0,0x8f8476,6,0x887d70);g.add(mg.mesh(A.MAT.conc));church(g,-13152,-11763,-1.320,{w:16,l:44,h:15,col:14207152,th:26,dome:12166010})},{far:1040});spot('mx_dgo',"Durango (Durango)",-13152,-11799);
+ pad(-15528,-11302,48,48,{rect:1,bl:18});keep(-15528,-11302,44,44);L('mx_culiacan',"Culiacán",-15528,-11302,140,g=>{const mg=Merger();floorRect(mg,-15528,-11302,G(-15528,-11302)+.06,30,30,0,0x8f8476,6,0x887d70);g.add(mg.mesh(A.MAT.conc));church(g,-15528,-11302,-2.362,{w:16,l:44,h:15,col:15921126,th:26,dome:5939416})},{far:1160});spot('mx_culiacan',"Culiacán (Sinaloa)",-15528,-11338);
+ pad(-15355,-9626,48,48,{rect:1,bl:18});keep(-15355,-9626,44,44);L('mx_mzt',"Mazatlán",-15355,-9626,140,g=>{const mg=Merger();floorRect(mg,-15355,-9626,G(-15355,-9626)+.06,30,30,0,0x8f8476,6,0x887d70);g.add(mg.mesh(A.MAT.conc));church(g,-15355,-9626,-0.309,{w:16,l:44,h:15,col:15921126,th:26,dome:15254362})},{far:1040});spot('mx_mzt',"Mazatlán (Sinaloa)",-15355,-9662);
+ pad(-12052,-15981,48,48,{rect:1,bl:18});keep(-12052,-15981,44,44);L('mx_chih',"Chihuahua",-12052,-15981,140,g=>{const mg=Merger();floorRect(mg,-12052,-15981,G(-12052,-15981)+.06,30,30,0,0x8f8476,6,0x887d70);g.add(mg.mesh(A.MAT.conc));church(g,-12052,-15981,0.193,{w:16,l:44,h:15,col:13218958,th:26,dome:11902840})},{far:1200});spot('mx_chih',"Chihuahua (Chihuahua)",-12052,-16017);
+ pad(-11284,-17826,48,48,{rect:1,bl:18});keep(-11284,-17826,44,44);L('mx_cdjuarez',"Ciudad Juárez",-11284,-17826,140,g=>{const mg=Merger();floorRect(mg,-11284,-17826,G(-11284,-17826)+.06,30,30,0,0x8f8476,6,0x887d70);g.add(mg.mesh(A.MAT.conc));church(g,-11284,-17826,-2.832,{w:16,l:44,h:15,col:15260872,th:26,dome:12166010})},{far:1280});spot('mx_cdjuarez',"Ciudad Juárez (Chihuahua)",-11284,-17862);
+ pad(-16128,-14057,48,48,{rect:1,bl:18});keep(-16128,-14057,44,44);L('mx_hmo',"Hermosillo",-16128,-14057,140,g=>{const mg=Merger();floorRect(mg,-16128,-14057,G(-16128,-14057)+.06,30,30,0,0x8f8476,6,0x887d70);g.add(mg.mesh(A.MAT.conc));church(g,-16128,-14057,-2.136,{w:16,l:44,h:15,col:15921126,th:26,dome:12166010})},{far:1200});spot('mx_hmo',"Hermosillo (Sonora)",-16128,-14093);
+ pad(-18050,-14493,48,48,{rect:1,bl:18});keep(-18050,-14493,44,44);L('mx_tij',"Tijuana",-18050,-14493,140,g=>{const mg=Merger();floorRect(mg,-18050,-14493,G(-18050,-14493)+.06,30,30,0,0x8f8476,6,0x887d70);g.add(mg.mesh(A.MAT.conc));church(g,-18050,-14493,-0.433,{w:16,l:44,h:15,col:15260872,th:26,dome:12166010})},{far:1400});spot('mx_tij',"Tijuana (Baja California)",-18050,-14529);
+ pad(-17341,-15020,48,48,{rect:1,bl:18});keep(-17341,-15020,44,44);L('mx_mexicali',"Mexicali",-17341,-15020,140,g=>{const mg=Merger();floorRect(mg,-17341,-15020,G(-17341,-15020)+.06,30,30,0,0x8f8476,6,0x887d70);g.add(mg.mesh(A.MAT.conc));church(g,-17341,-15020,-1.585,{w:16,l:44,h:15,col:15260872,th:26,dome:12166010})},{far:1040});spot('mx_mexicali',"Mexicali (Baja California)",-17341,-15056);
+ pad(-17678,-9353,48,48,{rect:1,bl:18});keep(-17678,-9353,44,44);L('mx_lapaz',"La Paz",-17678,-9353,140,g=>{const mg=Merger();floorRect(mg,-17678,-9353,G(-17678,-9353)+.06,30,30,0,0x8f8476,6,0x887d70);g.add(mg.mesh(A.MAT.conc));church(g,-17678,-9353,0.861,{w:16,l:44,h:15,col:15921126,th:26,dome:12166010})},{far:900});spot('mx_lapaz',"La Paz (Baja California Sur)",-17678,-9389);
+ pad(-17882,-7796,48,48,{rect:1,bl:18});keep(-17882,-7796,44,44);L('mx_cabo',"Cabo San Lucas",-17882,-7796,140,g=>{const mg=Merger();floorRect(mg,-17882,-7796,G(-17882,-7796)+.06,30,30,0,0x8f8476,6,0x887d70);g.add(mg.mesh(A.MAT.conc));church(g,-17882,-7796,0.644,{w:16,l:44,h:15,col:15921126,th:26,dome:12166010})},{far:900});spot('mx_cabo',"Cabo San Lucas (Baja California Sur)",-17882,-7832);
+ pad(11264,-8615,48,48,{rect:1,bl:18});keep(11264,-8615,44,44);L('mx_tuxpan',"Tuxpan",11264,-8615,140,g=>{const mg=Merger();floorRect(mg,11264,-8615,G(11264,-8615)+.06,30,30,0,0x8f8476,6,0x887d70);g.add(mg.mesh(A.MAT.conc));church(g,11264,-8615,-2.101,{w:16,l:44,h:15,col:15921126,th:26,dome:12166010})},{far:900});spot('mx_tuxpan',"Tuxpan (Veracruz)",11264,-8651);
+ MXL('mxl_qro_0',"Acueducto de Querétaro",-8399,-8051,123,(mg,g)=>{MXB.arches(mg,-8399,-8051,4.719,14,16,22,13214330)});
+ MXL('mxl_qro_1',"Peña de Bernal",-8228,-8309,26,(mg,g)=>{MXB.monolith(mg,-8228,-8309,150,60,9076074)});
+ keep(-8927,-8620,30,30);L('mxl_sma_0',"Parroquia de San Miguel Arcángel",-8927,-8620,90,g=>{church(g,-8927,-8620,-3.120,{w:14,l:40,h:16,col:15305354,th:48,tw:7,dome:14254208})},{far:1100,size:.75});
+ MXL('mxl_gto_0',"Monumento al Pípila",-10257,-8421,26,(mg,g)=>{MXB.statue(mg,-10257,-8421,28,9080711,8)});
+ MXL('mxl_gto_1',"Teatro Juárez",-10177,-8576,26,(mg,g)=>{MXB.temple(mg,-10177,-8576,5.730,30,40,18,6257228,8)});
+ MXL('mxl_leon_0',"Arco de la Calzada",-10832,-8324,26,(mg,g)=>{MXB.arch1(mg,-10832,-8324,2.140,30,24,14267530)});
+ pad(-11154,-8079,66,52,{bl:20});keep(-11154,-8079,64,50);L('mxl_leon_1',"Estadio León",-11154,-8079,120,g=>{stadium(g,-11154,-8079,56,42,15,1)},{far:1400,size:.7});
+ MXL('mxl_slp_0',"Caja del Agua",-8377,-11391,26,(mg,g)=>{MXB.temple(mg,-8377,-11391,3.743,20,20,12,13218958,4)});
+ pad(-11585,-9870,34,34,{bl:16});keep(-11585,-9870,32,32);L('mxl_ags_0',"Plaza de Toros Monumental (Feria de San Marcos)",-11585,-9870,90,g=>{stadium(g,-11585,-9870,28,28,11,1)},{far:900,size:.7});
+ L('mxl_zac_0',"Teleférico de La Bufa",-11010,-11108,210,g=>{const mg=Merger();MXB.cable(mg,-11010,-11108,2.571,60);g.add(mg.mesh(A.MAT.conc))},{far:1500,size:.7});
+ MXL('mxl_gdl_0',"Arcos Vallarta (Los Arcos)",-14013,-6021,26,(mg,g)=>{MXB.arch1(mg,-14013,-6021,4.973,40,30,13218958)});
+ MXL('mxl_gdl_1',"Glorieta Minerva",-13734,-6288,26,(mg,g)=>{MXB.statue(mg,-13734,-6288,22,7305834,12)});
+ pad(-13317,-5835,74,58,{bl:20});keep(-13317,-5835,72,56);L('mxl_gdl_2',"Estadio Jalisco",-13317,-5835,120,g=>{stadium(g,-13317,-5835,64,48,18,1)},{far:1400,size:.7});
+ L('mxl_tequila_0',"Campos de agave azul",-14399,-6304,90,g=>{const mg=Merger();MXB.agave(mg,-14399,-6304,120);g.add(mg.mesh(A.MAT.conc))},{far:1500,size:.7});
+ MXL('mxl_pv_0',"Los Arcos del Malecón",-15990,-5217,22,(mg,g)=>{MXB.arches(mg,-15990,-5217,4.565,4,10,9,14208960)});
+ keep(-15551,-5315,30,30);L('mxl_pv_1',"Parroquia de Guadalupe (la corona)",-15551,-5315,90,g=>{church(g,-15551,-5315,-1.095,{w:14,l:38,h:14,col:15921126,th:34,tw:8,dome:15254362})},{far:1100,size:.75});
+ MXL('mxl_mor_0',"Acueducto de Morelia",-11219,-1182,184,(mg,g)=>{MXB.arches(mg,-11219,-1182,4.601,24,14,16,12028266)});
+ MXL('mxl_patz_0',"Monumento a Morelos (Janitzio)",-11880,380,26,(mg,g)=>{MXB.statue(mg,-11880,380,40,9345674,4)});
+ MXL('mxl_col_0',"Los perritos de Colima",-14415,636,26,(mg,g)=>{MXB.statue(mg,-14415,636,8,11827007,2)});
+ MXL('mxl_manz_0',"Pez Vela de Manzanillo",-15522,1248,26,(mg,g)=>{MXB.pezvela(mg,-15522,1248,4.315)});
+ MXL('mxl_tepic_0',"Casa Fenelón",-15157,-7211,26,(mg,g)=>{MXB.temple(mg,-15157,-7211,4.522,26,30,14,14208960,6)});
+ MXL('mxl_aca_0',"Costera de Acapulco (hoteles)",-3728,11766,216,(mg,g)=>{MXB.towers(mg,-3728,11766,2.906,9,40,95,15262420)});
+ MXL('mxl_aca_1',"La Quebrada (los clavadistas)",-3707,11853,26,(mg,g)=>{MXB.cliff(mg,-3707,11853)});
+ keep(-3103,7407,30,30);L('mxl_taxco_0',"Santa Prisca",-3103,7407,90,g=>{church(g,-3103,7407,-1.846,{w:14,l:42,h:16,col:15245424,th:40,tw:8,dome:15254362})},{far:1100,size:.75});
+ MXL('mxl_chilpo_0',"Monumento a Vicente Guerrero",-1638,10478,26,(mg,g)=>{MXB.statue(mg,-1638,10478,16,9080711,6)});
+ keep(12219,9804,30,30);L('mxl_oax_0',"Templo de Santo Domingo",12219,9804,90,g=>{church(g,12219,9804,-2.094,{w:18,l:56,h:18,col:10469242,th:30,tw:9,dome:12166010})},{far:1100,size:.75});
+ MXL('mxl_oax_1',"Monte Albán",11895,10067,80,(mg,g)=>{MXB.pyrs(mg,11895,10067,4,60,18)});
+ MXL('mxl_oax_2',"Árbol del Tule",11812,9570,26,(mg,g)=>{MXB.tree(mg,11812,9570,22)});
+ MXL('mxl_xal_0',"Museo de Antropología de Xalapa",13340,-480,26,(mg,g)=>{MXB.temple(mg,13340,-480,4.777,60,40,16,15262940,10)});
+ MXL('mxl_ver_0',"San Juan de Ulúa",15147,266,49,(mg,g)=>{MXB.fort(mg,15147,266,70,10127986)});
+ MXL('mxl_ver_1',"Faro Venustiano Carranza",14540,927,26,(mg,g)=>{MXB.lighthouse(mg,14540,927,32)});
+ MXL('mxl_orizaba_0',"Palacio de Hierro de Orizaba",13063,3292,26,(mg,g)=>{MXB.temple(mg,13063,3292,1.250,30,24,14,11581631,6)});
+ MXL('mxl_vhsa_0',"Cabezas olmecas (Parque La Venta)",17935,5270,26,(mg,g)=>{MXB.heads(mg,17935,5270,3)});
+ MXL('mxl_tux_0',"Parque de la Marimba",17119,7674,26,(mg,g)=>{MXB.temple(mg,17119,7674,6.703,40,40,12,15262940,8)});
+ keep(17375,7588,30,30);L('mxl_sancris_0',"Catedral de San Cristóbal",17375,7588,90,g=>{church(g,17375,7588,-5.034,{w:14,l:40,h:14,col:15909198,th:22,tw:8,dome:15234618})},{far:1100,size:.75});
+ MXL('mxl_palenque_0',"Templo de las Inscripciones (Palenque)",18293,6218,26,(mg,g)=>{MXB.pyr(mg,18293,6218,46,22,8,12170146,11051666)});
+ MXL('mxl_camp_0',"Baluartes y murallas de Campeche",18953,-1068,36,(mg,g)=>{MXB.fort(mg,18953,-1068,52,10719864)});
+ MXL('mxl_mer_0',"Monumento a la Patria",19765,-4973,26,(mg,g)=>{MXB.temple(mg,19765,-4973,4.026,40,8,14,13218958,8)});
+ keep(19780,-5270,30,30);L('mxl_mer_1',"Catedral de Mérida",19780,-5270,90,g=>{church(g,19780,-5270,-5.597,{w:18,l:52,h:18,col:14207144,th:30,tw:8,dome:12166010})},{far:1100,size:.75});
+ MXL('mxl_cun_0',"Zona Hotelera de Cancún",21624,-4835,288,(mg,g)=>{MXB.towers(mg,21624,-4835,1.844,12,30,80,15921126)});
+ MXL('mxl_tulum_0',"El Castillo de Tulum",21646,-3238,26,(mg,g)=>{MXB.temple(mg,21646,-3238,1.319,20,14,9,12563610,4)});
+ MXL('mxl_chet_0',"Monumento al Mestizaje",20572,3578,26,(mg,g)=>{MXB.statue(mg,20572,3578,14,9080711,4)});
+ L('mxl_tampico_0',"Puente Tampico",8541,-12151,240,g=>{const mg=Merger();MXB.bridge(mg,8541,-12151,4.844);g.add(mg.mesh(A.MAT.conc))},{far:1500,size:.7});
+ MXL('mxl_victoria_0',"Palacio de Gobierno de Tamaulipas",-132,-14394,26,(mg,g)=>{MXB.temple(mg,-132,-14394,4.188,40,24,14,14208960,8)});
+ MXL('mxl_mty_0',"Faro del Comercio (Macroplaza)",-4863,-16172,26,(mg,g)=>{box(mg,-4863,-16172,G(-4863,-16172)-1,12,71,2.4,13656366,-6.782)});
+ pad(-4561,-15849,76,60,{bl:20});keep(-4561,-15849,74,58);L('mxl_mty_1',"Estadio BBVA",-4561,-15849,120,g=>{stadium(g,-4561,-15849,66,50,20,1)},{far:1400,size:.7});
+ MXL('mxl_mty_2',"Torres de San Pedro",-5054,-15821,144,(mg,g)=>{MXB.towers(mg,-5054,-15821,9.924,6,90,170,10466500)});
+ keep(-6466,-15555,30,30);L('mxl_saltillo_0',"Catedral de Saltillo",-6466,-15555,90,g=>{church(g,-6466,-15555,-4.016,{w:16,l:48,h:16,col:13222580,th:36,tw:8,dome:10134440})},{far:1100,size:.75});
+ MXL('mxl_torreon_0',"Cristo de las Noas",-10616,-14416,26,(mg,g)=>{MXB.statue(mg,-10616,-14416,22,15921128,10)});
+ keep(-13155,-11773,30,30);L('mxl_dgo_0',"Catedral de Durango",-13155,-11773,90,g=>{church(g,-13155,-11773,-2.891,{w:18,l:52,h:18,col:14207152,th:34,tw:8,dome:12166010})},{far:1100,size:.75});
+ keep(-15521,-11309,30,30);L('mxl_culiacan_0',"Catedral de Culiacán",-15521,-11309,90,g=>{church(g,-15521,-11309,-3.933,{w:16,l:46,h:16,col:15921126,th:34,tw:8,dome:5939416})},{far:1100,size:.75});
+ MXL('mxl_mzt_0',"El Faro de Mazatlán (Cerro del Crestón)",-15847,-9605,26,(mg,g)=>{MXB.lighthouse(mg,-15847,-9605,20)});
+ MXL('mxl_mzt_1',"Monumento a la Mujer Mazatleca",-15650,-9720,26,(mg,g)=>{MXB.statue(mg,-15650,-9720,10,9080711,5)});
+ keep(-12061,-15979,30,30);L('mxl_chih_0',"Catedral de Chihuahua",-12061,-15979,90,g=>{church(g,-12061,-15979,-1.377,{w:18,l:52,h:18,col:13218958,th:38,tw:8,dome:11902840})},{far:1100,size:.75});
+ MXL('mxl_cdjuarez_0',"Monumento X (Plaza de la Mexicanidad)",-11240,-18050,26,(mg,g)=>{MXB.bigx(mg,-11240,-18050,5.974,60,0xc0392b)});
+ L('mxl_hmo_0',"Sahuaros del desierto de Sonora",-16230,-14251,90,g=>{const mg=Merger();MXB.cactus(mg,-16230,-14251,80);g.add(mg.mesh(A.MAT.conc))},{far:1500,size:.7});
+ MXL('mxl_tij_0',"Arco Monumental de Tijuana",-18200,-14431,26,(mg,g)=>{MXB.arch1(mg,-18200,-14431,3.574,40,36,13225168)});
+ L('mxl_tij_1',"La línea (frontera con EE. UU.)",-18422,-14665,495,g=>{const mg=Merger();MXB.wall(mg,-18422,-14665,5.145);g.add(mg.mesh(A.MAT.conc))},{far:1500,size:.7});
+ MXL('mxl_mexicali_0',"Centro Cívico de Mexicali",-17489,-15132,26,(mg,g)=>{MXB.temple(mg,-17489,-15132,4.726,30,30,12,14208960,6)});
+ MXL('mxl_lapaz_0',"Malecón de La Paz",-17325,-9354,26,(mg,g)=>{MXB.statue(mg,-17325,-9354,6,9080711,2)});
+ L('mxl_cabo_0',"El Arco de Cabo San Lucas",-18053,-7436,90,g=>{const mg=Merger();MXB.rockarch(mg,-18053,-7436,3.418);g.add(mg.mesh(A.MAT.conc))},{far:1500,size:.7});
+ MXL('mxl_tuxpan_0',"Casa de Fidel Castro (Tuxpan)",11216,-8770,26,(mg,g)=>{MXB.temple(mg,11216,-8770,5.242,18,14,10,15262940,4)});
+ MXL('chichen','Chichén Itzá (El Castillo de Kukulkán)',20588,-4760,120,(mg,g)=>{MXB.pyr(mg,20588,-4760,56,24,9,0xb8b0a0,0xa8a090);MXB.temple(mg,20658,-4720,0,40,26,9,0xb0a894,8);box(mg,20528,-4830,G(20528,-4830)-1,90,8,6,0xa8a090,0);box(mg,20528,-4800,G(20528,-4800)-1,90,8,6,0xa8a090,0)},{far:2600,size:.9});spot('chichen','Chichén Itzá',20588,-4690);
+ L('mar0',null,12200,-12500,3000,g=>{const m=new THREE.Mesh(new THREE.CircleGeometry(3140,64),new THREE.MeshPhongMaterial({color:0x2f86a8,shininess:90,specular:0x99ccff,transparent:true,opacity:.92}));m.rotation.x=-Math.PI/2;m.position.set(12200+OX,-2,-12500+OZ);g.add(m)},{far:15000,label:false});
+ L('mar1',null,17000,-6600,2900,g=>{const m=new THREE.Mesh(new THREE.CircleGeometry(3040,64),new THREE.MeshPhongMaterial({color:0x2f86a8,shininess:90,specular:0x99ccff,transparent:true,opacity:.92}));m.rotation.x=-Math.PI/2;m.position.set(17000+OX,-2,-6600+OZ);g.add(m)},{far:14900,label:false});
+ L('mar2',null,16500,-1800,2500,g=>{const m=new THREE.Mesh(new THREE.CircleGeometry(2640,64),new THREE.MeshPhongMaterial({color:0x2f86a8,shininess:90,specular:0x99ccff,transparent:true,opacity:.92}));m.rotation.x=-Math.PI/2;m.position.set(16500+OX,-2,-1800+OZ);g.add(m)},{far:14500,label:false});
+ L('mar3',null,24600,-4000,3000,g=>{const m=new THREE.Mesh(new THREE.CircleGeometry(3140,64),new THREE.MeshPhongMaterial({color:0x2f86a8,shininess:90,specular:0x99ccff,transparent:true,opacity:.92}));m.rotation.x=-Math.PI/2;m.position.set(24600+OX,-2,-4000+OZ);g.add(m)},{far:15000,label:false});
+ L('mar4',null,23800,3000,2800,g=>{const m=new THREE.Mesh(new THREE.CircleGeometry(2940,64),new THREE.MeshPhongMaterial({color:0x2f86a8,shininess:90,specular:0x99ccff,transparent:true,opacity:.92}));m.rotation.x=-Math.PI/2;m.position.set(23800+OX,-2,3000+OZ);g.add(m)},{far:14800,label:false});
+ L('mar5',null,-3000,14800,3000,g=>{const m=new THREE.Mesh(new THREE.CircleGeometry(3140,64),new THREE.MeshPhongMaterial({color:0x2f86a8,shininess:90,specular:0x99ccff,transparent:true,opacity:.92}));m.rotation.x=-Math.PI/2;m.position.set(-3000+OX,-2,14800+OZ);g.add(m)},{far:15000,label:false});
+ L('mar6',null,-18500,2500,3200,g=>{const m=new THREE.Mesh(new THREE.CircleGeometry(3340,64),new THREE.MeshPhongMaterial({color:0x2f86a8,shininess:90,specular:0x99ccff,transparent:true,opacity:.92}));m.rotation.x=-Math.PI/2;m.position.set(-18500+OX,-2,2500+OZ);g.add(m)},{far:15200,label:false});
+ L('mar7',null,-18800,-4800,2800,g=>{const m=new THREE.Mesh(new THREE.CircleGeometry(2940,64),new THREE.MeshPhongMaterial({color:0x2f86a8,shininess:90,specular:0x99ccff,transparent:true,opacity:.92}));m.rotation.x=-Math.PI/2;m.position.set(-18800+OX,-2,-4800+OZ);g.add(m)},{far:14800,label:false});
+ L('mar8',null,-18300,-6000,1200,g=>{const m=new THREE.Mesh(new THREE.CircleGeometry(1340,64),new THREE.MeshPhongMaterial({color:0x2f86a8,shininess:90,specular:0x99ccff,transparent:true,opacity:.92}));m.rotation.x=-Math.PI/2;m.position.set(-18300+OX,-2,-6000+OZ);g.add(m)},{far:13200,label:false});
+ L('mar9',null,-16600,-8000,700,g=>{const m=new THREE.Mesh(new THREE.CircleGeometry(840,64),new THREE.MeshPhongMaterial({color:0x2f86a8,shininess:90,specular:0x99ccff,transparent:true,opacity:.92}));m.rotation.x=-Math.PI/2;m.position.set(-16600+OX,-2,-8000+OZ);g.add(m)},{far:12700,label:false});
+ L('mar10',null,-16600,-9500,700,g=>{const m=new THREE.Mesh(new THREE.CircleGeometry(840,64),new THREE.MeshPhongMaterial({color:0x2f86a8,shininess:90,specular:0x99ccff,transparent:true,opacity:.92}));m.rotation.x=-Math.PI/2;m.position.set(-16600+OX,-2,-9500+OZ);g.add(m)},{far:12700,label:false});
+ L('mar11',null,-16600,-11000,700,g=>{const m=new THREE.Mesh(new THREE.CircleGeometry(840,64),new THREE.MeshPhongMaterial({color:0x2f86a8,shininess:90,specular:0x99ccff,transparent:true,opacity:.92}));m.rotation.x=-Math.PI/2;m.position.set(-16600+OX,-2,-11000+OZ);g.add(m)},{far:12700,label:false});
+ L('mar12',null,-16650,-12500,700,g=>{const m=new THREE.Mesh(new THREE.CircleGeometry(840,64),new THREE.MeshPhongMaterial({color:0x2f86a8,shininess:90,specular:0x99ccff,transparent:true,opacity:.92}));m.rotation.x=-Math.PI/2;m.position.set(-16650+OX,-2,-12500+OZ);g.add(m)},{far:12700,label:false});
+ L('mar13',null,-20500,-11000,2000,g=>{const m=new THREE.Mesh(new THREE.CircleGeometry(2140,64),new THREE.MeshPhongMaterial({color:0x2f86a8,shininess:90,specular:0x99ccff,transparent:true,opacity:.92}));m.rotation.x=-Math.PI/2;m.position.set(-20500+OX,-2,-11000+OZ);g.add(m)},{far:14000,label:false});
+ L('mar14',null,-20500,-14500,2000,g=>{const m=new THREE.Mesh(new THREE.CircleGeometry(2140,64),new THREE.MeshPhongMaterial({color:0x2f86a8,shininess:90,specular:0x99ccff,transparent:true,opacity:.92}));m.rotation.x=-Math.PI/2;m.position.set(-20500+OX,-2,-14500+OZ);g.add(m)},{far:14000,label:false});
+ L('mar15',null,-11900,350,420,g=>{const m=new THREE.Mesh(new THREE.CircleGeometry(560,64),new THREE.MeshPhongMaterial({color:0x3f7f88,shininess:90,specular:0x99ccff,transparent:true,opacity:.92}));m.rotation.x=-Math.PI/2;m.position.set(-11900+OX,-2,350+OZ);g.add(m)},{far:12420,label:false});
+ A.LABELS.push(["QUERÉTARO",-8230,-8810,1.15],["GUANAJUATO",-8930,-9180,1.15],["SAN LUIS POTOSÍ",-8310,-12230,1.15],["AGUASCALIENTES",-11390,-10490,1.15],["ZACATECAS",-11140,-11890,1.15],["JALISCO",-13820,-6950,1.15],["MICHOACÁN",-11060,-1960,1.15],["COLIMA",-14510,-20,1.15],["NAYARIT",-15010,-7820,1.15],["GUERRERO",-1570,9860,1.15],["OAXACA",12090,9050,1.15],["VERACRUZ",13500,-1110,1.15],["TABASCO",17740,4510,1.15],["CHIAPAS",17050,7210,1.15],["CAMPECHE",19550,-1490,1.15],["YUCATÁN",19920,-5960,1.15],["QUINTANA ROO",21180,-5720,1.15],["TAMAULIPAS",8700,-12810,1.15],["NUEVO LEÓN",-4930,-17070,1.15],["COAHUILA",-6390,-16300,1.15],["DURANGO",-13180,-12550,1.15],["SINALOA",-15450,-12120,1.15],["CHIHUAHUA",-12160,-16720,1.15],["SONORA",-16070,-14910,1.15],["BAJA CALIFORNIA",-18150,-15400,1.15],["BAJA CALIFORNIA SUR",-17750,-9850,1.15]);
+ /* ===== ESTADO DE MÉXICO (V5.705) ===== */
+ /* Teotihuacán: Calzada de los Muertos, Pirámide del Sol, Pirámide de la Luna y la Ciudadela */
+ pad(3100,-3170,60,420,{rect:1,bl:30});keep(3100,-3170,50,410);pad(3230,-3200,95,95,{rect:1,bl:30});keep(3230,-3200,90,90);pad(3100,-3640,70,70,{rect:1,bl:24});keep(3100,-3640,64,64);pad(3100,-2730,80,60,{rect:1,bl:24});keep(3100,-2730,74,54);
+ L('teotihuacan','Teotihuacán (zona arqueológica)',3150,-3170,600,g=>{const mg=Merger();const y0=G(3100,-3170)+.05;floorRect(mg,3100,-3170,y0,40,820,0,0x9c8a72,0,0x9c8a72);
+   const pyr=(u,v,b,H,n,c)=>{const y=G(u,v);for(let i=0;i<n;i++){const s=b*(1-i/n*.78),hh=H/n;box(mg,u,v,y+i*hh,s,hh,s,c,0)}box(mg,u,v+b*.38,y,b*.16,H*.92,b*.5,0x8d7a62,0)};
+   pyr(3230,-3200,170,62,5,0x8a7660);pyr(3100,-3640,120,42,4,0x86735e);
+   box(mg,3100,-2730,G(3100,-2730),140,7,100,0x8a7862,0);box(mg,3100,-2745,G(3100,-2745)+7,40,14,40,0x8a7660,0);
+   for(let i=0;i<8;i++){const v=-2880-i*90;for(const s of [-1,1])box(mg,3100+s*34,v,G(3100+s*34,v),18,5+((i*7)%4),18,0x8f7c66,0)}
+   g.add(mg.mesh(A.MAT.conc))},{far:3000,size:1.3});
+ spot('teotihuacan','Teotihuacán (las Pirámides)',3100,-2850);
+ /* Torres de Satélite, a un lado del Periférico Norte */
+ L('satelite','Torres de Satélite',-1480,-1180,200,g=>{const q=onRoadS('peri',-1480,-1180);const hw=V.halfW(A.road('peri'))+40;const u=q.u+q.nx*hw,v=q.v+q.nz*hw;const mg=Merger();const y=G(u,v);
+   const T=[[52,0xc0392b,-14,0,.3],[50,0xf1c40f,-6,9,1.1],[37,0x2e6fbf,4,-6,2.2],[35,0xf4f1e8,11,7,.6],[30,0xd98b2b,18,-2,1.7]];for(const [H,c,du,dv,a] of T){box(mg,u+du,v+dv,y,9,H,3,c,a);box(mg,u+du+Math.cos(a+1.05)*2.4,v+dv-Math.sin(a+1.05)*2.4,y,9,H,3,c,a+1.05)}
+   g.add(mg.mesh(A.MAT.conc))},{far:2200,size:1});
+ spot('satelite','Torres de Satélite',-1480,-1180);
+ /* Toluca: Portales, Catedral, Cosmovitral y la Bombonera */
+ pad(-5600,2100,60,60,{rect:1,bl:20});keep(-5600,2100,52,52);
+ L('toluca','Toluca',-5600,2100,120,g=>{const mg=Merger();const y=G(-5600,2100)+.06;floorRect(mg,-5600,2100,y,40,40,0,0x8f8476,6,0x887d70);g.add(mg.mesh(A.MAT.conc));
+   church(g,-5600,2040,0,{w:20,l:56,h:20,col:0xd8cfc0,th:32,dome:0x9aa3a8});const F=Fac();F.box(-5660,2140,G(-5660,2140)-.3,18,10,90,0,0xc9a06a);F.box(-5540,2140,G(-5540,2140)-.3,18,10,90,0,0xc9a06a);F.add(g)},{far:900});
+ keep(-5480,2160,40,24);L('cosmovitral','Cosmovitral',-5480,2160,60,g=>{const mg=Merger();const y=G(-5480,2160);box(mg,-5480,2160,y,70,18,32,0x3a6fb0,0);box(mg,-5480,2160,y+18,72,1.2,34,0x6b5b45,0);g.add(mg.mesh(A.MAT.conc))},{label:false});
+ L('bombonera','Estadio Nemesio Díez (la Bombonera)',-5800,2300,90,g=>{stadium(g,-5800,2300,58,44,16,1)},{size:.75});
+ spot('toluca','Toluca (centro)',-5600,2160);
+ /* Texcoco */
+ pad(3500,-200,40,40,{rect:1,bl:16});keep(3500,-200,34,34);
+ L('texcoco','Texcoco',3500,-200,80,g=>{const mg=Merger();const y=G(3500,-200)+.06;floorRect(mg,3500,-200,y,26,26,0,0x8f8476,4,0x887d70);g.add(mg.mesh(A.MAT.conc));church(g,3555,-200,-Math.PI/2,{w:14,l:40,h:14,col:0xe2cfa6,th:22,dome:0xc9a646})},{far:600});
+ spot('texcoco','Texcoco (centro)',3500,-170);
+ /* ===== HIDALGO ===== */
+ /* Pachuca: el Reloj Monumental, el Cristo Rey en su cerro y el estadio de los Tuzos */
+ pad(4000,-6550,50,50,{rect:1,bl:18});keep(4000,-6550,44,44);
+ L('pachuca','Pachuca',4000,-6550,120,g=>{const mg=Merger();const y=G(4000,-6550)+.06;floorRect(mg,4000,-6550,y,32,32,0,0x8f8476,6,0x887d70);
+   box(mg,4000,-6550,y,10,6,10,0xd8d2c4,0);box(mg,4000,-6550,y+6,7,26,7,0xece6d8,0);for(const [du,dv,a] of [[0,-3.6,0],[0,3.6,0],[3.6,0,Math.PI/2],[-3.6,0,Math.PI/2]])box(mg,4000+du,-6550+dv,y+25,4.2,4.2,.4,0xfaf7ee,a);
+   box(mg,4000,-6550,y+32,8,1.2,8,0xb3a68f,0);cyl(mg,4000,-6550,y+33,2.6,5,0xd9cfbd);g.add(mg.mesh(A.MAT.conc))},{far:1200,size:.9});
+ L('cristorey_pachuca','Cristo Rey (Pachuca)',4330,-6760,120,g=>{const mg=Merger();const y=G(4330,-6760);cyl(mg,4330,-6760,y,7,8,0xb9b2a5);box(mg,4330,-6760,y+8,5,22,3.6,0xf2efe8,0);box(mg,4330,-6760,y+22,19,3,3,0xf2efe8,0);cyl(mg,4330,-6760,y+30,1.6,3.4,0xf2efe8);g.add(mg.mesh(A.MAT.conc))},{far:2000,size:.8});
+ L('estadiohidalgo','Estadio Hidalgo',3720,-6300,90,g=>{stadium(g,3720,-6300,56,42,15,1)},{size:.7});
+ spot('pachuca','Pachuca (Reloj Monumental)',4000,-6520);
+ /* ===== MORELOS ===== */
+ /* Cuernavaca: Palacio de Cortés y Catedral */
+ pad(-1050,6300,50,50,{rect:1,bl:18});keep(-1050,6300,44,44);
+ L('cuernavaca','Cuernavaca',-1050,6300,120,g=>{const mg=Merger();const y=G(-1050,6300)+.06;floorRect(mg,-1050,6300,y,30,30,0,0x8f8476,6,0x887d70);
+   const yp=G(-1050,6240);box(mg,-1050,6240,yp,64,16,22,0xa8987e,0);for(let i=-3;i<=3;i++)box(mg,-1050+i*8,6228.5,yp+4,4,8,.6,0x5a4c3c,0);box(mg,-1084,6240,yp,10,22,22,0xa08f75,0);
+   g.add(mg.mesh(A.MAT.conc));church(g,-1100,6380,0,{w:14,l:44,h:15,col:0xd7c8a8,th:24,dome:0xa79670})},{far:900});
+ spot('cuernavaca','Cuernavaca (Palacio de Cortés)',-1050,6330);
+ /* Tepoztlán y la pirámide del Tepozteco en lo alto del cerro */
+ pad(300,5950,34,34,{rect:1,bl:14});keep(300,5950,28,28);
+ L('tepoz','Tepoztlán',300,5950,70,g=>{const mg=Merger();const y=G(300,5950)+.06;floorRect(mg,300,5950,y,20,20,0,0x8f8476,4,0x887d70);g.add(mg.mesh(A.MAT.conc));church(g,345,5950,-Math.PI/2,{w:12,l:36,h:12,col:0xcfc2a8,th:18,dome:0xb8a888})},{far:450});
+ L('tepozteco','El Tepozteco',380,5780,90,g=>{const mg=Merger();const y=G(380,5780)-1;box(mg,380,5780,y,16,4,16,0x7d6f5c,0);box(mg,380,5780,y+4,12,4,12,0x7a6b58,0);box(mg,380,5780,y+8,7,4,7,0x75664f,0);g.add(mg.mesh(A.MAT.conc))},{far:1600,size:.8});
+ spot('tepoz','Tepoztlán',300,5980);
+ /* letreros de bienvenida */
+ for(const [id,road,u,v,t] of [['bvtol','mextol',-4800,1900,'BIENVENIDOS A TOLUCA'],['bvpach','mexpach',3650,-5800,'BIENVENIDOS A PACHUCA · HIDALGO'],['bvcue','mexcue',-850,5700,'BIENVENIDOS A MORELOS · CUERNAVACA'],['bvteo','piramides',2500,-3110,'ZONA ARQUEOLÓGICA DE TEOTIHUACÁN']])
+  L(id,null,u,v,20,g=>{const q=onRoadS(road,u,v);const hw=V.halfW(A.road(road))+5;const uu=q.u+q.nx*hw,vv=q.v+q.nz*hw;const s=sign(t,10,2.6,'#f2efe6','#1f5a8a');place(s,uu,G(uu,vv)+3,vv,-Math.atan2(q.tz,q.tx)+Math.PI/2);g.add(s)},{label:false});
+ A.LABELS.push(['ESTADO DE MÉXICO',-4200,600,1.1],['HIDALGO',3600,-5600,1.1],['MORELOS',-300,6900,1.1],['Nevado de Toluca',-7000,3500,.9]);
  /* entradas: «Bienvenidos» de Tlaxcala y Puebla */
  L('bvtlax',null,9400,1560,20,g=>{const q=onRoadS('tlaxcala',9400,1560);const hw=V.halfW(A.road('tlaxcala'))+5;const u=q.u+q.nx*hw,v=q.v+q.nz*hw;const s=sign('BIENVENIDOS A TLAXCALA',10,2.6,'#f2efe6','#8a5a1f');place(s,u,G(u,v)+3,v,-Math.atan2(q.tz,q.tx)+Math.PI/2);g.add(s)},{label:false});
  /* nombres de barrios y ciudades en el mapa grande */
@@ -26077,26 +26504,26 @@ const GPS625=(()=>{
  let DEST=null,ROUTE=null,lastCalc=0;
  function route(){try{build();if(!DEST||!N)return;const pu=P.x-V.OX,pv=P.z-V.OZ;const py=(DRV&&DRV.k)?DRV.k.g.position.y:P.y;const a=nearest(pu,pv,py),b=nearest(DEST.u,DEST.v,null);const path=dijkstra(a,b);
    ROUTE=path?[[pu,pv]].concat(path.map(i=>[N[i].u,N[i].v])).concat([[DEST.u,DEST.v]]):[[pu,pv],[DEST.u,DEST.v]];M.routes++;lastCalc=performance.now()}catch(e){err('ruta',e)}}
- function setDest(u,v,name){DEST={u,v,name:name||'Destino'};route();hud();try{toast('🎯 GPS: '+DEST.name)}catch(_){}}
+ function setDest(u,v,name,obj){DEST={u,v,name:name||'Destino',obj:obj!==false};/* V5.701: las misiones marcan ruta amarilla; solo lo que tú escoges es azul */route();hud();if(!obj)try{toast('🎯 GPS: '+DEST.name)}catch(_){}}
  function clear(){DEST=null;ROUTE=null;hud()}
  function left(){if(!ROUTE)return 0;let L=0;for(let i=1;i<ROUTE.length;i++)L+=Math.hypot(ROUTE[i][0]-ROUTE[i-1][0],ROUTE[i][1]-ROUTE[i-1][1]);return L}
  /* letrero de arriba */
  let el=null;function hud(){if(!el){el=document.createElement('div');el.id='gps625';el.style.cssText='position:fixed;top:calc(8px + env(safe-area-inset-top,0px));left:50%;transform:translateX(-50%);background:#0b2f3acc;color:#e9fbff;font:600 13px system-ui;padding:5px 12px;border-radius:12px;z-index:55;display:none;pointer-events:none;border:1px solid #38e1f5aa';document.body.appendChild(el)}
-  if(!DEST||!V.inW(P.x,P.z)){el.style.display='none';return}const L=left();el.textContent='🎯 '+DEST.name+' · '+(L>950?(L/1000*5.3).toFixed(1)+' km':Math.round(L*5.3/10)*10+' m');el.style.display='block'}
+  if(!DEST||DEST.obj||!V.inW(P.x,P.z)){el.style.display='none';return}const L=left();el.textContent='🎯 '+DEST.name+' · '+(L>950?(L/1000*5.3).toFixed(1)+' km':Math.round(L*5.3/10)*10+' m');el.style.display='block'}
  /* dibujar la ruta en minimapa y mapa grande */
- V.DRAWH.push((ctx,v,X,Y)=>{if(!ROUTE)return;ctx.save();ctx.lineCap='round';ctx.lineJoin='round';ctx.beginPath();ROUTE.forEach((p,i)=>i?ctx.lineTo(X(p[0]+V.OX),Y(p[1]+V.OZ)):ctx.moveTo(X(p[0]+V.OX),Y(p[1]+V.OZ)));ctx.strokeStyle='#0b2f3a';ctx.lineWidth=Math.max(5,9*v.s);ctx.stroke();ctx.strokeStyle='#38e1f5';ctx.lineWidth=Math.max(3,6*v.s);ctx.stroke();
-  const d=ROUTE[ROUTE.length-1];ctx.fillStyle='#ff4d6d';ctx.beginPath();ctx.arc(X(d[0]+V.OX),Y(d[1]+V.OZ),v.mini?5:8,0,7);ctx.fill();ctx.strokeStyle='#fff';ctx.lineWidth=2;ctx.stroke();ctx.restore()});
+ V.DRAWH.push((ctx,v,X,Y)=>{if(!ROUTE)return;ctx.save();ctx.lineCap='round';ctx.lineJoin='round';ctx.beginPath();ROUTE.forEach((p,i)=>i?ctx.lineTo(X(p[0]+V.OX),Y(p[1]+V.OZ)):ctx.moveTo(X(p[0]+V.OX),Y(p[1]+V.OZ)));const ob=DEST&&DEST.obj;ctx.strokeStyle=ob?'#3a2a05':'#0b2f3a';ctx.lineWidth=Math.max(5,9*v.s);ctx.stroke();ctx.strokeStyle=ob?'#ffcc33':'#38e1f5';ctx.lineWidth=Math.max(3,6*v.s);ctx.stroke();
+  const d=ROUTE[ROUTE.length-1];ctx.fillStyle=ob?'#ffcc33':'#ff4d6d';ctx.beginPath();ctx.arc(X(d[0]+V.OX),Y(d[1]+V.OZ),v.mini?5:8,0,7);ctx.fill();ctx.strokeStyle='#fff';ctx.lineWidth=2;ctx.stroke();ctx.restore()});
  /* seguir la ruta: recortar lo andado, recalcular si te sales, avisar al llegar */
  let acc=0;try{const _st=step;step=function(dt){const r=_st.apply(this,arguments);try{acc+=Math.min(.1,Math.max(0,dt||0));if(acc>.5&&DEST&&V.ready&&V.inW(P.x,P.z)){acc=0;const pu=P.x-V.OX,pv=P.z-V.OZ;
-    if(Math.hypot(pu-DEST.u,pv-DEST.v)<28){M.arrive++;try{toast('🏁 Llegaste: '+DEST.name)}catch(_){}clear();return r}
+    if(Math.hypot(pu-DEST.u,pv-DEST.v)<28){M.arrive++;if(!DEST.obj)try{toast('🏁 Llegaste: '+DEST.name)}catch(_){}clear();return r}
     if(ROUTE&&ROUTE.length>2){let bi=0,bd=1e18;for(let i=1;i<Math.min(ROUTE.length,40);i++){const d=Math.hypot(ROUTE[i][0]-pu,ROUTE[i][1]-pv);if(d<bd){bd=d;bi=i}}
      if(bd>45&&performance.now()-lastCalc>2500){M.recalc++;route()}else{ROUTE=[[pu,pv]].concat(ROUTE.slice(bi))}}else route();hud()}else if(acc>.5){acc=0;hud()}}catch(e){err('paso',e)}return r}}catch(e){err('paso',e)}
  /* tocar en el mapa grande */
  try{const _t=tapMap59;tapMap59=function(sx,sy){try{if(V.ready&&V.inW(P.x,P.z)){const wx=MAP59.cx+(sx-MAP59.w/2)/MAP59.s,wz=MAP59.cz+(sy-MAP59.h/2)/MAP59.s;if(V.inW(wx,wz)){
      let name='Punto en el mapa',bd=1e9;for(const [t,u,w] of V.LABELS){const d=Math.hypot(u-(wx-V.OX),w-(wz-V.OZ));if(d<bd&&d<160){bd=d;name=t}}
-     popup59('📍 '+name,['A '+Math.round(Math.hypot(wx-P.x,wz-P.z)*5.3/100)/10+' km en línea recta'],[['🎯 Ir aquí con GPS',()=>{setDest(wx-V.OX,wz-V.OZ,name);renderMap59();hidePop59()}],DEST?['Quitar GPS',()=>{clear();renderMap59();hidePop59()}]:['Cerrar',hidePop59],['Cerrar',hidePop59]]);return}}}catch(e){err('tocar',e)}return _t.apply(this,arguments)};window.tapMap59=tapMap59}catch(e){err('mapa',e)}
+     popup59('📍 '+name,['A '+Math.round(Math.hypot(wx-P.x,wz-P.z)*5.3/100)/10+' km en línea recta'],[['🎯 Ir aquí con GPS',()=>{setDest(wx-V.OX,wz-V.OZ,name,false);renderMap59();hidePop59()}],DEST?['Quitar GPS',()=>{clear();renderMap59();hidePop59()}]:['Cerrar',hidePop59],['Cerrar',hidePop59]]);return}}}catch(e){err('tocar',e)}return _t.apply(this,arguments)};window.tapMap59=tapMap59}catch(e){err('mapa',e)}
  /* teléfono: GPS a un lugar */
- try{Phone58.register({id:'gps625',name:'GPS',icon:'🎯',render(api){const btn=[];for(const id in V.SPOTS){const S=V.SPOTS[id];btn.push(['🎯 '+S.name,()=>{try{api.close()}catch(_){}if(!V.ready)V.init();let u=S.u,v=S.v;if(S.road){const r=V.ROADS.find(x=>x.id===S.road);const q=V.sampleAt(r,S.f!=null?r.len*S.f:S.s||0);u=q.u;v=q.v}setDest(u,v,S.name)}])}
+ try{Phone58.register({id:'gps625',name:'GPS',icon:'🎯',render(api){const btn=[];for(const id in V.SPOTS){const S=V.SPOTS[id];btn.push(['🎯 '+S.name,()=>{try{api.close()}catch(_){}if(!V.ready)V.init();let u=S.u,v=S.v;if(S.road){const r=V.ROADS.find(x=>x.id===S.road);const q=V.sampleAt(r,S.f!=null?r.len*S.f:S.s||0);u=q.u;v=q.v}setDest(u,v,S.name,false)}])}
    if(DEST)btn.unshift(['❌ Quitar GPS ('+DEST.name+')',()=>{clear();try{api.close()}catch(_){}}]);btn.push(['Volver',()=>api.home()]);return {title:'🎯 GPS',text:V.inW(P.x,P.z)?'Escoge a dónde vas (o toca un punto en el mapa grande).':'El GPS de lugares funciona en el mapa nuevo.',rows:[],buttons:btn}}})}catch(e){err('teléfono',e)}
  return {M,setDest,clear,route,get ROUTE(){return ROUTE},get DEST(){return DEST},build,left};
 })();
@@ -26437,7 +26864,7 @@ const POLI626=(()=>{
  function setLevel(n,why){const o=S.wanted||0;n=Math.max(0,Math.min(5,n));if(n===o)return;S.wanted=n;if(n>o){W.unseen=0;W.esc=0;W.seen=true;W.know=6+2*n;W.last=[P.x-OX,P.z-OZ];if(why)radio('C5: '+why);radio('Nivel '+n+' · '+LVN[n]+' · '+NEED[n]+' unidades');try{snd('siren')}catch(_){}flash()}try{upd()}catch(_){}}
  function crimeAt(sev,why){if(!inNew())return;M.crimes++;const pu=P.x-OX,pv=P.z-OZ;let wit=false;for(const q of U)if(Math.hypot(q.u-pu,q.v-pv)<110)wit=true;try{for(const t of VIDA625.TR)if(t.k.cop626&&Math.hypot(t.u-pu,t.v-pv)<110)wit=true}catch(_){}
   if(wit){setLevel(Math.max(S.wanted||0,sev)+((S.wanted||0)>=sev?1:0),why+(why?' (lo vio una patrulla)':''));return}
-  /* sin patrulla cerca: a veces alguien llama al 911 */if(Math.random()<.45)setTimeout(()=>{try{if(inNew()&&(S.wanted||0)<sev)setLevel(sev,why+' · alguien llamó al 911')}catch(_){}},2500+Math.random()*3000)}
+  /* sin patrulla cerca: a veces alguien llama al 911 */if(Math.random()<.45+mk()*.4)setTimeout(()=>{try{if(inNew()&&(S.wanted||0)<sev)setLevel(sev,why+' · alguien llamó al 911')}catch(_){}},2500+Math.random()*3000)}
  /* ================= PASO ================= */
  /* el punto del nodo en el carril de la derecha según hacia dónde va (no por el camellón: ahí hay postes y árboles) */
  function laneP(p,q){if(!p.q){try{p.q=V.sampleAt(p.r,p.s);const K=V.SPEC(p.r);p.lat=p.r.kind==='ramp'||K.lanes<=1?0:K.med/2+K.lw*Math.min(1.5,K.lanes-.5)}catch(_){p.q={tx:1,tz:0,nx:0,nz:1};p.lat=0}}
@@ -26474,7 +26901,7 @@ const POLI626=(()=>{
   /* el blanco: tú (si te ven) o donde te vieron la última vez */
   const tgt=W.seen?[pu,pv]:W.last;
   distT-=dt;if(distT<=0||!distAt||Math.hypot(distAt[0]-tgt[0],distAt[1]-tgt[1])>30){distT=1.4;try{flood(tgt[0],tgt[1],W.seen?py:null)}catch(e){err('red',e)}}
-  /* cuántas patrullas */const need=Math.min(NEED[w],lo()?6:9);spawnT-=dt;if(U.length<need&&spawnT<=0){spawnT=U.length<2?.6:2.2;spawnUnit()}
+  /* cuántas patrullas */const need=Math.min(NEED[w]+Math.round(mk()*2),lo()?6:10);spawnT-=dt;if(U.length<need&&spawnT<=0){spawnT=U.length<2?.6:2.2;spawnUnit()}
   while(U.length>need+1){let far=null,fd=0;for(const q of U){const d=Math.hypot(q.u-pu,q.v-pv);if(d>fd&&!inView(q.u,q.v)){fd=d;far=q}}if(!far)break;rmUnit(far)}
   for(let i=U.length-1;i>=0;i--){const q=U[i];q.calm=0;const d=Math.hypot(q.u-pu,q.v-pv);if(d>700&&!inView(q.u,q.v)){rmUnit(q);continue}
    const direct=W.seen&&(d<75&&q.seen);let tu=tgt[0],tv=tgt[1];if(direct&&me&&DRV){const vx=Math.cos(DRV.k.g.rotation.y)*(DRV.v||0),vz=-Math.sin(DRV.k.g.rotation.y)*(DRV.v||0);tu+=vx*.6;tv+=vz*.6}
@@ -26498,7 +26925,8 @@ const POLI626=(()=>{
   if(close){W.arrT+=dt;if(W.arrT>(DRV?3.2:1.3))return arrest626()}else W.arrT=Math.max(0,W.arrT-dt);
   sirenT-=dt;if(sirenT<=0){sirenT=2.5;try{let nr=1e9;for(const q of U)nr=Math.min(nr,Math.hypot(q.u-pu,q.v-pv));if(nr<90)snd('siren')}catch(_){}}
   hud()}
- function escNeed(){return 5+(S.wanted||0)*1.5}
+ const mk=()=>{try{return window.MORAL700?MORAL700.k():0}catch(_){return 0}};/* fama (V5.701): entre más malo, más difícil perderlos */
+ function escNeed(){return (5+(S.wanted||0)*1.5)*(1+mk()*.8)}
  function shootAt(x,y,z,d){M.shots++;try{tracer(x,y,z,P.x,P.y+1.2,P.z)}catch(_){}try{snd('hit')}catch(_){}const hit=Math.random()<Math.max(.12,.42-d*.008)*(DRV?.6:1);if(hit){if(DRV){try{carImpact(DRV.k,8)}catch(_){}try{hurtP(3)}catch(_){}}else try{hurtP(5+(S.wanted||0))}catch(_){}}}
  /* ================= ARRESTO Y CUANDO TE NOQUEAN (en el mapa nuevo) ================= */
  function clearAll(){for(let i=U.length-1;i>=0;i--)rmUnit(U[i]);for(let i=FOOT.length-1;i>=0;i--)rmFoot(FOOT[i]);W.seen=false;W.last=null;W.esc=0;W.unseen=0;W.arrT=0}
@@ -26689,8 +27117,8 @@ const CIUDAD626=(()=>{
  try{const _t=talk;talk=function(){try{if(DRV){const p=near();if(p&&p.kind==='taller')return tallerMenu(p)}}catch(e){err('hablar',e)}return _t.apply(this,arguments)};window.talk=talk}catch(e){err('hablar',e)}
  /* ---------- ¿dónde estoy? (colonia y calle) ---------- */
  const COL=[['Zócalo',0,0,80],['Centro Histórico',0,0,420],['Paseo de la Reforma · El Ángel',-748,145,60],['Narvarte',-520,900,330],['Del Valle',-700,1200,380],['Condesa',-660,450,300],['Roma',-430,420,300],['Juárez',-430,40,220],['Polanco',-1140,-60,380],['Lomas de Chapultepec',-1750,330,480],['Chapultepec',-1010,320,330],['Santa Fe',-2470,1520,520],['Coyoacán',-560,1750,420],['CU',-1220,2080,420],['San Ángel',-1280,1650,320],['Tlalpan',-500,3200,700],['Xochimilco',300,3600,900],['Iztapalapa',760,1500,700],['Nezahualcóyotl',1650,450,600],['Aeropuerto',1450,-180,560],['Tepito',120,-330,240],['La Doctores',-230,260,240],['Azcapotzalco',-570,-950,600],['Gustavo A. Madero',380,-900,700],['Ecatepec',1420,-1600,560],['San Cristóbal Ecatepec',1560,-1760,200],['Indios Verdes',240,-1560,160],['La Villa',380,-1300,400],['Ajusco',-1140,4600,900],
-  ['Centro de Puebla',9800,3500,450],['Angelópolis',9018,4300,600],['Lomas de Angelópolis',8560,4960,500],['Cholula',8304,3600,700],['Xonaca',10050,3300,300],['Tlaxcala',9300,1300,700],['San Martín Texmelucan',6720,1420,700],['Río Frío',5200,1800,900],['Autopista México–Puebla',4000,1500,4000]];
- function colonia(u,v){let b=null,bd=1e9;for(const [n,cu,cv,r] of COL){const d=Math.hypot(u-cu,v-cv)/r;if(d<1&&d<bd){bd=d;b=n}}return b||(u>5500?'Puebla':'Ciudad de México')}
+  ['Centro de Puebla',9800,3500,450],['Angelópolis',9018,4300,600],['Lomas de Angelópolis',8560,4960,500],['Cholula',8304,3600,700],['Xonaca',10050,3300,300],['Tlaxcala',9300,1300,560],['Chiautempan',10040,1330,260],['Apizaco',10100,420,480],['Huamantla',12700,900,450],['Zacatelco',9560,2050,300],['Calpulalpan',6900,-700,380],['Cacaxtla',8800,1760,200],['Chichén Itzá (Yucatán)',20588,-4760,450],["Querétaro", -8230, -8050, 600], ["San Miguel de Allende", -8930, -8720, 300], ["Guanajuato", -10130, -8500, 380], ["León", -10950, -8400, 620], ["San Luis Potosí", -8310, -11490, 580], ["Aguascalientes", -11390, -9770, 560], ["Zacatecas", -11140, -11310, 420], ["Guadalajara", -13820, -5970, 820], ["Tequila", -14250, -6320, 220], ["Puerto Vallarta", -15640, -5270, 460], ["Morelia", -11060, -1200, 600], ["Pátzcuaro", -11840, -330, 260], ["Colima", -14510, 520, 380], ["Manzanillo", -15050, 1050, 320], ["Tepic", -15010, -7240, 420], ["Chilpancingo", -1570, 10380, 360], ["Acapulco", -3780, 11550, 640], ["Taxco", -3200, 7380, 240], ["Oaxaca", 12090, 9730, 520], ["Xalapa", 13500, -470, 480], ["Veracruz", 14720, 920, 640], ["Orizaba", 12950, 3330, 320], ["Villahermosa", 17740, 5230, 560], ["Tuxtla Gutiérrez", 17050, 7830, 460], ["San Cristóbal de las Casas", 17470, 7620, 260], ["Palenque", 18270, 5960, 220], ["Campeche", 19550, -890, 440], ["Mérida", 19920, -5100, 700], ["Cancún", 21180, -4960, 600], ["Tulum", 21030, -3080, 240], ["Chetumal", 20650, 3450, 380], ["Tampico", 8700, -12130, 520], ["Ciudad Victoria", -20, -14460, 440], ["Monterrey", -4930, -16050, 860], ["Saltillo", -6390, -15620, 520], ["Torreón", -10500, -14540, 540], ["Durango", -13180, -11870, 520], ["Culiacán", -15450, -11380, 580], ["Mazatlán", -15460, -9660, 520], ["Chihuahua", -12160, -15960, 600], ["Ciudad Juárez", -11180, -17860, 640], ["Hermosillo", -16070, -14150, 600], ["Tijuana", -18150, -14540, 700], ["Mexicali", -17340, -15130, 520], ["La Paz", -17750, -9270, 420], ["Cabo San Lucas", -17970, -7730, 320], ["Tuxpan", 11320, -8710, 300],['Toluca',-5600,2100,800],['La Marquesa',-3900,1750,700],['Teotihuacán',3000,-3150,600],['Texcoco',3500,-200,450],['Ciudad Satélite',-1480,-1180,350],['Pachuca',4000,-6550,750],['Cuernavaca',-1050,6300,750],['Tepoztlán',300,5900,350],['San Martín Texmelucan',6720,1420,700],['Río Frío',5200,1800,900],['Autopista México–Puebla',4000,1500,4000]];
+ function colonia(u,v){let b=null,bd=1e9;for(const [n,cu,cv,r] of COL){const d=Math.hypot(u-cu,v-cv)/r;if(d<1&&d<bd){bd=d;b=n}}if(b)return b;/* V5.706: el resto de México: el estado de la ciudad más cercana */if(u<-8800||u>14200||v<-7400||v>7600){try{let s=null,sd=1e18;for(const x of window.MX705.ST){const d=(u-x[1])**2+(v-x[2])**2;if(d<sd){sd=d;s=x[0]}}if(s)return s}catch(_){}}/* V5.705 */if(v>4900)return 'Morelos';if(v<-4700)return 'Hidalgo';if(u<-2800||v<-2050||(u>2300&&u<5500&&v<600))return 'Estado de México';/* V5.703: el estado de Tlaxcala */if(u>5500&&(v<1650||(u>11800&&v<2600)))return 'Tlaxcala';return u>5500?'Puebla':'Ciudad de México'}
  function calle(u,v){let best=null,bd=1e9;try{const y=DRV&&DRV.k?DRV.k.g.position.y:P.y;for(const h of V.roadHits(u,v,18)){if(!h.r.name||/^retorno/.test(h.r.id))continue;if(Math.abs(h.y-y)>3)continue;if(h.d<bd){bd=h.d;best=h.r.name}}}catch(_){}return best}
  let lastTxt='';function hudPlace(){const el=document.getElementById('hud');if(!el)return;const u=P.x-OX,v=P.z-OZ;let t;try{if(typeof CASA626!=='undefined'&&CASA626.inside)t='Tu casa · Narvarte';}catch(_){}if(!t){const c=colonia(u,v),s=calle(u,v);t=c+(s?' · '+s:'')}lastTxt=t;
   const spans=el.querySelectorAll('span');for(const sp of spans){if(sp.textContent.indexOf('📍')===0){const b=sp.querySelector('b');if(b&&b.textContent!==t)b.textContent=t;return}}}
@@ -26897,7 +27325,7 @@ const VIVO627=(()=>{
  function bubble(obj,text,h){if(!obj)return;for(let i=BUB.length-1;i>=0;i--)if(BUB[i].obj===obj){try{obj.remove(BUB[i].s)}catch(_){}BUB.splice(i,1)}if(BUB.length>=4){const o=BUB.shift();try{o.obj.remove(o.s)}catch(_){}}
   const s=new THREE.Sprite(new THREE.SpriteMaterial({map:bubTex(text),depthTest:false,transparent:true}));s.scale.set(2.4,.75,1);s.position.set(0,h||2.45,0);s.renderOrder=9;obj.add(s);BUB.push({obj,s,t:2.6})}
  function bubStep(dt){for(let i=BUB.length-1;i>=0;i--){const b=BUB[i];b.t-=dt;if(b.t<=0||!b.obj.parent){try{b.obj.remove(b.s);b.s.material.dispose()}catch(_){}BUB.splice(i,1)}else if(b.t<.4)b.s.material.opacity=b.t/.4}}
- const GRITOS={casi:['¡Fíjate, güey!','¡Ay, cabrón!','¡Bájale!','¡Ni que fuera tuya la calle!','¡Aguas!','¡Casi me matas!','¡Qué te pasa!'],tiro:['¡Corran!','¡Está armado!','¡Ay, Diosito!','¡Llamen a la policía!','¡Al suelo!'],
+ const GRITOS={miedo:['¡No me haga nada!','¡Vámonos, vámonos!','¡Aguas!','Ay, no, ese no…','¡Córrele!'],casi:['¡Fíjate, güey!','¡Ay, cabrón!','¡Bájale!','¡Ni que fuera tuya la calle!','¡Aguas!','¡Casi me matas!','¡Qué te pasa!'],tiro:['¡Corran!','¡Está armado!','¡Ay, Diosito!','¡Llamen a la policía!','¡Al suelo!'],
   choque:['¡Uuuy!','¡Ya se dieron!','¡Qué madrazo!','¡Uy, ese ya no arranca!'],graba:['¡Ya te grabé!','¡Esto va pa’ Facebook!','¡Sonríele a la cámara!','Grabando…'],banqueta:['¡Es banqueta!','¡Bájate de la banqueta!','¡Loco!'],
   pita:['¡Muévete!','¡Avánzale!','¡Ándale, güey!','¡Es pa’ hoy!','¡Órale!'],apunta:['¡No me dispare!','¡Tranquilo, tranquilo!','¡Llévese todo!']};
  /* ================= LA GENTE REACCIONA ================= */
@@ -26905,7 +27333,7 @@ const VIVO627=(()=>{
  const WITNESS=[];/* chismosos que grabaron un delito: {t,why} */
  function peds(){try{return VIDA625.PD}catch(_){return []}}
  function react(u,v,R,kind,why){if(!inNew())return;let n=0;for(const p of peds()){if(p.down||p.react)continue;const d=Math.hypot(p.u-u,p.v-v);if(d>R)continue;
-   let r=rnd();let mode=kind==='tiro'||kind==='apunta'?(r<.62?'flee':r<.84?'duck':'film'):kind==='choque'?(r<.3?'flee':r<.62?'film':'look'):kind==='banqueta'?(r<.7?'flee':'film'):'flee';
+   let r=rnd();let mode=kind==='tiro'||kind==='apunta'?(r<.62?'flee':r<.84?'duck':'film'):kind==='choque'?(r<.3?'flee':r<.62?'film':'look'):kind==='banqueta'?(r<.7?'flee':'film'):kind==='miedo'?(r<.7?'flee':'look'):'flee';
    if(kind==='apunta'&&d<4)mode='hands';start(p,mode,u,v,kind);n++;if(n<=2||rnd()<.25){const set=mode==='film'?GRITOS.graba:mode==='hands'?GRITOS.apunta:GRITOS[kind]||GRITOS.casi;if(rnd()<.6){bubble(p.g,pick(set));M.yells++}}
    if(mode==='film'&&why)WITNESS.push({t:3+rnd()*4,why})}if(n)M.reacts++;return n}
  function start(p,mode,u,v,kind){p.react={mode,t:mode==='flee'?7+rnd()*5:mode==='duck'?4+rnd()*3:mode==='film'?6+rnd()*4:mode==='hands'?4:2.5,su:u,sv:v,sp:mode==='flee'?4.2+rnd()*1.6:0};p.keep=1;M[mode==='hands'?'duck':mode==='look'?'reacts':mode]=(M[mode==='hands'?'duck':mode==='look'?'reacts':mode]||0)+1;
@@ -27508,6 +27936,258 @@ const VIVA628=(()=>{
    if((pp.bT=(pp.bT||(sd>0?.3:1.5))-dt)<=0){pp.bT=3.5;bub(pp.g,pick(LN))}
    if(T>18){if(sd>0&&!pp.ko){pp.ko=1;pp.down=12;pp.g.rotation.x=-Math.PI/2;pp.g.position.y+=.25;release(pp);return false}if(sd<0){release(pp);pp.mode='plaza';return false}}return true});
   try{for(const p of VIDA625.PD){if(p===p1||p===p2||p.react||p.keep)continue;if(Math.hypot(p.u-mu,p.v-mv)<16&&rnd()<.6){VIVO627.react(p.u,p.v,.5,'choque',null)}}}catch(_){}bub(p1.g,'¿Qué me ves?');return true}
+ /* ================= 3b. ESCENITAS DE LA CALLE (V5.700) =================
+    Cosas chiquitas que pasan sin avisarte: parejas peleando, chismes, cobros de piso, propuestas, borrachos, robos de celular…
+    Cada escena tiene varias versiones y se arma con nombres, lugares, cosas y montos al azar, y cambia según la hora, el barrio,
+    tu personaje (hombre/mujer, apodo) y en qué parte de la historia vas. No puedes intervenir: nomás las ves (y a veces te hablan). */
+ const E7={on:0,last:[],seen:{},n:0};const SC7=[];let escCD=12;
+ const NOM=['Lupita','Toño','Doña Chela','el Güero','la Flaca','Memo','Rosy','Don Beto','el Chino','Yesenia','Paco','Marisol','el Pelón','Juanita','Brayan','Kevin','Don Jacinto','la Güera','Chucho','Nayeli','Fer','Don Rigo','la Chata','Iván'];
+ const LUG=['la tiendita','el mercado','la base de micros','el tianguis','la iglesia','el metro','la fonda de Doña Chuy','el gym','la vulca','la cancha','la farmacia','la estética','el puesto de tacos','la lavandería','la parada del micro'];
+ const COSA=['el celular','la cartera','las llaves','la quincena','el tanque de gas','la tele','la bici','el garrafón','la moto','los lentes','la mochila','el aguinaldo'];
+ const MONTO=['200','300','500','800','1,500','2 mil','3 mil','5 mil','8 mil'];
+ const COCHE=['una camioneta gris','un vocho blanco','un sedán negro','un taxi','una moto roja','una pick-up blanca'];
+ const PJ=()=>{try{return S.pj629||{}}catch(_){return {}}};const fem=()=>!!PJ().fem;const apodo=()=>PJ().apodo||(fem()?'La Brava':'El Bravo');
+ const FAS=['papa','tienda','regreso','flaco','mochila','entrega','defensa','pago','casa','noche','acto1'];
+ const fase=()=>{try{const i=FAS.indexOf(RB.hist540.fase);return i<0?0:i}catch(_){return 0}};const deuda=()=>{try{return !!RB.hist540.deuda.activa}catch(_){return false}};
+ function fill(t,c){return t.replace(/\{(\w+)\}/g,(m,k)=>c[k]!=null?c[k]:m)}
+ function ctx7(){const h=hourF();const tf=turf(pu(),pv());return {h,night:h>=21||h<5,day:h>=8&&h<19,tf,barrio:tf?tf.name:pick(['la colonia','el barrio','la cuadra']),nom:pick(NOM),nom2:pick(NOM),lug:pick(LUG),cosa:pick(COSA),monto:pick(MONTO),coche:pick(COCHE),
+  apodo:apodo(),mij:fem()?'mija':'mijo',joven:fem()?'señorita':'joven',el:fem()?'la':'el',fase:fase(),deuda:deuda(),n:2+((rnd()*18)|0),fama:(()=>{try{return MORAL700.tier()}catch(_){return 0}})(),trato:(()=>{try{return TRATO702.trato()}catch(_){return 'joven'}})()}}
+ /* gestos: g=manotea, p=señala, c=brazos cruzados, h=manos arriba, k=se hinca, t=teléfono, s=se agacha triste */
+ /* salidas: calma | enojo (el 0 se va furioso) | huye (el 0 corre y el 1 lo persigue) | juntos | bolo (camina chueco) */
+ const ESC=[
+  {id:'pareja',n:2,w:c=>c.night?1.2:1,x:'enojo',v:[
+   [[0,'¿Y quién es {nom}, eh?','p'],[1,'¡Es mi prima, te lo juro!','h'],[0,'¿Tu prima? ¡Te vi en {lug}!','g'],[1,'¡Ya bájale, nos está viendo todo mundo!','g'],[0,'¡Que vean! ¡Ya me cansé!','g']],
+   [[0,'¿Otra vez revisándome {cosa}?','c'],[1,'¿Y por qué le borras los mensajes a {nom}?','p'],[0,'¡Porque te pones así!','g'],[1,'¡Pues no me des motivos!','g']],
+   [[0,'¿Dónde está la quincena?','p'],[1,'Se la presté a {nom}, ahorita me la regresa…','h'],[0,'¿{monto} pesos? ¡Era pa\' la renta!','g'],[1,'¡Ya, ya, el viernes la recupero!','h']]]},
+  {id:'reconcilia',n:2,w:c=>1,x:'juntos',v:[
+   [[0,'Perdóname, de veras. Me pasé.','s'],[1,'Siempre dices lo mismo…','c'],[0,'Esta vez es en serio. Vamos a {lug}, yo invito.','g'],[1,'…Bueno. Pero tú pagas todo.','']],
+   [[0,'Te traje unas flores… las de {lug} se acabaron, pero estas están bonitas.','g'],[1,'Ay, ¿tú crees que con eso?','c'],[1,'…Bueno, sí. Un poquito.','']]]},
+  {id:'chisme',n:2,w:c=>c.day?1.4:.4,x:'calma',v:[
+   [[0,'¿Ya supiste lo de {nom}?','g'],[1,'¿Qué pasó? ¡Cuéntame!','g'],[0,'Que lo vieron saliendo de {lug} con {nom2}…','p'],[1,'¡No te creo! ¿Y la esposa?','h'],[0,'Ni sabe. Pero yo no te dije nada, ¿eh?','']],
+   [[0,'Oiga, ¿y su hijo ya encontró trabajo?','g'],[1,'Ay, no. Se la pasa en {lug} todo el día.','c'],[0,'El mío igual. Estos chamacos de hoy…','g']],
+   [[0,'Dicen que en {barrio} subió otra vez el gas.','g'],[1,'¡Si ya estaba en las nubes!','h'],[0,'Y la luz ni se diga. Ya no alcanza pa\' nada.','g']]]},
+  {id:'piso',n:2,w:c=>c.tf?2.2:0,x:'enojo',v:[
+   [[0,'Ya es viernes, jefe. Lo de la semana.','c'],[1,'Ahorita no tengo, {nom}… vendí bien poquito.','h'],[0,'Eso no es mi bronca. Mañana paso y quiero {monto}.','p'],[1,'Sí, sí… ahí estará.','s']],
+   [[0,'¿Qué pasó con la cuota, doñita?','c'],[1,'Ya le di a su compañero el martes…','h'],[0,'¿Cuál compañero? Aquí nomás cobro yo.','p'],[1,'…','s']]]},
+  {id:'regano',n:2,w:c=>c.night?1.5:.6,x:'enojo',v:[
+   [[1,'¡Te dije que a las nueve en la casa!','p'],[0,'¡Ay, ma, nomás fui a {lug}!','g'],[1,'¿Hasta esta hora? ¡Y no contestas el celular!','g'],[0,'Se me acabó la pila…','h']],
+   [[1,'¿Otra vez reprobaste?','c'],[0,'El profe me trae, te lo juro.','h'],[1,'Pues a partir de hoy, nada de {cosa}.','p'],[0,'¡No es justo!','g']]]},
+  {id:'perdido',n:1,w:c=>c.day?1:.3,x:'calma',talk:['Disculpe, {joven}, ¿sabe dónde queda {lug}?','Perdón, ¿este es {barrio}? Ando bien perdido.'],v:[
+   [[0,'¿Dónde queda {lug}…? Me dijeron que por aquí.','t'],[0,'Ni modo que me haya bajado en la parada equivocada…','s']]]},
+  {id:'robo',n:2,w:c=>c.tf?1.6:.8,x:'huye',v:[
+   [[1,'Oiga, ¿me presta su celular pa\' una llamada?','g'],[0,'…','t'],[1,'¡Gracias, eh!','h'],[0,'¡Oye! ¡Mi celular! ¡Agárrenlo!','g']],
+   [[1,'¡Dame {cosa}, rápido!','p'],[0,'¡Ayuda! ¡Me están robando!','h']]],flipRun:1},
+  {id:'propuesta',n:2,w:c=>c.night?.5:.8,x:'juntos',v:[
+   [[0,'{nom}, desde que te conocí en {lug}…','g'],[0,'¿Te quieres casar conmigo?','k'],[1,'¡Sí! ¡Sí quiero!','h']],
+   [[0,'Tengo algo que preguntarte…','g'],[0,'¿Te casas conmigo?','k'],[1,'Ay… ¿lo puedo pensar?','c'],[0,'…Claro. Claro que sí.','s']]],end:{1:'enojo'}},
+  {id:'vendedor',n:2,w:c=>c.day?1.2:.2,x:'calma',v:[
+   [[0,'Llévele, llévele, ¡a {monto} pesos!','g'],[1,'No, gracias.','c'],[0,'¡Se lo dejo en menos, {trato}!','g'],[1,'Que no, gracias.','c']],
+   [[0,'¿Un dulcecito, un chicle? Pa\' ayudarme…','g'],[1,'Ahorita no traigo cambio.','h'],[0,'Que Dios lo bendiga igual.','']]]},
+  {id:'bolo',n:1,w:c=>c.night?2:.15,x:'bolo',talk:['¡Compa! ¡Compa, venga! Usted sí me entiende…','¡Ese {apodo}! ¿Me disparas una?'],v:[
+   [[0,'¡Yo sí la quería, compadre! ¡Yo sí!','g'],[0,'Y ella… ella se fue con el de {lug}…','s'],[0,'¡Una más y me voy, palabra!','g']]]},
+  {id:'deuda',n:2,w:c=>1,x:'enojo',v:[
+   [[0,'¿Y los {monto} que te presté?','p'],[1,'Te los doy en la quincena, ya te dije.','h'],[0,'¡Eso me dijiste hace tres quincenas!','g'],[1,'¡Pues ahora sí es en serio!','g']],
+   [[0,'Oye, ¿y {cosa} que te presté?','c'],[1,'¿Cuál? Ah… se lo pasé a {nom}.','h'],[0,'¡No inventes!','g']]]},
+  {id:'tiktok',n:2,w:c=>c.day?1:.4,x:'calma',v:[
+   [[1,'A ver, otra vez, que no se vio.','t'],[0,'¡Ya van como diez!','g'],[1,'La última, la última. ¡Uno, dos, tres!','t'],[0,'…¿Ya?','c']],
+   [[1,'¡Saluda a mis seguidores!','t'],[0,'¿Cuáles? Tienes como cuarenta.','c'],[1,'¡Cuarenta y tres!','g']]]},
+  {id:'mudanza',n:2,w:c=>c.day?.9:0,x:'calma',v:[
+   [[0,'Mañana me ayudas con la mudanza, ¿no?','g'],[1,'¿Otra vez te cambias? ¡Si llegaste hace un mes!','h'],[0,'Es que mi suegra se viene a vivir conmigo.','s'],[1,'…Mañana tengo cosas que hacer.','c']]]},
+  {id:'perro',n:1,w:c=>1,x:'calma',talk:['{joven}, ¿no ha visto un perrito café por aquí? Se llama Canelo.'],v:[
+   [[0,'¡Canelo! ¡Canelo, ven!','g'],[0,'Se me salió en la mañana… ¡Caneloooo!','g']]]},
+  {id:'vecinos',n:2,w:c=>1,x:'enojo',v:[
+   [[0,'¡Otra vez su coche en mi cochera!','p'],[1,'Nomás fueron cinco minutos.','h'],[0,'¡Cinco minutos desde las siete de la mañana!','g'],[1,'¡Ay, qué exagerado!','g']],
+   [[0,'¿Podría bajarle a la música? Son las {hh}.','c'],[1,'Es mi casa, ¿no?','c'],[0,'¡Y es mi oído!','g']]]},
+  {id:'abuelita',n:2,w:c=>c.day?1:.2,x:'juntos',v:[
+   [[1,'Déjeme le ayudo con las bolsas, señito.','g'],[0,'Ay, {mij}, Dios te lo pague.','g'],[0,'Hoy en día ya nadie ayuda.','']]]},
+  {id:'llamada',n:1,w:c=>1,x:'calma',v:[
+   [[0,'¡No, mamá, ya voy! …¡Que ya voy!','t'],[0,'Sí compré las tortillas… ¿cuántas? …Ay.','t']],
+   [[0,'¿Cómo que ya no me presento? ¡Llevo {n} años ahí!','t'],[0,'…Sí, licenciado. Entiendo.','s']],
+   [[0,'¿Bueno? ¿Quién habla? …¿Que me gané un coche?','t'],[0,'¿Y le tengo que depositar {monto}? …Ah, no, oiga.','c']]]},
+  {id:'predicador',n:1,w:c=>c.day&&!c.tf?.7:.1,x:'calma',v:[
+   [[0,'¡Arrepiéntanse, hermanos!','h'],[0,'¡El fin está cerca, y {lug} no los va a salvar!','p']]]},
+  {id:'fiesta',n:3,w:c=>c.night?1.6:0,x:'calma',v:[
+   [[0,'¡Otra, otra! ¿Quién sigue?','g'],[1,'Ya, que mañana trabajo.','c'],[2,'¡No seas aguado, {nom}!','p'],[1,'Bueno… la última.','']],
+   [[0,'¿Y {nom}? ¿Dónde se quedó?','g'],[1,'Se fue con {nom2} hace rato.','p'],[2,'¡Ese no pierde el tiempo!','g']]]},
+  {id:'asaltado',n:2,w:c=>c.tf?1.5:.7,x:'calma',v:[
+   [[0,'Me bajaron todo en {lug}. Hasta {cosa}.','s'],[1,'¡No manches! ¿Y la policía?','h'],[0,'¿Cuál policía? Ni llegaron.','c']]]},
+  {id:'futbol',n:2,w:c=>1,x:'calma',v:[
+   [[0,'¡Penal clarísimo, wey!','g'],[1,'¡Ni lo tocó! Se tiró solito.','g'],[0,'Me debes {monto} pesos.','p'],[1,'Eso lo vemos el domingo.','c']]]},
+  {id:'cita',n:2,w:c=>1,x:'juntos',v:[
+   [[1,'Llegaste tarde. Otra vez.','c'],[0,'Había un tráfico horrible en {lug}…','h'],[1,'Siempre hay tráfico, ¿no?','c'],[0,'Ya, te invito unos tacos.','g']]]},
+  {id:'ex',n:2,w:c=>.8,x:'enojo',v:[
+   [[0,'¿{nom}? ¡Tanto tiempo!','g'],[1,'…Hola.','c'],[0,'¿Sigues viviendo en {barrio}?','g'],[1,'Ya me voy, se me hace tarde.','']]],end:{1:'calma'}},
+  /* ---- según la historia ---- */
+  {id:'r_flaco',n:2,w:c=>c.fase>=3?1.4:0,x:'calma',v:[
+   [[0,'Dicen que el Flaco anda buscando chavos pa\' mandados.','g'],[1,'Yo ni me meto, compa. Esa gente no perdona.','c'],[0,'Pues pagan bien…','']],
+   [[0,'¿Viste la camioneta del Flaco en {lug}?','p'],[1,'Shhh. De eso no se habla aquí.','c']]]},
+  {id:'r_deuda',n:2,w:c=>c.deuda?1.5:0,x:'calma',v:[
+   [[0,'¿Supiste que a un señor de por aquí le están cobrando una deuda?','g'],[1,'Le dieron fecha, dicen. Pobre hombre.','s'],[0,'Y el hijo anda metido en cosas raras pa\' pagarla…','p']]]},
+  {id:'r_tu',n:2,w:c=>(c.fase>=8||c.fama>=2)?1.2+c.fama*.4:0,x:'calma',near:1,v:[
+   [[0,'Oye… ¿ese no es {apodo}?','p'],[1,'Shhh, no lo veas. Dicen que anda con gente pesada.','c']],
+   [[0,'Ahí va {apodo}. Ya se cree mucho.','c'],[1,'Cállate, que te va a oír…','h']]]},
+  {id:'volantes',n:1,w:c=>c.fase>=10?1.2:0,x:'calma',talk:['Disculpe, ¿no ha visto a este muchacho? Se llama {nom}. Lleva semanas sin aparecer.'],v:[
+   [[0,'¿No lo han visto? Salió a {lug} y no regresó…','g'],[0,'Cualquier cosa, el número está en la hoja.','s']]]},
+  {id:'halcon',n:1,w:c=>c.tf&&(c.night||c.fase>=6)?1.8:0,x:'calma',near:1,v:[
+   [[0,'Sí, aquí está. Va en {coche}… no, a pie.','t'],[0,'Ajá. Yo le sigo. Cambio.','t']]]}
+ ];
+ /* V5.702 · más escenitas base (de 28 a 62) */
+ ESC.push(
+  {id:'taxi',n:2,w:c=>1,x:'enojo',v:[
+   [[0,'¿Cuánto a {lug}?','g'],[1,'Ciento cincuenta.','c'],[0,'¡Si está aquí a la vuelta!','p'],[1,'Pues váyase caminando.','c']],
+   [[0,'¿Me lleva? Es que ya no pasa el micro.','h'],[1,'A esta hora es tarifa nocturna, eh.','c'],[0,'¿Y eso cuánto es?','g'],[1,'Lo que yo diga.','c']]],end:{1:'calma'}},
+  {id:'mecanico',n:2,w:c=>c.day?1:.3,x:'calma',v:[
+   [[0,'¿Qué tiene mi coche, maestro?','g'],[1,'Uy, joven… es la junta de la cabeza.','s'],[0,'¿Y eso es caro?','h'],[1,'Unos {monto}, más la mano de obra.','c'],[0,'¡Ni que fuera de oro!','g']]]},
+  {id:'tamales',n:2,w:c=>c.h>=6&&c.h<11?1.8:c.night?.6:0,x:'calma',v:[
+   [[0,'¿De qué le doy, güerita? Hay verdes, rojos, rajas y de dulce.','g'],[1,'Dos verdes y un atole.','g'],[0,'¿Quiere su guajolota?','p'],[1,'¡Ándele, pues!','']]]},
+  {id:'fila',n:3,w:c=>c.day?1:0,x:'enojo',v:[
+   [[0,'¡Oiga, hay fila!','p'],[1,'Nomás voy a preguntar algo.','h'],[2,'¡Todos vamos a preguntar algo!','g'],[1,'Qué gente tan amargada…','c']]]},
+  {id:'graffiti',n:2,w:c=>c.night?1.5:.2,x:'corren',v:[
+   [[1,'Aguas, ahí viene alguien…','p'],[0,'Ya casi acabo, échame aguas.','g'],[1,'¡Es la patrulla! ¡Córrele!','h']]]},
+  {id:'serenata',n:2,w:c=>c.night?1.2:0,x:'juntos',v:[
+   [[0,'¡{nom}! ¡Asómate, mi amor!','h'],[1,'¡Son las {hh}! ¡Vas a despertar a mi papá!','g'],[0,'¡Es que no podía dormir sin verte!','k'],[1,'Ay… ya bájale. Ahorita salgo.','']],
+   [[0,'¡{nom}! ¡Vine a pedirte perdón!','h'],[1,'¡Vete, que ya tengo novio!','p'],[0,'¿Qué? ¿Desde cuándo?','s']]],end:{1:'enojo'}},
+  {id:'policia_mordida',n:2,w:c=>c.tf?1.3:.7,x:'calma',v:[
+   [[1,'Joven, se pasó el alto.','p'],[0,'¡No es cierto, estaba en amarillo!','h'],[1,'Pues nos lo vamos a llevar al corralón… o nos arreglamos.','c'],[0,'…¿Cuánto?','s']],
+   [[1,'Documentos, por favor.','c'],[0,'Los dejé en la casa, oficial.','h'],[1,'Uy, eso está muy grave. Muy grave.','c'],[0,'¿Y si mejor le invito un refresco?','g']]]},
+  {id:'luz',n:2,w:c=>1,x:'calma',v:[
+   [[0,'¿También a usted se le fue la luz?','g'],[1,'Desde la mañana. Y ya pagué el recibo.','c'],[0,'Dicen que fue un transformador en {lug}.','p'],[1,'Siempre es el transformador.','s']]]},
+  {id:'agua',n:2,w:c=>c.day?1:.2,x:'calma',v:[
+   [[0,'¿Ya les llegó el agua?','g'],[1,'¡Qué va! Llevamos tres días sin agua.','h'],[0,'Hay que pedir una pipa, pues.','g'],[1,'¿Y quién la paga? Cobran como {monto}.','c']]]},
+  {id:'apuesta',n:3,w:c=>c.tf?1.4:.5,x:'calma',v:[
+   [[0,'Doble o nada, va.','g'],[1,'¡Otra vez perdiste, compa!','p'],[2,'Ya déjalo, que se va a quedar sin la quincena.','c'],[0,'¡La última y me retiro!','g']]]},
+  {id:'nino_perdido',n:1,w:c=>c.day?.6:0,x:'calma',talk:['{joven}, ¿no ha visto a una niña de vestido rojo? ¡Se me perdió en {lug}!'],v:[
+   [[0,'¡Fernanda! ¡Fernanda, ¿dónde estás?!','h'],[0,'Ay, Diosito, nomás me volteé tantito…','s']]]},
+  {id:'parada',n:2,w:c=>c.h>=6&&c.h<22?1:.2,x:'calma',v:[
+   [[0,'¿Ya pasó el micro de {lug}?','g'],[1,'Hace media hora que no pasa ninguno.','c'],[0,'Y luego dicen que uno llega tarde porque quiere.','g'],[1,'Y ya subieron el pasaje, encima.','s']]]},
+  {id:'vecino_fiesta',n:2,w:c=>c.night?1.3:0,x:'enojo',v:[
+   [[0,'¡Ya son las {hh}! ¡Bájenle!','p'],[1,'¡Es el cumpleaños de mi jefa!','g'],[0,'¡Pues que cumpla más bajito!','g'],[1,'¡Mejor véngase, hay pozole!','h']]]},
+  {id:'perrito_comprado',n:2,w:c=>c.day?.8:0,x:'juntos',v:[
+   [[0,'¿Y ese perrito?','g'],[1,'Me lo regalaron en {lug}. ¡Ya le puse Firulais!','h'],[0,'Ay, qué bonito. ¿Y tu mamá sabe?','c'],[1,'…Todavía no.','s']]]},
+  {id:'examen',n:2,w:c=>c.day?.9:.2,x:'calma',v:[
+   [[0,'¿Cómo te fue en el examen de manejo?','g'],[1,'Reprobé. Le pegué al cono.','s'],[0,'¿A uno nomás?','h'],[1,'A todos.','c']]]},
+  {id:'vendedor_celular',n:2,w:c=>c.tf?1.6:.4,x:'calma',v:[
+   [[0,'¿Celular, celular? Nuevecito, en caja.','g'],[1,'¿Y por qué tan barato?','c'],[0,'Es de… importación, jefe.','h'],[1,'Ajá. De importación de otro bolsillo.','c']]]},
+  {id:'oracion',n:2,w:c=>c.day&&!c.tf?.6:0,x:'juntos',v:[
+   [[0,'Vamos a la misa de las {hh}, ¿no?','g'],[1,'Ándale, que hoy le toca al padre nuevo.','g'],[0,'Dicen que es bien guapo.','h'],[1,'¡Ay, comadre, compórtese!','g']]]},
+  {id:'gym',n:2,w:c=>c.h>=5&&c.h<10?1.2:.3,x:'juntos',v:[
+   [[0,'¿Ya vas al gym?','g'],[1,'Desde el lunes. Voy a cambiar mi vida.','h'],[0,'Eso dijiste el lunes pasado.','c'],[1,'¡Pero este lunes es en serio!','g']]]},
+  {id:'llanta',n:1,w:c=>1,x:'calma',v:[
+   [[0,'Amor, se me ponchó la llanta en {lug}… no, no traigo gato.','t'],[0,'¿Cómo que «ni modo»? ¡Ven por mí!','t']]]},
+  {id:'renta',n:2,w:c=>1,x:'enojo',v:[
+   [[0,'Ya van dos meses sin pagarme la renta.','c'],[1,'Es que me corrieron del trabajo, don.','s'],[0,'Pues tiene hasta el viernes, ¿eh?','p'],[1,'Sí, don. Ahí estará.','h']]]},
+  {id:'ofrenda',n:2,w:c=>c.day?.5:.2,x:'calma',v:[
+   [[0,'¿Ya supiste? Se murió Don {nom}.','s'],[1,'¡No! Si ayer lo vi en {lug}.','h'],[0,'El velorio es hoy en la noche. Hay que llevar café.','g']]]},
+  {id:'jefe_banda',n:2,w:c=>c.tf&&c.night?1.6:c.tf?.6:0,x:'calma',v:[
+   [[0,'Ya sabes: si ves algo raro, me avisas.','p'],[1,'Sí, jefe. ¿Y si es la tira?','h'],[0,'Sobre todo si es la tira.','c']],
+   [[0,'¿Y la mercancía de {lug}?','c'],[1,'Ya quedó, jefe. Todo derechito.','h'],[0,'Más te vale.','p']]]},
+  {id:'reclutar',n:2,w:c=>c.tf&&c.fase>=3?1.2:0,x:'enojo',v:[
+   [[0,'¿Quieres ganar {monto} a la semana? Nomás es vigilar.','g'],[1,'No, gracias. Yo estudio.','c'],[0,'Estudiando no te vas a hacer rico.','p'],[1,'Pero tampoco me van a matar.','c']]],end:{0:'calma'}},
+  {id:'chisme_fama',n:2,w:c=>c.fama>=3?1.8:c.fama>=2?.8:0,x:'calma',v:[
+   [[0,'¿Supiste lo que hizo {apodo} en {lug}?','g'],[1,'Ni me cuentes. Yo ni salgo de noche ya.','s'],[0,'Dicen que ni la policía lo puede agarrar.','p']],
+   [[0,'Mi primo dice que conoce a {apodo}.','g'],[1,'Tu primo es un mentiroso.','c'],[0,'¡Que sí! Le debe {monto} pesos.','h']]]},
+  {id:'vieron_tele',n:2,w:c=>c.fama>=3?1.3:0,x:'calma',v:[
+   [[0,'¿Viste las noticias? Otra vez salió lo de la balacera.','g'],[1,'Ya ni me espanto. Es diario.','c'],[0,'Que fue gente de {apodo}, dicen.','p']]]},
+  {id:'quinceanera',n:3,w:c=>c.day?.6:.3,x:'calma',v:[
+   [[0,'¡Ya se nos hizo tarde pa\'l vals!','h'],[1,'¡Es que el chambelán no llega!','g'],[2,'Dice que se le ponchó la llanta en {lug}.','t'],[0,'¡Siempre es la llanta!','g']]]},
+  {id:'fiado',n:2,w:c=>c.day?1:.3,x:'calma',v:[
+   [[0,'¿Me fía hasta el viernes, doña?','h'],[1,'Ya me debes {monto}, {mij}.','c'],[0,'¡Ahora sí le pago todo!','g'],[1,'Ándale, pero es la última.','']]]},
+  {id:'carrera',n:2,w:c=>c.night?1:.1,x:'calma',v:[
+   [[0,'¿Viste el arrancón de anoche en {lug}?','g'],[1,'¡El de {coche} les ganó a todos!','h'],[0,'Dicen que le metió nitro.','p'],[1,'Con razón volaba.','c']]]},
+  {id:'mama_llama',n:1,w:c=>c.night?1:.5,x:'calma',v:[
+   [[0,'Sí, ma, ya voy en camino… no, no estoy en {lug}.','t'],[0,'…Bueno, sí estoy en {lug}. Pero ya me voy.','s']]]},
+  {id:'ladron_atrapado',n:3,w:c=>c.tf?.9:.5,x:'calma',v:[
+   [[1,'¡Ya te agarramos, ratero!','p'],[0,'¡Yo no fui, se los juro!','h'],[2,'¿Y entonces por qué traes {cosa} de doña {nom}?','p'],[0,'…Me lo encontré.','s']]]},
+  {id:'cortan',n:2,w:c=>1,x:'enojo',v:[
+   [[0,'Ahí están tus cosas. Ya no regreses.','p'],[1,'¿Hasta mi colección de gorras?','h'],[0,'¡Sobre todo tus gorras!','g']]]},
+  {id:'busco_trabajo',n:2,w:c=>c.day?.9:0,x:'calma',v:[
+   [[0,'¿No sabe de algún trabajo, don?','h'],[1,'En {lug} buscan quien cargue cajas.','p'],[0,'¿Y cuánto pagan?','g'],[1,'Poquito. Pero pagan.','c']]]},
+  {id:'artista',n:1,w:c=>c.day&&!c.tf?.8:0,x:'calma',talk:['¿Una monedita pa\'l arte, {joven}?'],v:[
+   [[0,'¡Damas y caballeros, el hombre estatua!','h'],[0,'…','c'],[0,'(no se mueve)','c']]]},
+  {id:'luto_hermano',n:1,w:c=>c.fase>=10?.8:0,x:'calma',near:1,v:[
+   [[0,'Dicen que se llevan a los muchachos que andan solos de noche…','s'],[0,'Ya no hay que dejar salir a los hijos.','s']]]}
+ );
+ const GEST={g:(a,T)=>[-1+Math.sin(T*6)*.7,-1-Math.sin(T*6+1)*.7],p:()=>[0,-1.55],c:()=>[-1.2,-1.2],h:()=>[-2.6,-2.6],t:()=>[0,-2.4],s:()=>[-.3,-.3],k:()=>[-1.2,-1.2],'':()=>[0,0]};
+ function castFor(e){const p0=pedOr(14,55);if(!p0)return null;const C=[p0];for(let i=1;i<e.n;i++){const a=rnd()*6.28;let q=VIDA625.PD.find(p=>!C.includes(p)&&!p.react&&!p.down&&!p.ext&&Math.hypot(p.u-p0.u,p.v-p0.v)<14);
+   if(!q){const u2=p0.u+Math.cos(a)*1.6,v2=p0.v+Math.sin(a)*1.6;if(V.colHit(u2,v2,p0.g.position.y+.8,.3))return null;q=addPed(u2,v2)}if(!q)return null;C.push(q)}return C}
+ function startEsc(e,c){const C=castFor(e);if(!C)return false;const L=pick(e.v);c.hh=Math.floor(c.h)+':'+(Math.floor((c.h%1)*60)+'').padStart(2,'0');
+  const mu=C.reduce((s,p)=>s+p.u,0)/C.length,mv=C.reduce((s,p)=>s+p.v,0)/C.length;const sc={e,c,C,L,i:-1,t:0,lt:0,ph:'go',mu,mv,talked:0,exit:e.x,ang:rnd()*6.28};
+  C.forEach((p,k)=>{const a=sc.ang+k*(6.283/C.length);p.spot=[mu+Math.cos(a)*(C.length>1?.75:0),mv+Math.sin(a)*(C.length>1?.75:0)];own(p,(pp,dt)=>actorStep(sc,pp,k,dt))});SC7.push(sc);E7.n++;E7.seen[e.id]=(E7.seen[e.id]||0)+1;return true}
+ function look(pp,u,v){if(u!==pp.u||v!==pp.v)pp.g.rotation.y=Math.atan2(-(u-pp.u),-(v-pp.v))}
+ function actorStep(sc,pp,k,dt){const ar=pp.g.userData.ar;
+  if(sc.ph==='go'){const d=pwalk(pp,pp.spot[0],pp.spot[1],1.6,dt);if(d>.2)return true;const o=sc.C[(k+1)%sc.C.length];if(o!==pp)look(pp,o.u,o.v);else look(pp,pu(),pv());try{anim(pp.g,false,dt)}catch(_){}return true}
+  if(sc.ph==='talk'){const ln=sc.L[Math.max(0,sc.i)];const mine=ln&&ln[0]===k;const g=mine?ln[2]:'';let r=GEST[g]?GEST[g](pp,sc.t):[0,0];if(!mine&&sc.e.id!=='bolo')r=[0,0];
+   if(ar){ar[0].rotation.x+=(r[0]-ar[0].rotation.x)*Math.min(1,dt*8);ar[1].rotation.x+=(r[1]-ar[1].rotation.x)*Math.min(1,dt*8)}pp.g.scale.y=(mine&&g==='k')?.72:1;
+   if(sc.e.id==='bolo'){pp.g.rotation.z=Math.sin(sc.t*1.7)*.12}try{anim(pp.g,false,dt)}catch(_){}return true}
+  /* salida */
+  pp.g.scale.y=1;pp.g.rotation.z=0;if(ar){ar[0].rotation.x=0;ar[1].rotation.x=0}
+  const x=sc.exit;if(!pp.out){const a=x==='juntos'?sc.ang+1.57:(rnd()*6.28);const far=x==='huye'||x==='corren'?28:x==='juntos'||x==='bolo'?16:(x==='enojo'&&k===0?18:0);pp.out=[pp.u+Math.cos(a)*far,pp.v+Math.sin(a)*far];pp.ot=0;if(x==='huye'&&k===1){pp.chase=sc.C[0]}if(!far){release(pp);pp.out=null;return false}}
+  pp.ot+=dt;let tu=pp.out[0],tv=pp.out[1];if(pp.chase){tu=pp.chase.u;tv=pp.chase.v}const sp=x==='corren'?5:x==='huye'?(k===0?5.2:4.6):x==='enojo'?2.2:x==='bolo'?.8:1.3;
+  if(x==='bolo'){const s=Math.sin(pp.ot*2)*2;tu+=s;tv-=s;pp.g.rotation.z=Math.sin(pp.ot*1.7)*.14}if(x==='huye'&&k===1&&(pp.yT=(pp.yT||0)-dt)<=0){pp.yT=3;bub(pp.g,pick(['¡Agárrenlo!','¡Ratero!','¡Párenlo!']))}
+  const d=pwalk(pp,tu,tv,sp,dt);if((d<.5&&!pp.chase)||pp.ot>14){pp.g.rotation.z=0;release(pp);pp.out=null;pp.chase=null;return false}return true}
+ function escStep(dt){for(let i=SC7.length-1;i>=0;i--){const sc=SC7[i];sc.t+=dt;
+   if(sc.ph==='go'&&(sc.t>6||sc.C.every(p=>Math.hypot(p.u-p.spot[0],p.v-p.spot[1])<.25))){sc.ph='talk';sc.lt=0}
+   else if(sc.ph==='talk'){sc.lt-=dt;if(sc.lt<=0){sc.i++;if(sc.i>=sc.L.length){sc.ph='out';const en=sc.e.end;if(en&&sc.L===sc.e.v[1])sc.exit=en[1]||sc.exit;if(sc.e.flipRun){const a=sc.C[0];sc.C[0]=sc.C[1];sc.C[1]=a}/* al huir, el ladrón corre primero y la víctima lo persigue */}
+     else{const ln=sc.L[sc.i];const who=sc.C[ln[0]];if(who)bub(who.g,fill(ln[1],sc.c),3.4);sc.lt=Math.max(2.2,ln[1].length*.075)}}
+    /* te hablan si te acercas a pie */
+    if(!sc.talked&&!DRV&&sc.e.talk){const d=Math.hypot(sc.mu-pu(),sc.mv-pv());if(d<4.5){sc.talked=1;const p=sc.C[0];look(p,pu(),pv());bub(p.g,fill(pick(sc.e.talk),sc.c),4)}}}
+   if(sc.ph==='out'&&!sc.outDone){sc.outDone=1;
+    sc.outT=sc.t;const x=sc.exit;sc.C.forEach((p,k)=>{const moves=x==='huye'||x==='corren'||x==='juntos'||x==='bolo'||(x==='enojo'&&k===0);if(!moves){try{release(p)}catch(_){}return}own(p,(pp,d2)=>actorStep(sc,pp,k,d2))})}
+   if(sc.ph==='out'&&sc.C.every(p=>!p.keep)){SC7.splice(i,1)}else if(sc.t>90||(sc.ph==='out'&&sc.t-sc.outT>18)){sc.C.forEach(p=>{try{release(p)}catch(_){}});SC7.splice(i,1)}}
+  escCD-=dt;if(escCD>0)return;const c=ctx7();escCD=(c.tf?14:20)+rnd()*16;if(SC7.length>=2)return;if(DRV&&Math.abs(DRV.v||0)>14)return;if((VIDA625.PD||[]).length<3)return;
+  const L=ESC.filter(e=>!E7.last.includes(e.id)).map(e=>[e,Math.max(0,e.w(c))/(1+(E7.seen[e.id]||0)*.15)]).filter(x=>x[1]>0);if(!L.length)return;
+  let s=L.reduce((a,x)=>a+x[1],0)*rnd();let e=L[0][0];for(const [q,w] of L){s-=w;if(s<=0){e=q;break}}
+  let ok=false;try{ok=startEsc(e,c)}catch(er){err('escena',er)}if(ok){E7.last.push(e.id);if(E7.last.length>6)E7.last.shift();M.ev.escena=(M.ev.escena||0)+1}}
+ function escClear(){for(const sc of SC7)for(const p of sc.C){try{release(p)}catch(_){}}SC7.length=0}
+ /* ================= 3c. LEYENDAS MEXICANAS (V5.702) =================
+    Muy de vez en cuando, de noche, te topas con algo que no tiene explicación: la Llorona, el Chupacabras, un ovni,
+    el Charro Negro o un nahual. Nadie te avisa; si no estás atento, te lo pierdes. Cada uno sale máximo una vez por día del juego. */
+ const MY=[];let myCD=40;
+ function ghostify(g,c,op){try{g.traverse(o=>{if(o.isMesh){o.material=new THREE.MeshBasicMaterial({color:c,transparent:true,opacity:op,depthWrite:false})}})}catch(_){}}
+ function myAdd(o){MY.push(Object.assign({t:0,seen:0},o));M.ev['leyenda_'+o.id]=(M.ev['leyenda_'+o.id]||0)+1;return true}
+ function myRm(m){try{if(m.g)sc.remove(m.g)}catch(_){}try{if(m.p)rmAct(m.p)}catch(_){}try{for(const x of m.xs||[])sc.remove(x)}catch(_){}}
+ const LEY={
+  llorona(){const q=sidePt(45,90,{seen:true})||sidePt(45,90,{});if(!q)return false;const a=mkPerson(q.u,q.v,'llorona',{hp:9999});if(!a)return false;ghostify(a.g,0xf4f6ff,.55);a.g.scale.set(1,1.12,1);
+   const ang=rnd()*6.28;return myAdd({id:'llorona',p:a,tu:q.u+Math.cos(ang)*60,tv:q.v+Math.sin(ang)*60,step(m,dt){const p=m.p;walk(p,m.tu,m.tv,.9,dt);p.g.position.y=p.y+.15+Math.sin(m.t*2)*.08;
+    if((m.bT=(m.bT||0)-dt)<=0){m.bT=6;bub(p.g,pick(['¡Aaaay, mis hijos!','¡Aaaay, mis hijooos!','¿Dónde están mis hijos…?']),4)}
+    const d=Math.hypot(p.u-pu(),p.v-pv());if(d<10||m.t>50){/* se desvanece */m.fade=(m.fade||1)-dt*.8;p.g.traverse(o=>{if(o.isMesh)o.material.opacity=.55*Math.max(0,m.fade)});return m.fade>0}return true}})},
+  chupacabras(){const q=sidePt(35,70,{seen:true})||sidePt(35,70,{});if(!q)return false;const g=new THREE.Group();const c=0x3a3f38;
+   bx(g,c,0,.9,0,.5,.7,1.1);bx(g,c,0,1.35,-.55,.38,.4,.45);for(let i=0;i<5;i++)bx(g,0x22261f,0,1.3+i*.02,.35-i*.22,.06,.3,.06);
+   bx(g,0xff2a1a,.1,1.42,-.78,.07,.07,.04,1);bx(g,0xff2a1a,-.1,1.42,-.78,.07,.07,.04,1);for(const x of [-.2,.2])for(const z of [-.35,.35])bx(g,c,x,.35,z,.12,.7,.12);
+   const y=V.surface(q.u,q.v,null).y;g.position.set(q.u+OX,y,q.v+OZ);sc.add(g);
+   const chivo=new THREE.Group();bx(chivo,0xe8e2d0,0,.3,0,.45,.35,.8);bx(chivo,0xe8e2d0,0,.35,-.5,.25,.25,.3);chivo.rotation.z=1.5;const a2=rnd()*6.28;chivo.position.set(q.u+OX+Math.cos(a2)*2.2,y,q.v+OZ+Math.sin(a2)*2.2);sc.add(chivo);
+   return myAdd({id:'chupacabras',g,xs:[chivo],u:q.u,v:q.v,st:0,step(m,dt){const pu0=pu(),pv0=pv();const d=Math.hypot(m.u-pu0,m.v-pv0);m.g.lookAt(P.x,m.g.position.y,P.z);m.g.rotateY(Math.PI);
+    if(!m.st&&(d<22||m.t>14)){m.st=1;const a=Math.atan2(m.v-pv0,m.u-pu0);m.tu=m.u+Math.cos(a)*70;m.tv=m.v+Math.sin(a)*70;try{SON()&&SON().bark(dv(m.g.position.x,m.g.position.z,60))}catch(_){}}
+    if(m.st){const dx=m.tu-m.u,dz=m.tv-m.v,L=Math.hypot(dx,dz);if(L<1||m.t>30){m.xs.forEach(x=>{try{sc.remove(x)}catch(_){}});m.xs=[];return false}const s=Math.min(L,9*dt);m.u+=dx/L*s;m.v+=dz/L*s;
+     m.g.position.set(m.u+OX,V.surface(m.u,m.v,null).y+Math.abs(Math.sin(m.t*12))*.25,m.v+OZ);m.g.rotation.y=Math.atan2(-dx,-dz)}
+    if(m.t>60)return false;return true}})},
+  ovni(){const a=rnd()*6.28,R=140;const u=pu()+Math.cos(a)*R,v=pv()+Math.sin(a)*R;const g=new THREE.Group();
+   const d=new THREE.Mesh(new THREE.CylinderGeometry(9,13,2.2,24),new THREE.MeshBasicMaterial({color:0x8f98a3}));g.add(d);const top=new THREE.Mesh(new THREE.SphereGeometry(5,16,8,0,6.283,0,1.5),new THREE.MeshBasicMaterial({color:0x9fe8ff,transparent:true,opacity:.7}));top.position.y=1;g.add(top);
+   const L=[];for(let i=0;i<10;i++){const l=new THREE.Mesh(new THREE.SphereGeometry(.7,6,5),new THREE.MeshBasicMaterial({color:0xffffff}));const t=i/10*6.283;l.position.set(Math.cos(t)*11.5,-.6,Math.sin(t)*11.5);g.add(l);L.push(l)}
+   const beam=new THREE.Mesh(new THREE.ConeGeometry(10,90,20,1,true),new THREE.MeshBasicMaterial({color:0xbfffd8,transparent:true,opacity:.0,depthWrite:false,side:THREE.DoubleSide}));beam.position.y=-45;g.add(beam);
+   const y0=V.Ht(u,v)+110;g.position.set(u+OX,y0,v+OZ);sc.add(g);
+   return myAdd({id:'ovni',g,L,beam,u,v,y0,step(m,dt){m.g.rotation.y+=dt*1.5;m.L.forEach((l,i)=>l.material.color.setHex(((i+Math.floor(m.t*6))%3)?0xff3355:0x55ff99));
+    if(m.t<14){m.u+=Math.sin(m.t*.7)*dt*6;m.g.position.set(m.u+OX,m.y0+Math.sin(m.t*1.3)*3,m.v+OZ);m.beam.material.opacity=m.t>5&&m.t<10?.22:0}
+    else{const k=m.t-14;m.g.position.y=m.y0+k*k*25;m.g.position.x+=dt*k*40;if(k>4)return false}
+    if(!m.yell&&m.t>3){m.yell=1;try{const p=pedNear(5,60,false);if(p)bub(p.g,pick(['¡Miren! ¡Un ovni!','¡No manches! ¿Qué es eso?','¡Grábalo, grábalo!']),4)}catch(_){}}return true}})},
+  charro(){const q=sidePt(30,60,{seen:true})||sidePt(30,60,{});if(!q)return false;const a=mkPerson(q.u,q.v,'charro',{hp:9999});if(!a)return false;ghostify(a.g,0x111111,.95);
+   const hat=new THREE.Group();bx(hat,0x0c0c0c,0,0,0,1.3,.06,1.3);bx(hat,0x0c0c0c,0,.22,0,.42,.42,.42);bx(hat,0xc9a227,0,.06,0,1.32,.04,1.32);hat.position.y=1.92;a.g.add(hat);
+   for(const x of [.09,-.09])bx(a.g,0xff3a1a,x,1.68,-.2,.06,.05,.04,1);
+   return myAdd({id:'charro',p:a,step(m,dt){const p=m.p;face(p,pu(),pv());const d=Math.hypot(p.u-pu(),p.v-pv());
+    if(d<14&&!m.said){m.said=1;m.sT=0;bub(p.g,pick(['¿Quieres riqueza, '+(PJ().fem?'muchacha':'muchacho')+'?','Te ofrezco todo el oro que quieras… nomás pídelo.','Buenas noches… ¿no quieres hacer un trato?']),4.5)}
+    if(m.said){m.sT+=dt;if(m.sT>5){m.fade=(m.fade||1)-dt;p.g.traverse(o=>{if(o.isMesh){o.material.transparent=true;o.material.opacity=Math.max(0,m.fade)}});return m.fade>0}}
+    return m.t<70}})},
+  nahual(){const q=sidePt(25,55,{seen:true})||sidePt(25,55,{});if(!q)return false;let g=null;try{g=dogMesh()}catch(_){}if(!g)return false;g.scale.setScalar(1.7);ghostify(g,0x0a0a0a,1);
+   for(const x of [.07,-.07])bx(g,0xffcc22,x,.66,-.6,.05,.05,.03,1);const y=V.surface(q.u,q.v,null).y;g.position.set(q.u+OX,y,q.v+OZ);sc.add(g);
+   return myAdd({id:'nahual',g,u:q.u,v:q.v,step(m,dt){m.g.lookAt(P.x,m.g.position.y,P.z);m.g.rotateY(Math.PI);const d=Math.hypot(m.u-pu(),m.v-pv());
+    if(!m.gone&&(d<12||m.t>25)){m.gone=1;m.gT=0;try{SON()&&SON().bark(dv(m.g.position.x,m.g.position.z,50))}catch(_){}}
+    if(m.gone){m.gT+=dt;/* se levanta en dos patas, crece y se esfuma */m.g.rotation.x=-Math.min(1.2,m.gT*1.5);m.g.scale.setScalar(1.7+m.gT*.6);m.g.traverse(o=>{if(o.isMesh){o.material.transparent=true;o.material.opacity=Math.max(0,1-m.gT/1.6)}});return m.gT<1.6}return true}})}
+ };
+ function mystStep(dt){for(let i=MY.length-1;i>=0;i--){const m=MY[i];m.t+=dt;let k=false;try{k=m.step(m,dt)}catch(e){err('leyenda',e)}if(!k){myRm(m);MY.splice(i,1)}}
+  myCD-=dt;if(myCD>0)return;myCD=25;if(MY.length)return;const h=hourF();if(!(h>=22||h<5))return;if(DRV&&Math.abs(DRV.v||0)>20)return;if(rnd()>.06)return;
+  const s=ST();if(!s.ley)s.ley={};const day=(()=>{try{return W537.clock().day}catch(_){return 0}})();
+  const L=Object.keys(LEY).filter(id=>s.ley[id]!==day&&(id!=='ovni'||(h>=0&&h<4)));if(!L.length)return;const id=pick(L);let ok=false;try{ok=LEY[id]()}catch(e){err('leyenda '+id,e)}if(ok)s.ley[id]=day}
+ function mystClear(){for(const m of MY)myRm(m);MY.length=0}
  /* ================= 4. BARRIOS BRAVOS ================= */
  /* halcones */
  let halT=3;
@@ -27519,7 +28199,7 @@ const VIVA628=(()=>{
    if(d<4&&!DRV&&!a.told&&heat(a.gang)>0){a.told=1;bub(a.g,'Si te quieres arreglar con '+GANG[a.gang].name+', aquí conmigo')}}}
  /* asalto a ti (a pie, de noche, o de día en los barrios más bravos) */
  let mugCD=20,FORCE=0;
- function mugStep(dt){mugCD-=dt;if(mugCD>0||DRV||dl)return;mugCD=12;const tf=turf(pu(),pv());if(!tf)return;const s=ST();if(nowT()-(s.mugT||-1e9)<HOUR()*4)return;try{if(CASA626.inside)return}catch(_){}
+ function mugStep(dt){mugCD-=dt;if(mugCD>0||DRV||dl)return;try{if(MORAL700.k()>.45&&!FORCE)return}catch(_){}/* fama: ya no se meten contigo */mugCD=12;const tf=turf(pu(),pv());if(!tf)return;const s=ST();if(nowT()-(s.mugT||-1e9)<HOUR()*4)return;try{if(CASA626.inside)return}catch(_){}
   const ch=night()?.35:(tf.id==='tepito'||tf.id==='ecatepec')?.08:.02;if(!FORCE&&rnd()>ch)return;FORCE=0;if(ACT.some(a=>a.kind==='mugger'))return;
   const ang=P.yaw+Math.PI/2+Math.PI;/* atrás de ti */const fx=-Math.sin(P.yaw),fz=-Math.cos(P.yaw);let su=pu()-fx*16,sv=pv()-fz*16;if(V.colHit(su,sv,(P.y||0)+.8,.3)){const p=sidePt(14,22,{});if(!p)return;su=p.u;sv=p.v}
   const a=mkPerson(su,sv,'mugger',{hp:45,gang:tf.g,loot:0});if(!a)return;s.mugT=nowT();M.mugs++;hold(a,prop(0xcfcfcf,.03,.03,.24));
@@ -27623,21 +28303,175 @@ const VIVA628=(()=>{
  try{const _ko=knockout;knockout=function(){try{if(inNew()){for(let i=HUNT.length-1;i>=0;i--){const h=HUNT[i];const s=ST();s.heat[h.g]=Math.max(0,(s.heat[h.g]||0)-3);endHunt(h,i)}for(const a of ACT.slice())if(a.kind!=='tian'&&a.kind!=='marcha')rmAct(a)}}catch(e){err('ko',e)}return _ko.apply(this,arguments)};window.knockout=knockout}catch(e){err('knockout',e)}
  /* ================= paso ================= */
  function actStep(dt){for(let i=ACT.length-1;i>=0;i--){const a=ACT[i];if(a.rm){rmAct(a);continue}if(a.dead){a.rmT-=dt;try{anim(a.g,false,0)}catch(_){}if(a.rmT<=0||Math.hypot(a.u-pu(),a.v-pv())>140)rmAct(a);continue}if(Math.hypot(a.u-pu(),a.v-pv())>260&&a.kind!=='tian'&&a.kind!=='marcha'){rmAct(a);continue}if(a.step)try{a.step(a,dt)}catch(e){err('actor '+a.kind,e);a.rm=1}}}
- function clearAll(){for(const a of ACT.slice())rmAct(a);killTian();killMarcha();for(let i=HUNT.length-1;i>=0;i--)endHunt(HUNT[i],i);for(let i=CHS.length-1;i>=0;i--)endPers(CHS[i],i);for(const d of DOGS)sc.remove(d.g);DOGS.length=0;for(const m of BPOOL)m.visible=false;if(GRAF){sc.remove(GRAF);GRAF=null}}
+ function clearAll(){escClear();mystClear();for(const a of ACT.slice())rmAct(a);killTian();killMarcha();for(let i=HUNT.length-1;i>=0;i--)endHunt(HUNT[i],i);for(let i=CHS.length-1;i>=0;i--)endPers(CHS[i],i);for(const d of DOGS)sc.remove(d.g);DOGS.length=0;for(const m of BPOOL)m.visible=false;if(GRAF){sc.remove(GRAF);GRAF=null}}
  let wasIn=false;
  try{const _st=step;step=function(dt){const r=_st.apply(this,arguments);try{const d=Math.min(.1,Math.max(0,dt||0));const on=inNew()&&!(()=>{try{return VIDA625.off}catch(_){return false}})();
     if(!on){if(wasIn)clearAll();wasIn=false;return r}wasIn=true;angCD-=d;
     const ins=(()=>{try{return CASA626.inside}catch(_){return false}})();pendStep(d);densStep(d);actStep(d);fireStep(d);steamStep(d);numStep(d);lootStep(d);persStep(d);huntStep(d);
-    if(!ins){semStep(d);franStep(d);calleStep(d);dogStep(d);vendStep(d);bachStep(d);tianStep(d);marchaStep(d);microStep(d);evStep(d);halStep(d);mugStep(d);crisStep(d);houseStep(d);runOver()}}catch(e){err('paso',e)}return r}}catch(e){err('paso',e)}
+    if(!ins){semStep(d);franStep(d);calleStep(d);dogStep(d);vendStep(d);bachStep(d);tianStep(d);marchaStep(d);microStep(d);evStep(d);escStep(d);mystStep(d);halStep(d);mugStep(d);crisStep(d);houseStep(d);runOver()}}catch(e){err('paso',e)}return r}}catch(e){err('paso',e)}
  /* el mapa: los barrios bravos se ven en el mapa del teléfono (zona roja suave) */
  try{V.DRAWH.push((g,v,X,Y)=>{try{for(const t of TURF){const x=X(t.u+OX),y=Y(t.v+OZ);const r=Math.max(4,Math.abs(X(t.u+t.r+OX)-x));g.fillStyle=heat(t.g)>=3?'rgba(220,40,40,.16)':'rgba(220,80,40,.07)';g.beginPath();g.arc(x,y,r,0,6.283);g.fill()}}catch(_){}})}catch(_){}
  try{A.LABELS.push(['Ecatepec',1420,-1600,.95],['Sierra de Guadalupe',500,-2050,.75],['Indios Verdes',240,-1560,.6],['Tepito',120,-330,.75])}catch(_){}
+ try{NV600.G[1][1].push('👻 Leyendas de noche: muy de vez en cuando te topas con la Llorona, el Chupacabras, un ovni, el Charro Negro o un nahual')}catch(_){}
+ try{NV600.G[1][1].push('🎭 Escenitas en la calle: parejas peleando, chismes, cobros de piso, propuestas, borrachos, robos de celular y más; cambian según la hora, el barrio, tu personaje y tu avance en la historia')}catch(_){}
  try{NV600.G[1][1].push('🏙️ La ciudad vive sola: hora pico y madrugada vacía, limpiaparabrisas, franeleros, perros, camoteros, organilleros, micros, baches, tianguis y marchas; asaltos, choques, persecuciones y peleas que pasan sin ti; barrios bravos (Tepito, Ecatepec…) con halcones y bandas que te buscan si haces desmadre')}catch(_){}
- const force={calle(){calleCD=0},mug(){mugCD=0;ST().mugT=-1e9;FORCE=1},hal(){halT=0},hunt(){huntCD=0},sem(){semCD=0;stopT=5},fran(){franCD=0},cris(){crisCD=0;crisStop=5;FORCE=1},dog(){dogCD=0},vend(){vendCD=0},ev(){evCD=0}};
- return {evBalacera,evBanco,BIGEV,bigStep,force,M,ACT,DOGS,HUNT,CHS,TURF,GANG,ST,turf,heat,addHeat,huntSpawn,evAsalto,evChoque,evPersec,evPelea,mugTalk,buildTian,killTian,microfy,bachesInit,clearAll,hourF,sidePt,get TG(){return TG},get MAR(){return MAR},get GRAF(){return GRAF}};
+ const force={calle(){calleCD=0},mug(){mugCD=0;ST().mugT=-1e9;FORCE=1},hal(){halT=0},hunt(){huntCD=0},sem(){semCD=0;stopT=5},fran(){franCD=0},cris(){crisCD=0;crisStop=5;FORCE=1},dog(){dogCD=0},vend(){vendCD=0},ev(){evCD=0},esc(){escCD=0},myst(id){return LEY[id]?LEY[id]():false}};
+ return {MY,LEY,ESC,E7,SC7,escStep,startEsc,ctx7,evBalacera,evBanco,BIGEV,bigStep,force,M,ACT,DOGS,HUNT,CHS,TURF,GANG,ST,turf,heat,addHeat,huntSpawn,evAsalto,evChoque,evPersec,evPelea,mugTalk,buildTian,killTian,microfy,bachesInit,clearAll,hourF,sidePt,get TG(){return TG},get MAR(){return MAR},get GRAF(){return GRAF}};
 })();
 try{window.VIVA628=VIVA628}catch(_){}
 /*RB625-RB628_VIVA-END*/
+/*RB700_MORAL-BEGIN*/
+/* RUTA BRAVA V5.701 · TU FAMA EN LA CALLE (moralidad)
+   · Entre más malo eres, más miedo te tienen… y más dura se pone la policía. No hay barra que te diga «bueno/malo»:
+     se nota en cómo te tratan.
+   · SUBE con lo que haces: cada vez que la policía te sube de nivel, atropellar o matar gente, y la lana sucia que juntas.
+   · BAJA despacito si te portas bien: cada hora del juego sin que te busquen se te olvida un poquito (la calle tiene memoria
+     corta, la policía no tanto: nunca baja de lo que ya hiciste de verdad grave).
+   · NIVELES: Nadie → Conocido → Malandro → Temido → Leyenda negra.
+   · LA GENTE: si te acercas a pie, se hacen a un lado, te dicen «no me haga nada» o se van corriendo; los rateros de barrio
+     ya no se meten contigo; en las escenitas de la calle te reconocen por tu apodo.
+   · LA POLICÍA: llaman más rápido al 911, mandan más patrullas, les cuesta más soltarte, y si eres Temido o Leyenda una
+     patrulla te puede reconocer en la calle aunque no estés haciendo nada. */
+const MORAL700=(()=>{
+ const M={errors:[],up:0,seen:0,fear:0,tier:0};const err=(w,e)=>{if(M.errors.length<6)M.errors.push(w+': '+(e&&e.message||e))};
+ const TIER=[[0,'Nadie'],[60,'Conocido'],[180,'Malandro'],[380,'Temido'],[700,'Leyenda negra']];
+ const st=()=>{try{if(!RB.moral700||typeof RB.moral700!=='object')RB.moral700={mal:0,piso:0,w:0,k:0,h:0,s:0,hr:-1,tier:0};return RB.moral700}catch(_){return {mal:0,piso:0}}};
+ const k=()=>{const s=st();return Math.max(0,Math.min(1,(s.mal||0)/700))};
+ const tierOf=m=>{let t=0;for(let i=0;i<TIER.length;i++)if(m>=TIER[i][0])t=i;return t};
+ const apodo=()=>{try{return (S.pj629&&S.pj629.apodo)||(S.pj629&&S.pj629.fem?'La Brava':'El Bravo')}catch(_){return 'El Bravo'}};
+ const hourN=()=>{try{return Math.floor(W537.now()/W537.HOUR)}catch(_){return 0}};
+ function add(n,why){const s=st();const o=tierOf(s.mal);s.mal=Math.max(0,Math.min(1000,(s.mal||0)+n));if(n>0){M.up+=n;/* lo grave no se olvida del todo */s.piso=Math.max(s.piso||0,s.mal*.35)}
+  const t=tierOf(s.mal);if(t!==o){s.tier=t;M.tier=t;const nm=TIER[t][1];try{toast(t>o?'😈 En la calle ya te conocen: «'+apodo()+'» es '+nm+(t>=3?'. La gente te tiene miedo y la policía te trae ganas.':''):'😇 Se está calmando lo tuyo: ahora eres '+nm)}catch(_){}}}
+ /* ---- lo que haces ---- */
+ let t0=0,fT=0,rT=0,recCD=60;
+ function watch(dt){const s=st();if(!s.init){s.init=1;s.w=S.wanted||0;s.k=S.kills||0;try{s.h=VIDA625.M.hitP||0}catch(_){s.h=0}s.s=S.sucio||0;s.hr=hourN();return}
+  const w=S.wanted||0;if(w>(s.w||0))add((w-(s.w||0))*(w>=3?14:8),'policía');s.w=w;
+  const kl=S.kills||0;if(kl>(s.k||0))add((kl-(s.k||0))*12,'muertos');s.k=kl;
+  let h=0;try{h=VIDA625.M.hitP||0}catch(_){}if(h>(s.h||0))add((h-(s.h||0))*5,'atropellos');s.h=h;
+  const su=S.sucio||0;if(su>(s.s||0)+2000){add(Math.floor((su-(s.s||0))/2000)*2,'lana sucia');s.s=su}else if(su<(s.s||0))s.s=su;
+  /* se te va olvidando si te portas bien */const hr=hourN();if(s.hr<0)s.hr=hr;if(hr>s.hr){const n=hr-s.hr;s.hr=hr;if(w===0&&s.mal>(s.piso||0))add(-Math.min(s.mal-(s.piso||0),n*1.5),'calma')}}
+ /* ---- la gente te tiene miedo ---- */
+ const LN=[[],[],['Ese es el que dicen…','Mejor ni lo veas.'],['¡Es {a}! ¡Vámonos!','No me haga nada, por favor…','¡Aguas, ahí viene {a}!'],['¡Es {a}! ¡Corran!','Ay, Diosito… es {a}.','Por favor, no me haga nada, tengo hijos…']];
+ function fear(dt){fT-=dt;if(fT>0)return;fT=1.4;if(DRV)return;const s=st();const t=tierOf(s.mal);if(t<2)return;try{if(CASA626.inside)return}catch(_){}
+  const pu=P.x-VALLE624.OX,pv=P.z-VALLE624.OZ;let PD=[];try{PD=VIDA625.PD}catch(_){return}
+  const near=PD.filter(p=>!p.down&&!p.react&&!p.keep&&!p.ext&&Math.hypot(p.u-pu,p.v-pv)<(t>=3?7:4));if(!near.length)return;
+  const p=near[(Math.random()*near.length)|0];if(Math.random()>.25+k()*.6)return;M.fear++;
+  try{VIVO627.bubble(p.g,LN[t][(Math.random()*LN[t].length)|0].replace('{a}',apodo()),3)}catch(_){}
+  if(t>=3){try{VIVO627.react(pu,pv,t>=4?9:6,'miedo',null)}catch(e){err('miedo',e)}}}
+ /* ---- una patrulla te reconoce ---- */
+ function recog(dt){recCD-=dt;if(recCD>0)return;recCD=8;const t=tierOf(st().mal);if(t<3||(S.wanted||0)>0)return;try{if(CASA626.inside)return}catch(_){}
+  const pu=P.x-VALLE624.OX,pv=P.z-VALLE624.OZ;let cop=null;try{for(const x of VIDA625.TR){if(x.k.cop626&&Math.hypot(x.u-pu,x.v-pv)<(DRV?30:45)){cop=x;break}}}catch(_){}
+  if(!cop)return;if(Math.random()>(t>=4?.35:.18))return;recCD=240;M.seen++;
+  try{POLI626.setLevel(1,'Patrulla reconoce a «'+apodo()+'»')}catch(e){err('reconoce',e)}try{toast('👮 Una patrulla te reconoció. Tu fama ya llegó a la policía.')}catch(_){}}
+ try{const _st=step;step=function(dt){const r=_st.apply(this,arguments);try{const d=Math.min(.2,Math.max(0,dt||0));let on=false;try{on=VALLE624.ready&&VALLE624.inW(P.x,P.z)}catch(_){}if(on){watch(d);fear(d);recog(d)}}catch(e){err('paso',e)}return r};window.step=step}catch(e){err('engancha',e)}
+ try{NV600.G[1][1].push('😈 Tu fama en la calle: entre más malo, más miedo te tienen (se hacen a un lado, huyen, los rateros no se te acercan) y más dura la policía (más patrullas, más difícil perderlos y te reconocen en la calle)')}catch(_){}
+ const name=()=>TIER[tierOf(st().mal)][1];
+ return {M,st,k,add,name,tier:()=>tierOf(st().mal),TIER};
+})();
+try{window.MORAL700=MORAL700}catch(_){}
+/*RB700_MORAL-END*/
+/*RB702_TRATO-BEGIN*/
+/* RUTA BRAVA V5.704 · CÓMO TE TRATAN SEGÚN TU PERSONAJE (como en la vida real, sin burla)
+   El personaje que creas (tono de piel, tatuajes, hombre o mujer, cuerpo) cambia cómo te trata la calle:
+   · LA POLICÍA: te para a «revisión de rutina» más seguido si eres moreno, traes tatuajes a la vista (nudillos, cuello, lágrima)
+     o andas en barrio bravo. Puedes dejarte revisar (si traes arma o lana sucia, te puede ir mal), dar mordida o echarte a correr.
+   · ZONAS FRESAS (Polanco, Lomas, Santa Fe, Angelópolis): el guardia te sigue, la gente cuchichea «¿y este qué hace aquí?».
+   · BARRIOS BRAVOS: si eres güero, te ven como turista con lana: «¿se perdió, güerito?», te quieren cobrar más.
+   · SI ERES MUJER: piropos y acoso en la calle; la policía te para menos.
+   · Tu fama también pesa: si ya eres conocido, te paran más. */
+const TRATO702=(()=>{
+ const M={errors:[],stops:0,looks:0};const err=(w,e)=>{if(M.errors.length<6)M.errors.push(w+': '+(e&&e.message||e))};
+ const SK=[0xf3d9c4,0xebc6a8,0xe0b48f,0xd4a27c,0xc8916a,0xba8259,0xa97248,0x966240,0x80522f,0x6a4327,0x55351f,0x412818];
+ const pj=()=>{try{return S.pj629||{}}catch(_){return {}}};
+ function tono(){const c=pj().skin;if(c==null)return 4;let b=0,bd=1e9;for(let i=0;i<SK.length;i++){const a=SK[i];const d=Math.abs(((a>>16)&255)-((c>>16)&255))+Math.abs(((a>>8)&255)-((c>>8)&255))+Math.abs((a&255)-(c&255));if(d<bd){bd=d;b=i}}return b}
+ function tats(){const t=pj().tats||[];let n=0;for(const x of t){const k=Array.isArray(x)?x[0]:(x&&x.id)||x;n+=(k==='nudillos'||k==='cuello'||k==='lagrima')?2:1}return n}
+ const fem=()=>!!pj().fem;const guero=()=>tono()<=2;const moreno=()=>tono()>=7;
+ const trato=()=>fem()?(guero()?'güerita':moreno()?'morena':'señorita'):(guero()?'güero':moreno()?'moreno':'joven');
+ const pu=()=>P.x-VALLE624.OX,pv=()=>P.z-VALLE624.OZ;
+ const zone=()=>{try{return VALLE624.ZONE(pu(),pv())}catch(_){return ''}};const turf=()=>{try{return VIVA628.turf(pu(),pv())}catch(_){return null}};
+ const fama=()=>{try{return MORAL700.tier()}catch(_){return 0}};
+ const st=()=>{try{if(!RB.trato702)RB.trato702={stopT:-1e9,lookT:0};return RB.trato702}catch(_){return {stopT:-1e9}}};
+ const now=()=>{try{return W537.now()}catch(_){return 0}};const HOUR=()=>{try{return W537.HOUR}catch(_){return 120}};
+ const bub=(g,t)=>{try{VIVO627.bubble(g,t,3.6)}catch(_){}};const pick=a=>a[(Math.random()*a.length)|0];
+ const inside=()=>{try{return CASA626.inside}catch(_){return false}};
+ const gunOn=()=>{try{return (S.wp||[]).some((x,i)=>i>=2&&x)}catch(_){return false}};
+ /* ---- revisión de rutina ---- */
+ function stopChance(){let c=.03+tono()*.012+tats()*.035+fama()*.03;if(turf())c+=.05;if(fem())c*=.4;if(['polanco','lomasch','santafe','angelopolis','lomasang'].includes(zone())&&!guero())c+=.04;return Math.min(.35,c)}
+ function nearCop(){const x=P.x,z=P.z;try{for(const c of (window.POL||[])){if(!c.g||c.hp<=0)continue;if(Math.hypot(c.g.position.x-x,c.g.position.z-z)<10)return {g:c.g}}}catch(_){}
+  try{for(const t of VIDA625.TR){if(!t.k.cop626)continue;const p=t.k.g.position;if(Math.hypot(p.x-x,p.z-z)<14)return {g:t.k.g,car:1}}}catch(_){}return null}
+ function revision(cop,force){const s=st();s.stopT=now();M.stops++;const tr=trato();
+  try{if(cop&&!cop.car)bub(cop.g,'A ver, '+tr+', alto ahí. Revisión de rutina.')}catch(_){}
+  const sucio=S.sucio||0,arma=gunOn();const why=pick(['«Nomás es una revisión, '+tr+'. Por su seguridad.»','«Le hallamos parecido con alguien que andamos buscando.»','«¿Qué anda haciendo por aquí? ¿Vive por aquí?»']);
+  try{say('👮 Revisión de rutina','Una patrulla te para. '+why,[
+   ['Dejarte revisar',()=>{const r=Math.random();if(arma&&r<.55){toast('👮 «¿Y esto, joven? ¿Trae permiso de portación?» Te encontraron el arma.');try{POLI626.setLevel(Math.max(S.wanted||0,2),'Portación de arma en revisión')}catch(_){}}
+     else if(sucio>3000&&r<.5){const n=Math.round(sucio*.4);S.sucio-=n;toast('👮 Te hallaron lana sin explicación… y se quedaron con $'+n.toLocaleString('es-MX')+'. «Váyase con cuidado.»');try{upd()}catch(_){}}
+     else toast('👮 Te revisan de arriba abajo frente a todos. No traías nada. «Ya váyase.»')}],
+   ['Darles una mordida ($500)',()=>{if((S.pesos||0)<500){toast('No te alcanza. Te revisan de todos modos.');return}S.pesos-=500;try{upd()}catch(_){}toast('👮 «Ándele, pues. Que tenga buen día.»')}],
+   ['Echarte a correr',()=>{try{POLI626.setLevel(Math.max(S.wanted||0,1),'Huyó de una revisión')}catch(_){}}]])}catch(e){err('revisión',e)}}
+ let sT=5;
+ function stopStep(dt){sT-=dt;if(sT>0)return;sT=6;if(DRV||inside()||(S.wanted||0)>0)return;const s=st();if(now()-s.stopT<HOUR()*8)return;const c=nearCop();if(!c)return;if(Math.random()>stopChance())return;revision(c)}
+ /* ---- cómo te ve la gente ---- */
+ let lT=8;
+ function lookStep(dt){lT-=dt;if(lT>0)return;lT=9;if(DRV||inside())return;let PD=[];try{PD=VIDA625.PD}catch(_){return}
+  const near=PD.filter(p=>!p.down&&!p.react&&!p.keep&&!p.ext&&Math.hypot(p.u-pu(),p.v-pv())<7);if(!near.length)return;const p=pick(near);const z=zone(),tf=turf();let L=null,ch=0;
+  if(['polanco','lomasch','santafe','angelopolis','lomasang'].includes(z)&&!guero()){ch=.18+tono()*.03+tats()*.04;L=['¿Se le ofrece algo, '+trato()+'?','¿Y este qué hace por aquí?','Agarra tu bolsa, mija…','(el guardia te sigue con la mirada)']}
+  else if(tf&&guero()){ch=.3;L=['¿Y el '+trato()+'? ¿Se perdió?','Uy, aquí viene la lana…','Pásele, '+trato()+', para usted es más caro.','¿Turista o qué, '+trato()+'?']}
+  else if(fem()){const h=(()=>{try{return (W537.now()/W537.HOUR)%24}catch(_){return 12}})();ch=h>=20||h<5?.3:.18;L=['Adiós, '+trato()+'…','¿A dónde tan solita?','(te chiflan desde la esquina)','Sonríe, ¿no?']}
+  else if(tats()>=3){ch=.15;L=['Mejor ni lo veas…','Ese tiene cara de que ya estuvo adentro.','(se cambian de banqueta)']}
+  if(!L||Math.random()>ch)return;M.looks++;bub(p.g,pick(L))}
+ try{const _st=step;step=function(dt){const r=_st.apply(this,arguments);try{const d=Math.min(.2,Math.max(0,dt||0));let on=false;try{on=VALLE624.ready&&VALLE624.inW(P.x,P.z)}catch(_){}if(on){stopStep(d);lookStep(d)}}catch(e){err('paso',e)}return r};window.step=step}catch(e){err('engancha',e)}
+ try{NV600.G[1][1].push('🧍 Tu personaje cambia cómo te tratan: revisiones de la policía, guardias que te siguen en zonas fresas, «¿se perdió, güerito?» en barrios bravos y acoso en la calle si eres mujer')}catch(_){}
+ return {M,tono,tats,trato,revision,stopChance};
+})();
+try{window.TRATO702=TRATO702}catch(_){}
+/*RB702_TRATO-END*/
+
+/*RB701_OBJ-BEGIN*/
+/* RUTA BRAVA V5.701 · OBJETIVOS ESTILO GTA / WATCH DOGS
+   · Se quitan la barra de abajo (🧭 … · Día 1) y el cuadro fijo de arriba que te decían qué hacer todo el tiempo.
+   · Cuando cambia lo que tienes que hacer, sale un mensajito abajo al centro (la palabra clave en amarillo) y se desvanece solo.
+   · El objetivo queda marcado en el minimapa y en el mapa grande con una ruta amarilla por las calles hasta el lugar
+     (tu GPS normal sigue siendo azul y tiene prioridad si tú pusiste un destino). */
+const OBJ701=(()=>{
+ const M={errors:[],shown:0,routes:0};const err=(w,e)=>{if(M.errors.length<6)M.errors.push(w+': '+(e&&e.message||e))};
+ try{const st=document.createElement('style');st.textContent='#rbgps,#rb531-next{display:none!important}'+
+  '#obj701{position:fixed;left:50%;bottom:calc(52px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);max-width:70vw;text-align:center;pointer-events:none;z-index:60;opacity:0;transition:opacity .6s;'+
+  'font:700 16px system-ui,Arial;color:#fff;text-shadow:0 0 3px #000,0 1px 2px #000,0 0 8px #000a}'+
+  'body.dlg #obj701{opacity:0!important}#obj701 b{color:#ffcc33}#obj701 small{display:block;font:600 12.5px system-ui,Arial;color:#e8e8e8;margin-top:3px}';document.head.appendChild(st)}catch(e){err('css',e)}
+ let el=null,hideT=0,last='',lastXZ=null;
+ const esc=t=>String(t).replace(/[&<>]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[c]));
+ function nice(title){let t=String(title||'');const i=t.lastIndexOf(' · ');if(i>=0)t=t.slice(i+3);t=t.trim();if(!t)return '';
+  const w=t.split(' ');const k=w.length>2&&/^(con|a|al|del|de|en|la|el|tu|los|las|hasta|por)$/i.test(w[w.length-2])?1:Math.min(1,w.length-1);
+  const head=w.slice(0,w.length-k).join(' '),tail=w.slice(w.length-k).join(' ');return esc(head)+(head?' ':'')+'<b>'+esc(tail.replace(/[.!]$/,''))+'</b>.'}
+ function show(title,action){if(!el){el=document.createElement('div');el.id='obj701';document.body.appendChild(el)}
+  const a=String(action||'');const sub=a&&!/^Acércate a la marca y pulsa USAR\.?$/.test(a)?'<small>'+esc(a)+'</small>':'';
+  el.innerHTML=nice(title)+sub;el.style.opacity='1';hideT=6.5+Math.min(3,a.length*.03);M.shown++}
+ function cur(){try{const c=HIST540.current();if(c&&Number.isFinite(c.x)&&Number.isFinite(c.z))return c}catch(_){}return null}
+ let t=0;
+ function tick(dt){if(hideT>0){hideT-=dt;if(hideT<=0&&el)el.style.opacity='0'}t-=dt;if(t>0)return;t=1;
+  const c=cur();if(!c){return}const V=VALLE624;
+  if(c.title!==last){last=c.title;show(c.title,c.action);lastXZ=null}
+  /* ruta amarilla al objetivo (sin pisar el GPS que puso el jugador) */
+  try{if(!V.ready||!V.inW(c.x,c.z)||!V.inW(P.x,P.z))return;const D=GPS625.DEST;if(D&&!D.obj)return;
+   const d=Math.hypot(P.x-c.x,P.z-c.z);if(d<35)return;
+   if(!D||!lastXZ||Math.hypot(lastXZ[0]-c.x,lastXZ[1]-c.z)>6){lastXZ=[c.x,c.z];GPS625.setDest(c.x-V.OX,c.z-V.OZ,nice(c.title).replace(/<[^>]+>/g,''),true);M.routes++}}catch(e){err('ruta',e)}}
+ try{const _st=step;step=function(dt){const r=_st.apply(this,arguments);try{tick(Math.min(.2,Math.max(0,dt||0)))}catch(e){err('paso',e)}return r};window.step=step}catch(e){err('engancha',e)}
+ try{NV600.G[1][1].push('🎯 Objetivos estilo GTA: sin barra fija; un mensajito te dice qué hacer y se va, y la ruta amarilla en el mapa te lleva')}catch(_){}
+ return {M,show,nice,get el(){return el}};
+})();
+try{window.OBJ701=OBJ701}catch(_){}
+/*RB701_OBJ-END*/
+/*RB706_MAR-BEGIN*/
+/* RUTA BRAVA V5.706 · EL MAR: no puedes meterte caminando ni manejando más allá de la orilla (no hay nado todavía) */
+const MAR706=(()=>{const M={errors:[],push:0};
+ try{const _st=step;step=function(dt){const r=_st.apply(this,arguments);try{const S2=window.MX705&&window.MX705.SEA;if(!S2)return r;const V=VALLE624;if(!V.ready)return r;
+  const o=DRV&&DRV.k&&DRV.k.g?DRV.k.g.position:P;const u=o.x-V.OX,v=o.z-V.OZ;
+  for(const s of S2){const dx=u-s[0],dz=v-s[1],d=Math.hypot(dx,dz),lim=s[2]-25;if(d<lim){const k=lim/(d||1);o.x=V.OX+s[0]+dx*k;o.z=V.OZ+s[1]+dz*k;if(o!==P){P.x=o.x;P.z=o.z;try{DRV.v*=-.2}catch(_){}}M.push++;if(M.push%40===1)try{toast('🌊 Hasta aquí: el mar está muy hondo')}catch(_){}break}}}catch(e){if(M.errors.length<4)M.errors.push(String(e))}return r};window.step=step}catch(e){M.errors.push(String(e))}
+ return {M};})();
+/*RB706_MAR-END*/
+
+
+
 
 /*RB625-RB628_COCHES-BEGIN*/
 /* RUTA BRAVA V5.128 · 50 COCHES NUEVOS + TUNING EN LOS TALLERES
