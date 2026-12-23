@@ -1,0 +1,20 @@
+{
+  "name": "ruta-brava",
+  "productName": "Ruta Brava",
+  "version": "0.9.0",
+  "description": "Ruta Brava: mundo abierto en México",
+  "main": "main.js",
+  "scripts": {
+    "start": "electron .",
+    "build": "electron-builder --win --linux"
+  },
+  "dependencies": { "steamworks.js": "^0.4.0" },
+  "devDependencies": { "electron": "^33.0.0", "electron-builder": "^25.0.0" },
+  "build": {
+    "appId": "mx.rutabrava.juego",
+    "files": ["main.js", "preload.js", "juego/**"],
+    "extraResources": [{ "from": "../index.html", "to": "juego/index.html" }],
+    "win": { "target": "dir" },
+    "linux": { "target": "dir" }
+  }
+}
