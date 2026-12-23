@@ -30519,4 +30519,64 @@ html,body{position:fixed!important;inset:0;width:100%;height:100%;overflow:hidde
   const sel=getSelection&&getSelection();if(sel&&sel.rangeCount&&!typing)sel.removeAllRanges()}catch(_){}};
  setInterval(()=>{mark();fix()},600);window.addEventListener('focusout',()=>setTimeout(fix,250),true);
 })();</script>
+<script>
+/* ===================== ULTRA719: gráficos "de cine" =====================
+   Modo opcional (botón ✨ Ultra en 🎨 Gráficos). Encima del modo Detallado agrega:
+   - sombras suaves y más lejanas
+   - oclusión ambiental (las esquinas, banquetas y bases de los edificios se oscurecen como en la vida real)
+   - bruma de distancia con el color del cielo
+   - corrección de color tipo película (tonos cálidos, contraste, saturación), viñeta y suavizado de bordes
+   Todo se hace en una sola pasada extra, sin librerías nuevas. Si algo falla, se apaga solo. */
+window.ULTRA719=(()=>{const M={on:false,errors:[],frames:0};const KEY='rb719ultra';
+ let rt=null,post=null,pcam=null,mat=null,orig=null,busy=false;
+ const VS='varying vec2 vUv;void main(){vUv=uv;gl_Position=vec4(position.xy,0.,1.);}';
+ const FS=`precision highp float;varying vec2 vUv;uniform sampler2D tC,tD;uniform vec2 res;uniform float cn,cf;uniform vec3 sky;
+ float lin(float d){float z=d*2.-1.;return 2.*cn*cf/(cf+cn-z*(cf-cn));}
+ vec3 aces(vec3 x){return clamp((x*(2.51*x+.03))/(x*(2.43*x+.59)+.14),0.,1.);}
+ vec3 tex(vec2 p){return texture2D(tC,p).rgb;}
+ void main(){vec2 px=1./res;
+  /* suavizado de bordes (FXAA sencillo) */
+  vec3 c=tex(vUv),n=tex(vUv+vec2(0.,px.y)),s=tex(vUv-vec2(0.,px.y)),e=tex(vUv+vec2(px.x,0.)),w=tex(vUv-vec2(px.x,0.));
+  vec3 L=vec3(.299,.587,.114);float lc=dot(c,L),ln=dot(n,L),ls=dot(s,L),le=dot(e,L),lw=dot(w,L);
+  float mn=min(lc,min(min(ln,ls),min(le,lw))),mx=max(lc,max(max(ln,ls),max(le,lw)));
+  if(mx-mn>max(.04,mx*.12)){vec2 dir=vec2(-((ln+ls)-(le+lw)),(le+lw)-(ln+ls));dir=normalize(dir+1e-5)*px*1.2;c=(tex(vUv+dir)+tex(vUv-dir)+c*2.)*.25;}
+  /* oclusión ambiental desde la profundidad */
+  float d0=texture2D(tD,vUv).r;float z0=lin(d0);float ao=0.;
+  if(d0<.9999){float rad=clamp(9./z0,.002,.03);
+   for(int i=0;i<12;i++){float a=float(i)*2.39996+fract(sin(dot(vUv,vec2(12.9,78.2)))*43758.5)*6.28;float r=rad*(.35+.65*fract(float(i)*.618));
+    vec2 o=vec2(cos(a),sin(a))*r*vec2(res.y/res.x,1.);float zs=lin(texture2D(tD,vUv+o).r);float dz=z0-zs;
+    ao+=smoothstep(.15,.9,dz)*(1.-smoothstep(2.5,7.,dz));}
+   ao=1.-ao/12.*.9*(1.-smoothstep(70.,220.,z0));}else ao=1.;
+  c*=ao;
+  /* bruma de distancia (además de la niebla normal) */
+  float hz=d0<.9999?smoothstep(cf*.35,cf*.95,z0)*.12:0.;c=mix(c,sky,hz);
+  /* color de película: curva en S, más saturación, tono cálido */
+  c=mix(c,c*c*(3.-2.*c),.45);float g=dot(c,L);c=mix(vec3(g),c,1.28);c*=vec3(1.05,1.,.93);
+  vec2 q=vUv-.5;c*=1.-dot(q,q)*.55;
+  gl_FragColor=vec4(clamp(c,0.,1.),1.);}`;
+ function build(){const sz=new THREE.Vector2();R.getDrawingBufferSize(sz);
+  const dt=new THREE.DepthTexture(sz.x,sz.y);dt.type=THREE.UnsignedIntType;
+  rt=new THREE.WebGLRenderTarget(sz.x,sz.y,{minFilter:THREE.LinearFilter,magFilter:THREE.LinearFilter,depthBuffer:true,depthTexture:dt});
+  mat=new THREE.ShaderMaterial({vertexShader:VS,fragmentShader:FS,depthTest:false,depthWrite:false,uniforms:{tC:{value:rt.texture},tD:{value:dt},res:{value:sz.clone()},cn:{value:.1},cf:{value:1000},sky:{value:new THREE.Color(0xc4d9e6)}}});
+  post=new THREE.Scene();const q=new THREE.Mesh(new THREE.PlaneGeometry(2,2),mat);q.frustumCulled=false;post.add(q);pcam=new THREE.OrthographicCamera(-1,1,1,-1,0,1)}
+ function fit(){const sz=new THREE.Vector2();R.getDrawingBufferSize(sz);if(rt.width!==sz.x||rt.height!==sz.y){rt.setSize(sz.x,sz.y);rt.depthTexture.image.width=sz.x;rt.depthTexture.image.height=sz.y;rt.depthTexture.needsUpdate=true;mat.uniforms.res.value.copy(sz)}}
+ function hook(){if(orig)return;orig=R.render.bind(R);
+  R.render=function(s,c){if(!M.on||busy||s!==sc||R.getRenderTarget()!==null)return orig(s,c);
+   busy=true;try{if(!rt)build();fit();mat.uniforms.cn.value=c.near;mat.uniforms.cf.value=c.far;if(sc.fog&&sc.fog.color)mat.uniforms.sky.value.copy(sc.fog.color);
+    R.setRenderTarget(rt);orig(s,c);R.setRenderTarget(null);orig(post,pcam);M.frames++}
+   catch(e){M.errors.push(String(e));M.on=false;try{R.setRenderTarget(null)}catch(_){}orig(s,c)}finally{busy=false}}}
+ function set(on,silent){M.on=!!on;try{localStorage.setItem(KEY,on?'1':'0')}catch(_){}
+  if(on){hook();try{VIS525.setQuality('detallado',true)}catch(_){}try{R.shadowMap.type=THREE.PCFSoftShadowMap;R.shadowMap.needsUpdate=true}catch(_){}}
+  else{try{R.shadowMap.type=THREE.PCFShadowMap}catch(_){}}
+  if(!silent&&typeof toast==='function')toast(on?'✨ Gráficos Ultra: sombras suaves, oclusión y color de cine':'Gráficos Ultra apagados');
+  try{const b=document.getElementById('ultra719btn');if(b)b.textContent=on?'✨ Ultra: ON':'✨ Ultra (cine)'}catch(_){}}
+ function ui(){const box=document.getElementById('vis525opts');if(!box){setTimeout(ui,800);return}
+  if(document.getElementById('ultra719btn'))return;const x=document.createElement('button');x.id='ultra719btn';
+  x.style.cssText='display:block;margin:8px auto 2px;padding:9px 14px;border:1px solid #ffd76a;border-radius:8px;background:linear-gradient(#6a4a12,#3a2808);color:#fff3c4;font-weight:700';
+  x.textContent='✨ Ultra (cine)';x.title='Para compus y celulares potentes';x.addEventListener('click',()=>set(!M.on));box.appendChild(x);
+  const p=document.createElement('div');p.style.cssText='font-size:11px;opacity:.8;text-align:center';p.textContent='Ultra: sombras suaves, oclusión y color de película (pide más compu).';box.appendChild(p)}
+ setTimeout(()=>{ui();try{if(localStorage.getItem(KEY)==='1')set(true,true)}catch(_){}},1500);
+ return {M,set}})();
+
+</script>
 </body></html>
