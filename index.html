@@ -29153,6 +29153,182 @@ const VIVA628=(()=>{
   if(atCD<=0){atCD=90+rnd()*120;if(rnd()<h*.45)atentado()}
   const s=cst();if(!CAL.toma&&h>=.8&&nowT()-(s.toma[c[0]]||-1e9)>HOUR()*72&&rnd()<.025)toma(c,'Detuvieron a alguien importante y su gente salió a las calles.')}
  function calorClear(){clearProps();dropHeli();if(CAL.toma){for(const a of [...CAL.toma.G,...CAL.toma.A])if(!a.dead)a.rm=1;CAL.toma=null}CAL.city=null}
+ /* ================= 3h. HISTORIA GUIONADA «SANGRE DE GARRAFÓN» (V5.722) =================
+    Eliges dónde naciste (32 estados) y tu color de piel cuenta: cambia cómo te tratan la policía, los guardias y los narcos,
+    qué puertas se te abren y qué te cuesta. 5 actos, 12 misiones con tiempo, persecuciones, balaceras y atracos a bancos.
+    Tensión: el corazón late en pantalla, cuenta regresiva, y la policía sube conforme tardas. */
+ const H7=(()=>{const VV=VALLE624;const sy=(w,t,o)=>say(w,String(t).replace(/\n/g,'<br>'),o);const st=()=>{if(!RB.h720||typeof RB.h720!=='object')RB.h720={orig:null,m:0,s:0,done:{},fin:null,home:null,tries:0};return RB.h720};
+  const EST={norte:[['Baja California','tij'],['Baja California Sur','lapaz'],['Sonora','hmo'],['Chihuahua','cdjuarez'],['Coahuila','saltillo'],['Nuevo León','mty'],['Tamaulipas','reynosa'],['Sinaloa','culiacan'],['Durango','dgo']],
+   occidente:[['Jalisco','gdl'],['Michoacán','mor'],['Colima','col'],['Nayarit','tepic'],['Guanajuato','leon'],['Aguascalientes','ags'],['Zacatecas','zac'],['San Luis Potosí','slp'],['Querétaro','qro']],
+   centro:[['Ciudad de México','@cdmx'],['Estado de México','@toluca'],['Puebla','@puebla'],['Tlaxcala','@tlax'],['Hidalgo','@pachuca'],['Morelos','@cuerna'],['Guerrero','aca']],
+   sur:[['Oaxaca','oax'],['Chiapas','tux'],['Tabasco','vhsa'],['Veracruz','ver']],
+   peninsula:[['Yucatán','mer'],['Quintana Roo','cun'],['Campeche','camp']]};
+  const FIX={'@cdmx':[120,-330],'@toluca':[-5600,2100],'@puebla':[9800,3500],'@tlax':[9300,1300],'@pachuca':[4000,-6550],'@cuerna':[-1050,6300]};
+  const RNAME={norte:'el Norte',occidente:'el Bajío y Occidente',centro:'el Centro',sur:'el Sur',peninsula:'la Península'};
+  const RGANG={norte:'frontera',occidente:'tapatia',centro:'barrio',sur:'puerto',peninsula:'puerto'};
+  const region=()=>{const o=st().orig;for(const r in EST)for(const e of EST[r])if(e[1]===o)return r;return 'centro'};
+  const edo=()=>{const o=st().orig;for(const r in EST)for(const e of EST[r])if(e[1]===o)return e[0];return 'tu tierra'};
+  const where=k=>{if(FIX[k])return FIX[k].slice();const s=VV.SPOTS['mx_'+k];return s?[s.u,s.v]:[9800,3500]};
+  const cname=k=>{if(FIX[k])return {'@cdmx':'Ciudad de México','@toluca':'Toluca','@puebla':'Puebla','@tlax':'Tlaxcala','@pachuca':'Pachuca','@cuerna':'Cuernavaca'}[k];const s=VV.SPOTS['mx_'+k];return s&&s.name||k};
+  const piel=()=>{let t=5;try{t=TRATO702.tono()}catch(_){}return t<=3?'guero':t>=8?'oscuro':'moreno'};
+  const S2=o=>o&&typeof o==='object'?(o[piel()]||o.moreno||''):o;
+  const pj=()=>{try{return S.pj629||{}}catch(_){return {}}};
+  const yo=()=>{const p=pj();return p.apodo||p.nombre||(p.fem?'mija':'mijo')};const mij=()=>pj().fem?'mija':'mijo';
+  const pos=()=>[pu(),pv()];
+  function road(u,v,a,b){let best=null,bd=1e9;for(const r of V.ROADS){if(r.kind==='hw'||r.kind==='ramp'||r.kind==='sp')continue;const K=V.SPEC(r);if(!(K.walk>0))continue;for(let i=0;i<r.pts.length;i+=3){const p=r.pts[i];const d=Math.hypot(p.u-u,p.v-v);if(d<a||d>b)continue;const sc=Math.abs(d-(a+b)/2);if(sc<bd){bd=sc;const o=V.halfW(r)+K.walk*.5;best=[p.u+p.nx*o,p.v+p.nz*o]}}}return best||[u+a,v]}
+  function tele(u,v){try{if(DRV){toast('🚌 Bájate del carro para tomar el autobús');return false}}catch(_){}const q=road(u,v,10,90);P.x=q[0]+VV.OX;P.z=q[1]+VV.OZ;try{P.y=VV.surface(q[0],q[1],null).y+1}catch(_){}jumpOK=3;return true}
+  /* ---------- tensión: corazón, cuenta regresiva, viñeta ---------- */
+  let hud=null,pulse=null,ac=null,beatT=0,tension=0;
+  function ui(){if(hud)return;hud=document.createElement('div');hud.style.cssText='position:fixed;top:calc(100px + env(safe-area-inset-top));left:50%;transform:translateX(-50%);z-index:6;text-align:center;pointer-events:none;font:700 13px system-ui;color:#fff;text-shadow:0 2px 4px #000;max-width:80vw';document.body.appendChild(hud);
+   pulse=document.createElement('div');pulse.style.cssText='position:fixed;inset:0;z-index:4;pointer-events:none;opacity:0;transition:opacity .12s;box-shadow:inset 0 0 160px 40px rgba(170,0,0,.85)';document.body.appendChild(pulse)}
+  function thump(){try{if(typeof soundOn==='function'&&!soundOn())return}catch(_){}try{ac=ac||new (window.AudioContext||window.webkitAudioContext)();const o=ac.createOscillator(),g=ac.createGain();o.frequency.value=52;o.connect(g);g.connect(ac.destination);g.gain.setValueAtTime(.0001,ac.currentTime);g.gain.exponentialRampToValueAtTime(.5,ac.currentTime+.02);g.gain.exponentialRampToValueAtTime(.0001,ac.currentTime+.22);o.start();o.stop(ac.currentTime+.25)}catch(_){}}
+  function tense(dt){if(!pulse)return;tension+=(want()-tension)*Math.min(1,dt*1.5);if(tension<.08){pulse.style.opacity='0';return}
+   beatT-=dt*(1+tension*1.6);if(beatT<=0){beatT=.95;pulse.style.opacity=String(.18+tension*.5);thump();setTimeout(()=>{try{pulse.style.opacity=String(.05+tension*.15)}catch(_){}},140)}}
+  function want(){const c=cur();if(!c)return 0;let w=0;try{w=Math.max(w,(POLI626.level||0)/5)}catch(_){}if(c.T!=null&&c.T0)w=Math.max(w,.35+.65*(1-c.T/c.T0));if(c.foes&&c.foes.some(a=>!a.dead))w=Math.max(w,.7);if(c.hold!=null)w=Math.max(w,.6);return Math.min(1,w)}
+  /* ---------- el guion ---------- */
+  const MIS=[];const mis=(id,act,t,steps)=>MIS.push({id,act,t,steps});
+  const D=(who,txt,opts)=>({t:'dlg',who,txt,opts});
+  /* PRÓLOGO: De dónde vienes */
+  mis('origen',0,'Prólogo · De dónde vienes',()=>{const r=region(),k=st().orig;return [
+   {t:'tele',k,txt:'Tu tierra: '+cname(k)},
+   D('Beto, tu primo',{norte:'Primo, nomás es llevar la troca a la bodega de la salida. Mil pesos por manejar media hora. ¿Qué tan difícil puede ser?',occidente:'Ándale primo, vamos a la feria. Hoy toca banda y hay unos compas que invitan todo.',centro:'Hay una tiendita aquí a dos cuadras. El dueño ni se defiende. Tú vigilas, yo entro.',sur:'En el muelle pagan doble por descargar de noche. No preguntes qué traen las cajas.',peninsula:'En el hotel me pidieron llevar una maleta a la playa. Dicen que es de un gringo. Acompáñame.'}[r]),
+   {t:'ir',rel:[120,220],r:14,T:150,txt:{norte:'Lleva la troca a la bodega',occidente:'Llega a la feria',centro:'Vigila la esquina',sur:'Llega al muelle',peninsula:'Lleva la maleta a la playa'}[r]},
+   D('Todo se tuerce',{norte:'¡RETÉN! Soldados con las luces apagadas. Beto se baja con las manos arriba. A ti nadie te ha visto todavía.',occidente:'Entre la música truenan los balazos. Una camioneta blanca, un hombre en el suelo… y un halcón que te mira directo a la cara.',centro:'El dueño saca una escopeta. Beto sale corriendo sin el dinero. Una patrulla da la vuelta en la esquina.',sur:'Las cajas traen armas. Llegan dos lanchas sin luces. Alguien grita tu nombre: te pusieron de cebo.',peninsula:'La maleta pesa demasiado. Llega la Marina por la arena. Beto desaparece entre los turistas.'}[r]+'\n\n'+S2({guero:'Por tu cara, primero creen que eres turista perdido. Ese segundo de duda te salva.',moreno:'A ti te ven igual que a todos los demás: sospechoso.',oscuro:'Un oficial te apunta primero a ti, sin preguntar nada. Nadie va a creer que eres inocente.'}),[['¡Correr!',()=>{}]]),
+   {t:'poli',n:S2({guero:2,moreno:2,oscuro:3})},
+   {t:'escapa',txt:'Piérdete. Que no te agarren'},
+   D('Papá (llamada)','—'+mij()+', ya supe todo. Aquí ya no estás seguro. Vente a la casa con nosotros, en el autobús de la noche. Aquí hay chamba, aquí empezamos de nuevo.',[['Subirte al autobús',()=>{}]]),
+   {t:'casa'}]});
+  /* ACTO 1: La deuda */
+  mis('garrafon',1,'Acto 1 · El garrafón',()=>[
+   D('Mamá','—Ve por un garrafón a la tienda, '+mij()+'. Tu papá no tarda.',[['Ir',()=>{}]]),
+   {t:'ir',rel:[90,160],r:10,txt:'Ve por el garrafón a la tienda'},
+   {t:'ir',home:1,r:12,T:120,txt:'Regresa a la casa con el garrafón'},
+   D('El Licenciado',{guero:'Un hombre de traje tiene a tu papá contra la pared. Te ve: «¿Y este güerito quién es? Qué bonito te salió el hijo, Chuy… ese vale buena lana si no pagas.»',moreno:'Un hombre de traje tiene a tu papá contra la pared. Te ve: «Ah, el chamaco. Mira bien, mijo: tu papá nos debe doscientos mil.»',oscuro:'Un hombre de traje tiene a tu papá contra la pared. Ni te mira a los ojos: «Tú cállate y escucha. Tu papá nos debe doscientos mil.»'}+'\n\n«Quince días. Si no, vengo por la casa… y luego por ustedes.» Es de La Unión del Barrio.',
+    [['Agachar la cabeza',()=>{st().agacho=1}],['Encararlo',()=>{st().encaro=1}]]),
+   {t:'pelea',n:2,g:'barrio',si:()=>st().encaro,txt:'Sus guaruras se te echan encima'},
+   D('Papá','—No debiste meterte, '+mij()+'. Esto no es por mí… es por tu hermano Toño. Él les robó y desapareció. Me dejaron su deuda.',[['¿Toño está vivo?',()=>{}]])]);
+  mis('flaco',1,'Acto 1 · El Flaco',()=>[
+   {t:'ir',rel:[250,420],r:12,txt:'Busca al Flaco en el barrio'},
+   D('El Flaco','—¿Doscientos mil? Ni vendiendo tu riñón, carnal. Pero hay chamba: lleva esta mochila. No la abras. No te pares. Tienes dos minutos.',[['Agarrar la mochila',()=>{}]]),
+   {t:'ir',rel:[350,600],r:12,T:120,txt:'Entrega la mochila antes de que se acabe el tiempo'},
+   D('Patrulla',S2({guero:'Una patrulla se empareja. «¿Te perdiste, güerito? Esta zona no es para ti.» Te dejan ir… pero un halcón en la esquina ya te tomó foto: los narcos piensan que tienes dinero.',moreno:'Una patrulla se empareja. «A ver, la mochila.» Revisan tus bolsillos. Te piden "para el refresco".',oscuro:'Una patrulla frena en seco. «¡Al suelo!» Sin preguntar. Te ponen la rodilla en la espalda mientras uno abre la mochila.'}),
+    S2({guero:[['Seguir tu camino',()=>{}]],moreno:[['Dar mordida ($2,000)',()=>{S.pesos=Math.max(0,S.pesos-2000);st().nopoli=1}],['Correr',()=>{}]],oscuro:[['Zafarte y correr',()=>{}]]})),
+   {t:'poli',n:S2({guero:0,moreno:2,oscuro:3}),si:()=>!st().nopoli},
+   {t:'escapa',txt:'Pierde a la policía'},
+   {t:'pago',m:20000,txt:'El Flaco te da $20,000. Faltan $180,000.'}]);
+  mis('defensa',1,'Acto 1 · La casa',()=>[
+   D('El Flaco','—Los del Oriente se quieren quedar con la casa donde guardo la merca. Si la defiendes, la mitad de lo que hay es tuyo.',[['Vamos',()=>{}]]),
+   {t:'ir',rel:[200,380],r:14,txt:'Llega a la casa del Flaco'},
+   {t:'aguanta',s:45,r:22,olas:[[3,'oriente'],[4,'oriente']],txt:'Aguanta en la casa: ¡ya vienen!'},
+   {t:'pago',m:60000,txt:'Defendiste la casa. +$60,000.'}]);
+  /* ACTO 2: Toño */
+  mis('llamada',2,'Acto 2 · La llamada',()=>{const k=st().orig;return [
+   D('Número desconocido','Una voz quebrada: «Soy Toño… estoy en '+cname(k)+'. Me tienen '+GANG[RGANG[region()]].name+'. No le digas a papá.» Se corta.',[['Ir a '+cname(k)+' (autobús)',()=>{}]]),
+   {t:'tele',k},
+   D('Beto, tu primo','—Primo, perdón por lo de aquella noche. A Toño lo tienen en su sede, afuera de la ciudad. Nadie entra… a menos que te veas como uno de ellos.',[['¿Cómo entro?',()=>{}]])]});
+  mis('incognito',2,'Acto 2 · De incógnito',()=>[
+   {t:'sede'},
+   D('La puerta',S2({guero:'Los guardias te ven bajar: «Pásale, licenciado, el patrón lo está esperando.» Te confunden con un contador. Tienes que actuar como tal.',moreno:'«¿Qué traes?» Te haces pasar por el de las tortillas. Uno no te quita los ojos de encima.',oscuro:'«Tú aquí no entras.» Ni te dejan hablar. Tendrás que meterte por atrás, en la oscuridad.'}),[['Entrar',()=>{}]]),
+   {t:'aguanta',s:S2({guero:25,moreno:35,oscuro:45}),r:40,olas:S2({guero:[],moreno:[[3,'@g']],oscuro:[[4,'@g']]}),txt:'Busca a Toño adentro sin salir de la sede'},
+   D('Una libreta','Toño no está. Pero en la mesa del jefe hay una libreta: «Mercancía: Toño → toma de la ciudad, viernes». Lo van a usar de escudo cuando tomen la ciudad.',[['Salir de ahí',()=>{}]]),
+   {t:'poli',n:2},{t:'escapa',txt:'¡Te descubrieron! Sal de ahí'}]);
+  /* ACTO 3: La toma */
+  mis('toma',3,'Acto 3 · La toma',()=>[
+   D('Beto','—¡Ya empezó! Están quemando camiones en todas las salidas. Dicen que a tu hermano lo traen en la camioneta del jefe.',[['Por él',()=>{}]]),
+   {t:'toma'},
+   {t:'ir',rel:[200,350],r:16,T:180,txt:'Alcanza la camioneta del jefe'},
+   {t:'pelea',n:6,g:'@g',txt:'Rescata a Toño: acaba con la escolta'},
+   D('Toño','—Sabía que vendrías… perdóname. Lo que robé no era dinero: era la lista de quién paga a quién. El Licenciado de tu barrio y esta gente… son lo mismo. Papá nunca debió nada.',[['Sacarlo de aquí',()=>{}]]),
+   {t:'poli',n:4},{t:'escapa',txt:'Escapa con Toño de la ciudad tomada'},
+   {t:'pago',m:30000,txt:'Toño está vivo. Y tienes la lista.'}]);
+  /* ACTO 4: El golpe */
+  mis('ingeniero',4,'Acto 4 · El Ingeniero',()=>[
+   D('Toño','—Con la lista no basta. Necesitamos dinero para pagar gente y armas. Conozco a uno: el Ingeniero, ex gerente de banco. Está en Monterrey.',[['Ir a Monterrey (autobús)',()=>{}]]),
+   {t:'tele',k:'mty'},
+   {t:'ir',rel:[100,200],r:12,txt:'Encuentra al Ingeniero'},
+   D('El Ingeniero','—Tres bancos. El primero en Querétaro, para que aprendan. El segundo, la nómina de Guadalajara. Y el tercero… aquí, el Banco Regio Unión. Si salen vivos de los tres, nunca más les falta nada.',[['Empezar',()=>{}]])]);
+  mis('banco1',4,'Acto 4 · Banco 1: Querétaro',()=>[
+   {t:'tele',k:'qro'},{t:'ir',rel:[80,160],r:14,txt:'Llega al banco'},
+   D('Adentro','Gritos. El cajero llora. El Ingeniero en el radio: «Noventa segundos para que llegue la primera patrulla. La bóveda tarda cuarenta y cinco.»',[['¡Al suelo todos!',()=>{}]]),
+   {t:'aguanta',s:45,r:18,poli:[2,3],txt:'Abre la bóveda: no te salgas del banco'},
+   {t:'escapa',txt:'¡Sal con el dinero y pierde a la policía!'},{t:'pago',m:150000,txt:'Primer golpe: +$150,000'}]);
+  mis('banco2',4,'Acto 4 · Banco 2: la nómina',()=>[
+   {t:'tele',k:'gdl'},
+   D('El Ingeniero','—El camión blindado sale en tres minutos. Si llega al cuartel, se acabó.',[['Vamos',()=>{}]]),
+   {t:'ir',rel:[300,500],r:16,T:180,txt:'Intercepta el blindado antes de que llegue'},
+   {t:'pelea',n:4,g:'@guardia',txt:'Neutraliza a los custodios'},
+   {t:'poli',n:4},{t:'escapa',txt:'Llévate la nómina: pierde a la policía'},{t:'pago',m:300000,txt:'La nómina: +$300,000'}]);
+  mis('banco3',4,'Acto 4 · El Grande',()=>[
+   {t:'tele',k:'mty'},{t:'ir',rel:[80,180],r:14,txt:'Llega al Banco Regio Unión'},
+   D('La entrada',S2({guero:'Entras de traje. El guardia te abre la puerta: «Buenas tardes, señor.» Nadie sospecha del cliente güero.',moreno:'Entras con uniforme de limpieza. El guardia te sigue con la mirada hasta el pasillo.',oscuro:'Entras con uniforme de limpieza. El guardia te sigue todo el tiempo y avisa por radio. Tienes menos tiempo.'}),[['Ir por la bóveda',()=>{}]]),
+   {t:'aguanta',s:S2({guero:70,moreno:80,oscuro:90}),r:20,poli:[3,5],olas:[[3,'@guardia']],txt:'La bóveda grande: aguanta adentro'},
+   D('El Ingeniero (radio)','—¡Nos vendieron! El Licenciado sabe todo. Viene la federal y viene su gente. ¡Salgan YA!',[['¡Correr!',()=>{}]]),
+   {t:'escapa',T:240,txt:'Escapa antes de que cierren la ciudad'},{t:'pago',m:900000,txt:'El Grande: +$900,000'}]);
+  /* ACTO 5: Tu propio cártel */
+  mis('final',5,'Acto 5 · Cuentas claras',()=>[
+   D('Toño','—El Licenciado está en la casa de papá. Con su gente. Se acabó correr.',[['Ir a casa (autobús)',()=>{}]]),
+   {t:'casa'},
+   {t:'pelea',n:6,g:'barrio',txt:'Limpia la calle de los hombres del Licenciado'},
+   D('El Licenciado','De rodillas, con sangre en la camisa: «Tú no eres nada, '+yo()+'. Sin mí, la plaza se la come otro mañana.»',[
+    ['Quedarte con la plaza',()=>{st().fin='patron'}],['Irte al otro lado con tu familia',()=>{st().fin='otrolado'}],['Entregarlo a la policía',()=>{st().fin='ley'}]]),
+   {t:'final'}]);
+  /* ---------- motor ---------- */
+  let C=null,jumpOK=0,lastU=null,lastV=null,armed=0;const cur=()=>C;
+  function setObj(t,extra){if(!hud)ui();hud.innerHTML=(C?'<div style="font-size:11px;color:#ffd76a;letter-spacing:1px">'+MIS[st().m].t.toUpperCase()+'</div>':'')+'<div>'+t+'</div>'+(extra||'')}
+  function startStep(){const s=st();const m=MIS[s.m];if(!m){C=null;if(hud)hud.innerHTML='';return}
+   if(!C||C.mid!==s.m){C={mid:s.m,list:m.steps(),i:s.s||0}}
+   const x=C.list[C.i];if(!x){finishMission();return}
+   if(x.si&&!x.si()){C.i++;s.s=C.i;return startStep()}
+   C.x=x;C.T=x.T||null;C.T0=x.T||null;C.foes=null;C.hold=null;C.tgt=null;
+   const g=x.g==='@g'?RGANG[region()]:x.g;
+   if(x.t==='dlg'){setObj('');const ops=(x.opts||[['Seguir',()=>{}]]).map(([l,f])=>[l,()=>{try{f()}catch(_){}next()}]);sy('💬 '+x.who,x.txt,ops);return}
+   if(x.t==='tele'){const w=where(x.k);setObj('🚌 Viaje a '+cname(x.k)+'…');if(tele(w[0],w[1]))setTimeout(next,600);else C.waitCar=1;return}
+   if(x.t==='casa'){const h=s.home;if(h&&tele(h[0],h[1]))setTimeout(next,600);else if(!h)next();else C.waitCar=1;return}
+   if(x.t==='ir'){let q;if(x.home&&s.home)q=s.home;else{const p=pos();const a=x.rel[0],b=x.rel[1],th=Math.random()*6.283;q=road(p[0]+Math.cos(th)*(a+b)/2,p[1]+Math.sin(th)*(a+b)/2,0,120)}
+    C.tgt=q;try{GPS625.setDest(q[0],q[1],x.txt,true)}catch(_){}setObj('📍 '+x.txt);toast('📍 '+x.txt);return}
+   if(x.t==='pelea'){const p=pos();C.foes=[];const gg=g==='@guardia'?null:g;for(let i=0;i<x.n;i++){const th=i/x.n*6.283;const a=mkPerson(p[0]+Math.cos(th)*14,p[1]+Math.sin(th)*14,'pandillero',{hp:55,dmg:12,gang:gg||'barrio'});if(a){try{cap(a,gg?GANG[gg].col:0x2a3a5a)}catch(_){}fighter(a,'n',()=>[]);a.mad=1;C.foes.push(a)}}setObj('⚔️ '+x.txt);return}
+   if(x.t==='aguanta'){C.hold=0;C.tgt=pos();C.olas=(x.olas||[]).slice();C.olaT=6;setObj('⏳ '+x.txt);return}
+   if(x.t==='poli'){try{if(x.n>0)POLI626.setLevel(x.n,'historia')}catch(_){}return next()}
+   if(x.t==='escapa'){setObj('🚨 '+x.txt);return}
+   if(x.t==='pago'){S.pesos=(S.pesos||0)+x.m;s.ganado=(s.ganado||0)+x.m;toast('💰 '+x.txt);try{save()}catch(_){}return next()}
+   if(x.t==='sede'){const sd=SEDES.slice().sort((a,b)=>{const o=where(s.orig);return Math.hypot(a.u-o[0],a.v-o[1])-Math.hypot(b.u-o[0],b.v-o[1])})[0];C.sd=sd;C.tgt=[sd.u,sd.v+60];try{GPS625.setDest(sd.u,sd.v+60,sd.t,true)}catch(_){}setObj('📍 Llega a la sede: '+sd.t);return}
+   if(x.t==='toma'){try{const c=cityAt(pu(),pv());force.toma(c&&c[0])}catch(_){}return next()}
+   if(x.t==='final'){final();return}}
+  function next(){if(!C)return;C.i++;st().s=C.i;try{GPS625.clear()}catch(_){}startStep()}
+  function finishMission(){const s=st();const m=MIS[s.m];s.done[m.id]=1;s.m++;s.s=0;C=null;try{save()}catch(_){}
+   const n=MIS[s.m];sy('✅ '+m.t,n?'Misión cumplida. Siguiente: '+n.t+'.':'',[[n?'Siguiente misión':'Seguir',()=>{if(n)setTimeout(startStep,400)}],['Después (teléfono → Historia)',()=>{if(hud)hud.innerHTML=''}]])}
+  function fail(why){if(!C)return;const s=st();s.s=0;s.tries=(s.tries||0)+1;for(const a of C.foes||[])a.rm=1;C=null;if(hud)hud.innerHTML='';try{GPS625.clear()}catch(_){}
+   sy('❌ Misión fallida',why,[['Reintentar',()=>setTimeout(startStep,300)],['Después',()=>{}]])}
+  function final(){const s=st(),f=s.fin;const T={patron:['👑 EL PATRÓN','La plaza es tuya. Toño lleva las cuentas, el Flaco las calles. Tu papá ya no maneja la pipa… pero tampoco te habla. En la calle ya no te ven como '+S2({guero:'«el güerito»',moreno:'«el chamaco de Chuy»',oscuro:'«el morenito del barrio»'})+': te ven con miedo.'],
+    otrolado:['🌎 EL OTRO LADO','Cruzaste con tu familia y la lista en la mochila. Allá nadie sabe quién eres. Por primera vez, duermes sin pistola bajo la almohada… casi.'],
+    ley:['⚖️ LA LEY','Entregaste al Licenciado y la lista. El comandante te dio la mano frente a las cámaras… y esa misma noche vendió tu nombre. Eres libre, pero marcado.']}[f]||['FIN',''];
+   try{if(f==='patron')MORAL700&&MORAL700.add&&MORAL700.add(-30)}catch(_){}
+   sy(T[0],T[1]+'\n\n— FIN DE «SANGRE DE GARRAFÓN» —\nEl mundo sigue abierto: tu dinero, tus bandas y todo México te esperan.',[['Seguir jugando',()=>{}]]);s.done.final=1;s.m=MIS.length;s.s=0;C=null;if(hud)hud.innerHTML='';try{save()}catch(_){}}
+  function step(dt){if(!C||!C.x)return;const x=C.x;const p=pos();
+   if(C.waitCar){try{if(!DRV){C.waitCar=0;C.i--;next()}}catch(_){}return}
+   if(C.T!=null){C.T-=dt;if(C.T<=0)return fail('Se acabó el tiempo.');}
+   const tm=C.T!=null?'<div style="font-size:26px;color:'+(C.T<20?'#ff4a4a':'#ffd76a')+'">'+Math.floor(C.T/60)+':'+String(Math.floor(C.T%60)).padStart(2,'0')+'</div>':'';
+   if(x.t==='ir'||x.t==='sede'){const d=Math.hypot(p[0]-C.tgt[0],p[1]-C.tgt[1]);setObj((x.t==='sede'?'📍 Llega a la sede':'📍 '+x.txt)+' · '+Math.round(d)+' m',tm);if(d<(x.r||16)){if(x.t==='sede'){try{force.sede(C.sd.id)}catch(_){}}next()}return}
+   if(x.t==='pelea'){const v=C.foes.filter(a=>!a.dead).length;setObj('⚔️ '+x.txt+' · quedan '+v,tm);if(!v)next();return}
+   if(x.t==='escapa'){let l=0;try{l=POLI626.level||0}catch(_){}setObj('🚨 '+x.txt+(l?' · nivel '+l:''),tm);if(!l){C.calm=(C.calm||0)+dt;if(C.calm>2)next()}else C.calm=0;return}
+   if(x.t==='aguanta'){const d=Math.hypot(p[0]-C.tgt[0],p[1]-C.tgt[1]);const inside=d<(x.r||20);if(inside)C.hold+=dt;
+    const pc=Math.min(100,Math.round(C.hold/x.s*100));setObj('⏳ '+x.txt,'<div style="margin:4px auto;width:220px;height:10px;background:#0008;border:1px solid #ffd76a"><div style="height:100%;width:'+pc+'%;background:'+(inside?'#ffd76a':'#a33')+'"></div></div>'+(inside?'':'<div style="color:#ff6a6a">¡Regresa!</div>')+tm);
+    if(x.poli){const lv=Math.round(x.poli[0]+(x.poli[1]-x.poli[0])*C.hold/x.s);try{if((POLI626.level||0)<lv)POLI626.setLevel(lv,'historia')}catch(_){}}
+    C.olaT-=dt;if(C.olas.length&&C.olaT<=0){const [n,g0]=C.olas.shift();C.olaT=x.s/(C.olas.length+2);const g=g0==='@g'?RGANG[region()]:g0==='@guardia'?null:g0;C.foes=C.foes||[];
+     for(let i=0;i<n;i++){const th=Math.random()*6.283;const a=mkPerson(C.tgt[0]+Math.cos(th)*30,C.tgt[1]+Math.sin(th)*30,'pandillero',{hp:55,dmg:12,gang:g||'barrio'});if(a){try{cap(a,g?GANG[g].col:0x2a3a5a)}catch(_){}fighter(a,'n',()=>[]);a.mad=1;C.foes.push(a)}}toast('⚠️ ¡Vienen más!')}
+    if(C.hold>=x.s)next();return}}
+  /* elegir origen al empezar */
+  function pickOrigin(cb){sy('🇲🇽 ¿De dónde eres?','Donde naciste cambia tu historia: tu primo, tus enemigos y cómo te reciben.',Object.keys(EST).map(r=>[RNAME[r][0].toUpperCase()+RNAME[r].slice(1),()=>setTimeout(()=>sy('🇲🇽 '+RNAME[r],'Elige tu estado',EST[r].map(([n,k])=>[n,()=>{st().orig=k;toast('🏠 Naciste en '+n);try{save()}catch(_){}cb&&cb()}])),250)]))}
+  function begin(){const s=st();if(!s.home)s.home=pos();if(!s.orig)return pickOrigin(()=>setTimeout(startStep,500));startStep()}
+  let t0=0;
+  function tick(dt){try{tense(dt);if(C)step(dt);else if(!armed){t0+=dt;const s=st();if(t0>10&&!s.fin&&!s.done.origen&&s.m===0){armed=1;try{if(S.pj629&&S.pj629.ok)sy('🎬 SANGRE DE GARRAFÓN','La historia de '+yo()+'. ¿Empezamos?',[['Empezar la historia',begin],['Ahorita no (teléfono → Historia)',()=>{}]])}catch(_){}}}}catch(e){err('historia',e)}}
+  try{Phone58.register({id:'hist722',name:'Historia',icon:'🎬',render(api){const s=st();
+   return {title:'🎬 Sangre de garrafón',text:(s.orig?'Naciste en '+edo()+'. ':'')+'Tu piel: '+{guero:'güera',moreno:'morena',oscuro:'oscura'}[piel()]+'. Llevas '+Object.keys(s.done).length+' de '+MIS.length+' misiones.'+(s.fin?' Final: '+s.fin:''),
+    rows:MIS.map((m,i)=>({icon:s.done[m.id]?'✅':i===s.m?'▶️':'🔒',title:m.t,sub:i===s.m?'Toca para jugarla':s.done[m.id]?'Cumplida':'Bloqueada',fn:()=>{if(i===s.m&&!C){begin()}}})),buttons:[]}}})}catch(e){err('app hist',e)}
+  try{const k0=knockout;knockout=function(){const r=k0.apply(this,arguments);try{if(C)setTimeout(()=>fail('Te noquearon. Te levantaste lejos, sin nada.'),300)}catch(_){}return r}}catch(e){err('ko hist',e)}
+  try{NV600.G[1][1].push('🎬 Historia «Sangre de garrafón»: eliges el estado donde naciste y tu color de piel cambia cómo te tratan; 12 misiones con contrarreloj, balaceras, una toma de ciudad y tres atracos a bancos')}catch(_){}
+  return {st,MIS,begin,tick,startStep,next,fail,cur,piel,region,pickOrigin}})();
+ try{window.H7=H7}catch(_){}
  /* ================= 4. BARRIOS BRAVOS ================= */
  /* halcones */
  let halT=3;
@@ -29272,7 +29448,7 @@ const VIVA628=(()=>{
  let wasIn=false;
  try{const _st=step;step=function(dt){const r=_st.apply(this,arguments);try{const d=Math.min(.1,Math.max(0,dt||0));const on=inNew()&&!(()=>{try{return VIDA625.off}catch(_){return false}})();
     if(!on){if(wasIn)clearAll();wasIn=false;return r}wasIn=true;angCD-=d;
-    const ins=(()=>{try{return CASA626.inside}catch(_){return false}})();pendStep(d);densStep(d);actStep(d);fireStep(d);steamStep(d);numStep(d);lootStep(d);persStep(d);huntStep(d);
+    const ins=(()=>{try{return CASA626.inside}catch(_){return false}})();pendStep(d);densStep(d);try{H7.tick(d)}catch(_){}actStep(d);fireStep(d);steamStep(d);numStep(d);lootStep(d);persStep(d);huntStep(d);
     if(!ins){semStep(d);franStep(d);calleStep(d);dogStep(d);vendStep(d);bachStep(d);tianStep(d);marchaStep(d);microStep(d);evStep(d);escStep(d);mystStep(d);dealStep(d);sedeStep(d);calorStep(d);halStep(d);mugStep(d);crisStep(d);houseStep(d);runOver()}}catch(e){err('paso',e)}return r}}catch(e){err('paso',e)}
  /* el mapa: los barrios bravos se ven en el mapa del teléfono (zona roja suave) */
  try{V.DRAWH.push((g,v,X,Y)=>{try{for(const t of TURF){const x=X(t.u+OX),y=Y(t.v+OZ);const r=Math.max(4,Math.abs(X(t.u+t.r+OX)-x));g.fillStyle=heat(t.g)>=3?'rgba(220,40,40,.16)':'rgba(220,80,40,.07)';g.beginPath();g.arc(x,y,r,0,6.283);g.fill()}}catch(_){}})}catch(_){}
